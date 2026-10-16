@@ -30,6 +30,7 @@ DJANGO_DEFAULT_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "django_bootstrap5",
 ]
 PROJECT_APPS = [
     "apps.abstracts.apps.AbstractsConfig",
@@ -76,7 +77,7 @@ TEMPLATES = [
 ]
 
 WSGI_APPLICATION = "settings.wsgi.application"
-
+STATICFILES_DIRS = [BASE_DIR / "static"]
 
 # Database
 # https://docs.djangoproject.com/en/4.2/ref/settings/#databases

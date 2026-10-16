@@ -1,70 +1,77 @@
+{% load django_bootstrap5 static %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{% block title %}CampusHub{% endblock %}</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}CampusHub{% endblock %}</title>
+  {% bootstrap_css %}
+  <link rel="stylesheet" href="{% static 'css/custom.css' %}">
+  {% block extra_head %}{% endblock %}
 </head>
-<body>
-    <nav>
-        <a href="{% url 'home' %}">CampusHub</a>
-        <a href="{% url 'tutoring:list' %}">Tutoring</a>
+<body class="bg-body-tertiary">
+  <nav class="navbar navbar-expand-lg bg-body border-bottom mb-4">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="{% url 'home' %}">CampusHub</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+              data-bs-target="#mainNav" aria-controls="mainNav"
+              aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse" id="mainNav">
         {% if user.is_authenticated %}
-            <a href="{% url 'users:profile' %}">{{ user.email }}</a> ({{ user.get_role_display }})
-            <form method="post" action="{% url 'users:logout' %}" style="display:inline">
-                {% csrf_token %}
-                <button type="submit">Logout</button>
+          {% url 'tutoring:list' as tutoring_url %}
+          {% url 'library:list' as library_url %}
+          {% url 'events:list' as events_url %}
+          {% url 'clubs:list' as clubs_url %}
+
+          <ul class="navbar-nav me-auto">
+            {% if tutoring_url %}
+              <li class="nav-item">
+                <a class="nav-link {% if tutoring_url in request.path %}active{% endif %}" href="{{ tutoring_url }}">Tutoring</a>
+              </li>
+            {% endif %}
+            {% if library_url %}
+              <li class="nav-item">
+                <a class="nav-link {% if library_url in request.path %}active{% endif %}" href="{{ library_url }}">Library</a>
+              </li>
+            {% endif %}
+            {% if events_url %}
+              <li class="nav-item">
+                <a class="nav-link {% if events_url in request.path %}active{% endif %}" href="{{ events_url }}">Events</a>
+              </li>
+            {% endif %}
+            {% if clubs_url %}
+              <li class="nav-item">
+                <a class="nav-link {% if clubs_url in request.path %}active{% endif %}" href="{{ clubs_url }}">Clubs</a>
+              </li>
+            {% endif %}
+          </ul>
+
+          <div class="d-flex align-items-center gap-2">
+            <a class="nav-link" href="{% url 'users:profile' %}">{{ user.full_name|default:user.email }}</a>
+            <span class="badge text-bg-secondary">{{ user.get_role_display }}</span>
+            <form method="post" action="{% url 'users:logout' %}" class="m-0">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-outline-secondary btn-sm">Log out</button>
             </form>
+          </div>
         {% else %}
-            <a href="{% url 'users:login' %}">Login</a>
-            <a href="{% url 'users:register' %}">Register</a>
+          <div class="ms-auto d-flex gap-2">
+            <a class="btn btn-outline-primary btn-sm" href="{% url 'users:login' %}">Log in</a>
+            <a class="btn btn-primary btn-sm" href="{% url 'users:register' %}">Sign up</a>
+          </div>
         {% endif %}
-    </nav>
-    <hr>
-    {% if messages %}
-        {% for message in messages %}
-            <p>{{ message }}</p>
-        {% endfor %}
-    {% endif %}
+      </div>
+    </div>
+  </nav>
 
-    <nav class="nav">
-    <a href="{% url 'home' %}" class="nav-brand">Campus</a>
-
-    {% if user.is_authenticated %}
-        {% url 'tutoring:list' as tutoring_url %}
-        {% url 'library:list' as library_url %}
-        {% url 'events:list' as events_url %}
-        {% url 'clubs:list' as clubs_url %}
-
-        {% if tutoring_url %}<a href="{{ tutoring_url }}">Tutoring</a>{% endif %}
-        {% if library_url %}<a href="{{ library_url }}">Library</a>{% endif %}
-        {% if events_url %}<a href="{{ events_url }}">Events</a>{% endif %}
-        {% if clubs_url %}<a href="{{ clubs_url }}">Clubs</a>{% endif %}
-
-        <span class="nav-right">
-            <a href="{% url 'users:profile' %}">{{ user.full_name }}</a>
-                        <form method="post" action="{% url 'users:logout' %}" style="display:inline">
-                {% csrf_token %}
-                <button type="submit">Log out</button>
-            </form>
-        </span>
-    {% else %}
-        <span class="nav-right">
-                        <a href="{% url 'users:login' %}">Log in</a>
-            <a href="{% url 'users:register' %}">Sign up</a>
-        </span>
-    {% endif %}
-</nav>
-
+  <main class="container">
+    {% bootstrap_messages %}
     {% block content %}{% endblock %}
+  </main>
+
+  {% bootstrap_javascript %}
 </body>
 </html>
-
-<style>
-.nav { display: flex; gap: 16px; align-items: center; padding: 12px 20px; border-bottom: 1px solid #ddd; }
-.nav-brand { font-weight: bold; }
-.nav-right { margin-left: auto; display: flex; gap: 12px; align-items: center; }
-.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-top: 20px; }
-.card { display: block; padding: 20px; border: 1px solid #ddd; border-radius: 8px; text-decoration: none; color: inherit; }
-.card:hover { border-color: #888; }
-</style>
