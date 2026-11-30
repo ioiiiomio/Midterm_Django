@@ -5,7 +5,9 @@
   <title>KBTU CampusHub - Library</title>
   <style>
     body { font-family: Arial, sans-serif; max-width: 900px; margin: 20px auto; padding: 0 15px; }
-    nav a { margin-right: 15px; }
+    nav a, nav form { margin-right: 15px; }
+    nav form { display: inline; }
+    nav button { background: none; border: none; color: #0645ad; cursor: pointer; padding: 0; font: inherit; text-decoration: underline; }
     table { width: 100%; border-collapse: collapse; margin-top: 15px; }
     th, td { border: 1px solid #ccc; padding: 8px; text-align: left; }
     .message { background: #e7f6e7; padding: 8px; margin: 10px 0; }
@@ -13,13 +15,20 @@
   </style>
 </head>
 <body>
-    <nav>
+  <nav>
     <a href="{% url 'library:list' %}">Library</a>
     {% if user.role == "tutor" or user.role == "admin" %}
-      <a href="{% url 'library:create' %}">Add resource</a>
+      <a href="{% url 'library:resource_create' %}">Add resource</a>
     {% endif %}
-    {% if not user.is_authenticated %}
-      <a href="{% url 'admin:login' %}?next={{ request.path }}">Log in</a>
+
+        {% if user.is_authenticated %}
+      <span>{{ user.email }}</span>
+      <form method="post" action="{% url 'users:logout' %}">
+        {% csrf_token %}
+        <button type="submit">Log out</button>
+      </form>
+    {% else %}
+      <a href="{% url 'users:login' %}?next={{ request.path|urlencode }}">Log in</a>
     {% endif %}
   </nav>
   <hr>

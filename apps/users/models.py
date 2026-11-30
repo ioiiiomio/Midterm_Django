@@ -12,6 +12,7 @@ from django.db.models import (
     EmailField,
     TextChoices,
 )
+from django.utils import timezone
 
 from apps.abstracts.models import AbstractBaseModel
 
@@ -74,6 +75,10 @@ class UserManager(BaseUserManager):
         new_user.save(using=self._db)
         return new_user
 
+    # case-sensitivity issue
+    def get_by_natural_key(self, username: str) -> "User":
+        return self.get(**{f"{self.model.USERNAME_FIELD}__iexact": username})
+
 
 class User(AbstractBaseUser, PermissionsMixin, AbstractBaseModel):
     """Users database table. Login is done by email."""
@@ -113,6 +118,11 @@ class User(AbstractBaseUser, PermissionsMixin, AbstractBaseModel):
     USERNAME_FIELD = "email"
     REQUIRED_FIELDS = ["first_name", "last_name"]
     objects = UserManager()
+
+    def soft_delete(self) -> None:
+        self.is_active = False
+        self.deleted_at = timezone.now()
+        self.save(update_fields=["is_active", "deleted_at", "updated_at"])
 
     class Meta:
         """Meta data of the table."""
