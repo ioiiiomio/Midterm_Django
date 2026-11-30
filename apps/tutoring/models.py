@@ -18,12 +18,15 @@ from django.db.models import (
     UniqueConstraint,
 )
 from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
 
 from apps.abstracts.models import AbstractBaseModel
 from apps.users.models import User
 
 
 class Subject(AbstractBaseModel):
+    """Study subject shared by the whole project (tutoring sessions, library resources)."""
+
     name = CharField(max_length=100, unique=True)
     description = TextField(blank=True)
 
@@ -78,6 +81,13 @@ class TutoringSession(AbstractBaseModel):
         validators=(MinValueValidator(1),),
     )
     is_cancelled = BooleanField(default=False)
+    # Set by the reminder task, so a session reminder is never sent twice
+    reminder_sent_at = DateTimeField(
+        verbose_name=_("reminder sent at"),
+        null=True,
+        blank=True,
+        editable=False,
+    )
 
     class Meta:
         ordering = ("starts_at",)
@@ -133,6 +143,13 @@ class Booking(AbstractBaseModel):
     )
     session = ForeignKey(TutoringSession, on_delete=models.PROTECT, related_name="bookings")
     status = CharField(max_length=10, choices=Status.choices, default=Status.CONFIRMED)
+    # Set by the review-request task after the session ends, so the student is asked once
+    review_requested_at = DateTimeField(
+        verbose_name=_("review requested at"),
+        null=True,
+        blank=True,
+        editable=False,
+    )
 
     class Meta:
         ordering = ("session__starts_at",)
