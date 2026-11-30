@@ -8,23 +8,123 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-30 17:46+0500\n"
+"POT-Creation-Date: 2026-11-30 18:03+0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
-"Language: \n"
+"Language: kk\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: models.py:91
+#: models.py:105
 msgid "Student"
 msgstr "Студент"
 
-#: models.py:92
+#: models.py:106
 msgid "Tutor"
 msgstr "Оқытушы"
 
-#: models.py:93
+#: models.py:107
 msgid "Admin"
 msgstr "Әкімші"
+
+#: models.py:112
+msgid "English"
+msgstr "Ағылшын"
+
+#: models.py:113
+msgid "Russian"
+msgstr "Орыс"
+
+#: models.py:114
+msgid "Kazakh"
+msgstr "Қазақ"
+
+#: models.py:161
+msgid "User"
+msgstr "Пайдаланушы"
+
+#: models.py:162
+msgid "Users"
+msgstr "Пайдаланушылар"
+
+#: models.py:186
+#| msgid "Student"
+msgid "student ID"
+msgstr "студенттік ID"
+
+#: models.py:191
+msgid "faculty"
+msgstr "факультет"
+
+#: models.py:195
+msgid "year of study"
+msgstr "оқу курсы"
+
+#: models.py:202
+#| msgid "Student"
+msgid "Student profile"
+msgstr "Студент профилі"
+
+#: models.py:203
+#| msgid "Student"
+msgid "Student profiles"
+msgstr "Студент профильдері"
+
+#: models.py:209
+msgid "Only users with the student role can have a student profile."
+msgstr "Студент профилі тек «Студент» рөлі бар пайдаланушыда болады."
+
+#: models.py:225
+msgid "System"
+msgstr "Жүйе"
+
+#: models.py:226
+msgid "Events"
+msgstr "Іс-шаралар"
+
+#: models.py:227
+msgid "Clubs"
+msgstr "Клубтар"
+
+#: models.py:228
+msgid "Library"
+msgstr "Кітапхана"
+
+#: models.py:229
+#| msgid "Tutor"
+msgid "Tutoring"
+msgstr "Репетиторлық"
+
+#: models.py:237
+msgid "kind"
+msgstr "түрі"
+
+#: models.py:243
+msgid "title"
+msgstr "тақырып"
+
+#: models.py:247
+msgid "body"
+msgstr "мәтін"
+
+#: models.py:252
+msgid "read at"
+msgstr "оқылған уақыты"
+
+#: models.py:262
+msgid "Notification"
+msgstr "Хабарландыру"
+
+#: models.py:263
+msgid "Notifications"
+msgstr "Хабарландырулар"
+
+#: serializers.py:61
+msgid "A user with this email already exists."
+msgstr "Бұл email-мен пайдаланушы бұрыннан бар."
+
+#: serializers.py:67
+msgid "The two passwords do not match."
+msgstr "Құпиясөздер сәйкес келмейді."
