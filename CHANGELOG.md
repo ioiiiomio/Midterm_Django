@@ -1,5 +1,27 @@
 # CHANGELOG
 
+## 1.13.0 - 30.11.2026 - Sprint 0: app models
+### Added
+- tutoring: `TutoringSession.reminder_sent_at`, `Booking.review_requested_at` (one reminder / one review request per booking)
+- library: `Resource.download_count`, new `Bookmark` model (one per user and resource)
+- clubs: `Membership.role` (president / officer / member), statuses `expired` and `left`, new `ClubAnnouncement` model
+- clubs: tests (the app had none)
+- events: `EventWaitlistEntry` (position never reused), `EventRegistration.attended`, `Event.reminder_sent_at`, optional `Event.club` (hosting club, admin only for now)
+- `Upload resource` link on the library list for tutors and admins
+
+### Changed
+- `tutoring.Subject` is the one shared subject table; library resources point to it (data migration matches subjects by name, case-insensitive, and creates missing ones)
+- library: only tutors and admins upload; admins can edit / delete any resource; list and detail need login
+- clubs: `Club` and `Membership` inherit `AbstractBaseModel`; deleting a club is a soft delete and frees its name
+- clubs: choices are `TextChoices`; `unique_together` -> `UniqueConstraint`
+- clubs: a rejected user can apply again after 7 days, a member who left or an expired request right away
+- clubs: approve / reject only works on pending requests
+- clubs: data migration gives every president an approved membership with the president role
+
+### Removed
+- `library.Subject` (moved to the shared `tutoring.Subject`)
+- unused `apps/library/mixins.py` and `apps/library/templates/library/base.html` (shadowed by the main `base.html`)
+
 ## 1.12.0 - 30.11.2026 - Sprint 0: lead setup
 ### Added
 - docker-compose: web, postgres, redis, celery worker, celery beat, mailpit; `Dockerfile`, `.dockerignore`, `settings/env/docker.py`
