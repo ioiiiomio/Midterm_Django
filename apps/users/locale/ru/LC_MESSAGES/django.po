@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-30 17:46+0500\n"
+"POT-Creation-Date: 2026-11-30 18:03+0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -16,18 +16,116 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=4; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
-"n%10<=4 && (n%100<12 || n%100>14) ? 1 : n%10==0 || (n%10>=5 && n%10<=9) || "
-"(n%100>=11 && n%100<=14)? 2 : 3);\n"
+"Plural-Forms: nplurals=4; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : n%10==0 || (n%10>=5 && n%10<=9) || (n%100>=11 && n%100<=14)? 2 : 3);\n"
 
-#: models.py:91
+#: models.py:105
 msgid "Student"
 msgstr "Студент"
 
-#: models.py:92
+#: models.py:106
 msgid "Tutor"
 msgstr "Преподаватель"
 
-#: models.py:93
+#: models.py:107
 msgid "Admin"
 msgstr "Администратор"
+
+#: models.py:112
+msgid "English"
+msgstr "Английский"
+
+#: models.py:113
+msgid "Russian"
+msgstr "Русский"
+
+#: models.py:114
+msgid "Kazakh"
+msgstr "Казахский"
+
+#: models.py:161
+msgid "User"
+msgstr "Пользователь"
+
+#: models.py:162
+msgid "Users"
+msgstr "Пользователи"
+
+#: models.py:186
+#| msgid "Student"
+msgid "student ID"
+msgstr "студенческий ID"
+
+#: models.py:191
+msgid "faculty"
+msgstr "факультет"
+
+#: models.py:195
+msgid "year of study"
+msgstr "курс"
+
+#: models.py:202
+#| msgid "Student"
+msgid "Student profile"
+msgstr "Профиль студента"
+
+#: models.py:203
+#| msgid "Student"
+msgid "Student profiles"
+msgstr "Профили студентов"
+
+#: models.py:209
+msgid "Only users with the student role can have a student profile."
+msgstr "Профиль студента может быть только у пользователя с ролью «Студент»."
+
+#: models.py:225
+msgid "System"
+msgstr "Система"
+
+#: models.py:226
+msgid "Events"
+msgstr "Мероприятия"
+
+#: models.py:227
+msgid "Clubs"
+msgstr "Клубы"
+
+#: models.py:228
+msgid "Library"
+msgstr "Библиотека"
+
+#: models.py:229
+#| msgid "Tutor"
+msgid "Tutoring"
+msgstr "Репетиторство"
+
+#: models.py:237
+msgid "kind"
+msgstr "тип"
+
+#: models.py:243
+msgid "title"
+msgstr "заголовок"
+
+#: models.py:247
+msgid "body"
+msgstr "текст"
+
+#: models.py:252
+msgid "read at"
+msgstr "прочитано"
+
+#: models.py:262
+msgid "Notification"
+msgstr "Уведомление"
+
+#: models.py:263
+msgid "Notifications"
+msgstr "Уведомления"
+
+#: serializers.py:61
+msgid "A user with this email already exists."
+msgstr "Пользователь с таким email уже существует."
+
+#: serializers.py:67
+msgid "The two passwords do not match."
+msgstr "Пароли не совпадают."
