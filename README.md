@@ -255,7 +255,7 @@ These still work while we move to the API. Don't add new template pages.
 | `/tutoring/schedule/` | tutor: my sessions (add / edit / cancel) |
 | `/tutoring/profile/edit/` | tutor: my tutor profile |
 | `/tutoring/bookings/` | student: my bookings, cancel, leave a review |
-| `/library/` | study resources list |
+| `/library/` | study resources list (login required, upload for tutors / admins) |
 | `/events/` | campus events, registration |
 | `/clubs/` | clubs list, search and category filter |
 | `/clubs/<id>/` | club page, members, join requests |
@@ -269,10 +269,10 @@ apps/
   __init__.py  (needed, without it `manage.py test` finds 0 tests)
   abstracts/   AbstractBaseModel + ActiveQuerySet, SoftDeleteModelViewSet, IsAdminRole, cache helpers
   users/       custom user (preferred_language, is_email_verified), StudentProfile, Notification, JWT auth API
-  tutoring/    tutor profiles, subjects, sessions, bookings, reviews, seed_tutoring command
-  library/     study resources: upload, edit, delete, protected download
-  events/      events, registration with capacity check (see apps/events/DEFENSE.md)
-  clubs/       clubs, memberships, join requests, president approves / rejects
+  tutoring/    tutor profiles, shared Subject, sessions, bookings, reviews, seed_tutoring command
+  library/     study resources, bookmarks: upload, edit, delete, protected download
+  events/      events, registration with capacity check, waitlist (see apps/events/DEFENSE.md)
+  clubs/       clubs, memberships with roles, join requests, announcements
   <app>/api_urls.py   API router of the app
   <app>/locale/       RU / KK translations of the app
 locale/        project-level translations (language names, templates)
@@ -318,13 +318,13 @@ Tasks, epics and sprints are in Actarum.
 
 **Users.** Roles are `student`, `tutor`, `admin`. Students and tutors can register themselves, admins are created in the admin panel. Every user has a preferred language (en / ru / kk) and an email-verified flag. Students have a `StudentProfile` (student ID, faculty, year). `Notification` keeps in-app notifications from all apps. Login through the API with JWT.
 
-**Tutoring.** Tutors fill their tutor profile (headline, subjects, rate, "is available") and add sessions to their schedule. A tutor shows in the directory only when "is available" is on. Students book seats, can cancel before the session starts, and leave a review after it ends. Validation: seat capacity, no overlapping bookings, no overlapping sessions for a tutor, sessions only in the future.
+**Tutoring.** `tutoring.Subject` is the subject table for the whole project (library uses it too). Tutors fill their tutor profile (headline, subjects, rate, "is available") and add sessions to their schedule. A tutor shows in the directory only when "is available" is on. Students book seats, can cancel before the session starts, and leave a review after it ends. Validation: seat capacity, no overlapping bookings, no overlapping sessions for a tutor, sessions only in the future.
 
-**Library.** Logged in users browse and download resources. Uploader or admin can edit / delete. Files are downloaded through a view, not a public `/media/` link.
+**Library.** Logged in users browse and download resources. Tutors and admins upload; the uploader or an admin can edit / delete. Files are downloaded through a view, not a public `/media/` link. Users can bookmark resources; `download_count` is filled from Redis counters (Sprint 2).
 
-**Events.** Any logged in user can create an event and becomes the organizer. Organizer, admin or superuser can edit / delete. Registration and cancel are POST only, capacity is checked inside a transaction. Rejoining restores the same registration. Registration closes when the event starts. Details: `apps/events/DEFENSE.md`.
+**Events.** Any logged in user can create an event and becomes the organizer. Organizer, admin or superuser can edit / delete. Registration and cancel are POST only, capacity is checked inside a transaction. Rejoining restores the same registration. Registration closes when the event starts. A full event has a waitlist (positions are never reused), the organizer marks attendance, and an event can be hosted by a club. Details: `apps/events/DEFENSE.md`.
 
-**Clubs.** Logged in users create clubs (creator becomes president and member). Others send a join request, the president approves or rejects it. Only the president can edit / delete the club. Clubs have an optional logo (needs Pillow).
+**Clubs.** Logged in users create clubs (creator becomes president and member). Others send a join request, the president approves or rejects it. A rejected user can ask again after 7 days; a member who left can ask again right away. Members have roles (president / officer / member). Only the president can edit / delete the club; deleting is a soft delete and frees the name. Clubs have an optional logo (needs Pillow) and announcements for members.
 
 ## Connecting your app to the navbar (template pages)
 
@@ -364,6 +364,8 @@ organizer = ForeignKey(to=settings.AUTH_USER_MODEL, on_delete=CASCADE)
 ```
 
 User roles: check like `user.role == User.Role.TUTOR` in python.
+
+Subjects are shared: `from apps.tutoring.models import Subject`. Don't make another Subject model.
 
 `soft_delete()` doesn't really delete, it just sets `deleted_at`. Show only `Model.objects.active()`. `deleted_at` is not editable in forms and admin - only `soft_delete()` sets it. If something "disappeared", check its `deleted_at` in the shell.
 
