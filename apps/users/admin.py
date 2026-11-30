@@ -1,8 +1,8 @@
 # Register your models here.
-from django.contrib.admin import register
+from django.contrib.admin import ModelAdmin, register
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
 
-from apps.users.models import User
+from apps.users.models import Notification, StudentProfile, User
 
 
 @register(User)
@@ -15,6 +15,8 @@ class UserAdmin(BaseUserAdmin):
         "first_name",
         "last_name",
         "role",
+        "preferred_language",
+        "is_email_verified",
         "is_active",
         "is_staff",
         "created_at",
@@ -25,6 +27,8 @@ class UserAdmin(BaseUserAdmin):
     )
     list_filter = (
         "role",
+        "preferred_language",
+        "is_email_verified",
         "is_staff",
         "is_active",
     )
@@ -46,7 +50,16 @@ class UserAdmin(BaseUserAdmin):
     fieldsets = (
         (
             "General information",
-            {"fields": ("email", "password", ("first_name", "last_name"), "role")},
+            {
+                "fields": (
+                    "email",
+                    "password",
+                    ("first_name", "last_name"),
+                    "role",
+                    "preferred_language",
+                    "is_email_verified",
+                )
+            },
         ),
         (
             "Permissions",
@@ -64,3 +77,25 @@ class UserAdmin(BaseUserAdmin):
         ),
     )
     list_per_page = 50
+
+
+@register(StudentProfile)
+class StudentProfileAdmin(ModelAdmin):
+    """Student profile admin configuration class."""
+
+    list_display = ("id", "student_id", "user", "faculty", "year_of_study")
+    list_filter = ("faculty", "year_of_study")
+    search_fields = ("student_id", "user__email", "user__first_name", "user__last_name")
+    raw_id_fields = ("user",)
+    readonly_fields = ("created_at", "updated_at", "deleted_at")
+
+
+@register(Notification)
+class NotificationAdmin(ModelAdmin):
+    """Notification admin configuration class."""
+
+    list_display = ("id", "user", "kind", "title", "read_at", "created_at")
+    list_filter = ("kind",)
+    search_fields = ("title", "user__email")
+    raw_id_fields = ("user",)
+    readonly_fields = ("created_at", "updated_at", "deleted_at")
