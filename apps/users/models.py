@@ -13,6 +13,7 @@ from django.db.models import (
     TextChoices,
 )
 from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
 
 from apps.abstracts.models import AbstractBaseModel
 
@@ -88,9 +89,9 @@ class User(AbstractBaseUser, PermissionsMixin, AbstractBaseModel):
     ROLE_MAX_LEN = 10
 
     class Role(TextChoices):
-        STUDENT = "student", "Student"
-        TUTOR = "tutor", "Tutor"
-        ADMIN = "admin", "Admin"
+        STUDENT = "student", _("Student")
+        TUTOR = "tutor", _("Tutor")
+        ADMIN = "admin", _("Admin")
 
     email = EmailField(
         unique=True,
