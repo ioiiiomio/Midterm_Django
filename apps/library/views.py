@@ -5,23 +5,27 @@ from django.db.models import QuerySet
 from django.http import FileResponse, Http404, HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 
+from apps.tutoring.models import Subject
+
 from .forms import ResourceForm
-from .models import Resource, Subject
+from .models import Resource
+from .permissions import can_manage, can_upload
 
 
 def _active_resources() -> QuerySet[Resource]:
     """Resources that are not soft-deleted."""
-    return Resource.objects.filter(deleted_at__isnull=True)
+    return Resource.objects.active()
 
 
-def _get_owned_resource(request: HttpRequest, pk: int) -> Resource:
-    """Return the resource only if the current user uploaded it."""
+def _get_managed_resource(request: HttpRequest, pk: int) -> Resource:
+    """Return the resource only if the current user uploaded it or is an admin."""
     resource = get_object_or_404(_active_resources(), pk=pk)
-    if resource.uploader != request.user:
+    if not can_manage(request.user, resource):
         raise PermissionDenied
     return resource
 
 
+@login_required
 def resource_list(request: HttpRequest) -> HttpResponse:
     resources = _active_resources().select_related("subject", "uploader")
 
@@ -38,22 +42,27 @@ def resource_list(request: HttpRequest) -> HttpResponse:
 
     context = {
         "resources": resources,
-        "subjects": Subject.objects.filter(deleted_at__isnull=True),
+        "subjects": Subject.objects.active(),
         "resource_types": Resource.ResourceType.choices,
         "query": query,
         "selected_subject": subject_id,
         "selected_type": resource_type,
+        "can_upload": can_upload(request.user),
     }
     return render(request, "library/resource_list.html", context)
 
 
+@login_required
 def resource_detail(request: HttpRequest, pk: int) -> HttpResponse:
     resource = get_object_or_404(_active_resources(), pk=pk)
-    return render(request, "library/resource_detail.html", {"resource": resource})
+    context = {"resource": resource, "can_manage": can_manage(request.user, resource)}
+    return render(request, "library/resource_detail.html", context)
 
 
 @login_required
 def resource_create(request: HttpRequest) -> HttpResponse:
+    if not can_upload(request.user):
+        raise PermissionDenied
     if request.method == "POST":
         form = ResourceForm(request.POST, request.FILES)
         if form.is_valid():
@@ -70,7 +79,7 @@ def resource_create(request: HttpRequest) -> HttpResponse:
 
 @login_required
 def resource_update(request: HttpRequest, pk: int) -> HttpResponse:
-    resource = _get_owned_resource(request, pk)
+    resource = _get_managed_resource(request, pk)
     if request.method == "POST":
         form = ResourceForm(request.POST, request.FILES, instance=resource)
         if form.is_valid():
@@ -85,7 +94,7 @@ def resource_update(request: HttpRequest, pk: int) -> HttpResponse:
 
 @login_required
 def resource_delete(request: HttpRequest, pk: int) -> HttpResponse:
-    resource = _get_owned_resource(request, pk)
+    resource = _get_managed_resource(request, pk)
     if request.method == "POST":
         resource.soft_delete()
         messages.success(request, "Resource deleted.")

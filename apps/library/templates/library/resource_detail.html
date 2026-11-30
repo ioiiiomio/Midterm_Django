@@ -13,7 +13,7 @@
   <a href="{% url 'library:resource_download' resource.pk %}">Download</a>
 </p>
 
-{% if user == resource.uploader %}
+{% if can_manage %}
   <p>
     <a href="{% url 'library:resource_update' resource.pk %}">Edit</a>
     <a href="{% url 'library:resource_delete' resource.pk %}">Delete</a>
