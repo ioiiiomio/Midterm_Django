@@ -124,6 +124,44 @@ It prints demo account emails and their shared password (`--password` to choose 
 
 ## API (endterm)
 
+### Tutoring Sprint 1 (EPIC 5.2 / 5.3)
+
+The tutoring API is registered at `/api/v1/tutoring/`:
+
+| Resource | Endpoints and actions |
+|---|---|
+| `tutors/` | CRUD; `?subject=<id>&q=<text>`; `me/` (GET, PATCH); `<id>/reviews/`, `<id>/available_sessions/`, `<id>/stats/` (GET) |
+| `sessions/` | CRUD; `<id>/book/`, `<id>/cancel/` (POST); `<id>/students/`, `my_schedule/` (GET) |
+| `bookings/` | list, retrieve, create; `<id>/cancel/` (POST), `my_bookings/` (GET) |
+| `reviews/` | CRUD; a confirmed completed booking is required; only the author edits within 7 days or deletes |
+
+All endpoints require a JWT. Tutors manage only their own profiles and sessions. Students
+see only their own bookings; the session's tutor can see its confirmed bookings through
+`students/`. The directory shows available tutors. Reviews and session information can be
+read by authenticated users. Ownership and task flags are read-only request fields.
+
+Booking creation and `sessions/<id>/book/` share a transaction that locks the student and
+session, calls `full_clean()`, and restores an existing cancelled booking instead of creating
+a duplicate. Cancellation is allowed only before the start. Session cancellation or deletion
+cancels confirmed bookings. DELETE on profiles, sessions and reviews uses soft deletion.
+The API hides deleted rows and deleted related records; validation ignores deleted bookings.
+
+Sprint 0 task 5.1 is already merged: shared `tutoring.Subject` is used by library, and
+`reminder_sent_at` / `review_requested_at` are nullable fields. No new migration is required.
+Legacy HTML pages remain frozen in `legacy_views.py` / `legacy_urls.py`, as agreed above.
+`views.py` contains ViewSets and `urls.py` contains the API router; `api_urls.py` keeps the
+existing project mount compatible. The only shared routing change preserves `/tutoring/`.
+
+Tutoring validation and permission messages have EN, RU and KK `.po` / `.mo` catalogs.
+Automatic selection of a JWT user's language depends on the team lead's task 0.9.
+Redis caching, the shared `@rate_limit` integration (book/cancel 5/m, review create 3/m),
+and notification tasks belong to Sprint 2 tasks 5.4 / 5.5; `tasks.py` reserves that module.
+
+Tests: `python manage.py test apps.tutoring`. Real concurrency tests run on PostgreSQL;
+SQLite skips them because it does not support `select_for_update`. Run the full suite with
+PostgreSQL and Redis to exercise both concurrency and the shared cache tests.
+Russian defense guide: [apps/tutoring/DEFENSE.md](apps/tutoring/DEFENSE.md).
+
 All new endpoints are **DRF ViewSets only**, mounted at `/api/v1/<app>/`.
 
 | URL | What |
