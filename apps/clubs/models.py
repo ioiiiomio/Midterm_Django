@@ -1,28 +1,30 @@
+from datetime import datetime, timedelta
+
 from django.conf import settings
 from django.db import models
+from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
+
+from apps.abstracts.models import AbstractBaseModel
 
 
-class Club(models.Model):
+class Club(AbstractBaseModel):
     MAX_LENGTH_NAME = 50
     MAX_LENGTH_DESC = 1000
 
-    CATEGORY_CHOICES = [
-        ("sports", "Sports"),
-        ("arts", "Arts"),
-        ("academic", "Academic"),
-        ("science", "Science"),
-        ("social", "Social Activities"),
-    ]
+    class Category(models.TextChoices):
+        SPORTS = "sports", _("Sports")
+        ARTS = "arts", _("Arts")
+        ACADEMIC = "academic", _("Academic")
+        SCIENCE = "science", _("Science")
+        SOCIAL = "social", _("Social Activities")
 
-    name = models.CharField(
-        max_length=MAX_LENGTH_NAME,
-        unique=True,
-    )
+    name = models.CharField(max_length=MAX_LENGTH_NAME)
     description = models.TextField(max_length=MAX_LENGTH_DESC)
     category = models.CharField(
         max_length=MAX_LENGTH_NAME,
-        choices=CATEGORY_CHOICES,
-        default="social",
+        choices=Category.choices,
+        default=Category.SOCIAL,
     )
     president = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -30,22 +32,39 @@ class Club(models.Model):
         related_name="managed_clubs",
     )
     logo = models.ImageField(upload_to="club_logos/", blank=True, null=True)
-    created_at = models.DateTimeField(
-        auto_now_add=True,
-    )
+
+    class Meta:
+        ordering = ("name",)
+        constraints = [
+            # Unique among active clubs only: a deleted club frees its name
+            models.UniqueConstraint(
+                fields=("name",),
+                condition=models.Q(deleted_at__isnull=True),
+                name="clubs_unique_active_name",
+                violation_error_message=_("A club with this name already exists."),
+            ),
+        ]
 
     def __str__(self) -> str:
         return self.name
 
 
-class Membership(models.Model):
+class Membership(AbstractBaseModel):
     MAX_LENGTH_NAME = 50
+    # A rejected user waits a week before asking again, so a president isn't spammed
+    REAPPLY_COOLDOWN = timedelta(days=7)
 
-    STATUS_CHOICES = [
-        ("pending", "Pending"),
-        ("approved", "Approved"),
-        ("rejected", "Rejected"),
-    ]
+    class Status(models.TextChoices):
+        PENDING = "pending", _("Pending")
+        APPROVED = "approved", _("Approved")
+        REJECTED = "rejected", _("Rejected")
+        EXPIRED = "expired", _("Expired")  # set by the periodic task (Sprint 2)
+        LEFT = "left", _("Left")
+
+    class Role(models.TextChoices):
+        PRESIDENT = "president", _("President")
+        OFFICER = "officer", _("Officer")
+        MEMBER = "member", _("Member")
 
     club = models.ForeignKey(Club, on_delete=models.CASCADE, related_name="memberships")
     user = models.ForeignKey(
@@ -53,13 +72,68 @@ class Membership(models.Model):
         on_delete=models.CASCADE,
         related_name="memberships",
     )
-    status = models.CharField(max_length=MAX_LENGTH_NAME, choices=STATUS_CHOICES, default="pending")
+    status = models.CharField(
+        max_length=MAX_LENGTH_NAME,
+        choices=Status.choices,
+        default=Status.PENDING,
+    )
+    role = models.CharField(
+        max_length=MAX_LENGTH_NAME,
+        choices=Role.choices,
+        default=Role.MEMBER,
+    )
     joined_at = models.DateTimeField(
         auto_now_add=True,
     )
 
     class Meta:
-        unique_together = ("club", "user")
+        constraints = [
+            models.UniqueConstraint(fields=("club", "user"), name="clubs_unique_membership"),
+        ]
 
     def __str__(self) -> str:
         return f"{self.user.email} - {self.club.name} ({self.status})"
+
+    @property
+    def reapply_available_at(self) -> datetime | None:
+        """When a rejected user may ask again; None if the status doesn't allow re-applying."""
+        if self.status == self.Status.REJECTED:
+            return self.updated_at + self.REAPPLY_COOLDOWN
+        if self.status in (self.Status.LEFT, self.Status.EXPIRED):
+            return self.updated_at
+        return None
+
+    def can_reapply(self) -> bool:
+        available_at = self.reapply_available_at
+        return available_at is not None and available_at <= timezone.now()
+
+    def reapply(self) -> None:
+        """Reuse the old row as a fresh pending request (the club-user pair is unique)."""
+        self.status = self.Status.PENDING
+        self.role = self.Role.MEMBER
+        self.joined_at = timezone.now()
+        self.save(update_fields=["status", "role", "joined_at", "updated_at"])
+
+
+class ClubAnnouncement(AbstractBaseModel):
+    """A post from the club's president or officers to its members."""
+
+    TITLE_MAX_LEN = 200
+
+    club = models.ForeignKey(Club, on_delete=models.CASCADE, related_name="announcements")
+    author = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="club_announcements",
+    )
+    title = models.CharField(_("title"), max_length=TITLE_MAX_LEN)
+    body = models.TextField(_("body"))
+    is_pinned = models.BooleanField(_("pinned"), default=False)
+
+    class Meta:
+        ordering = ("-is_pinned", "-created_at")
+        verbose_name = _("Club announcement")
+        verbose_name_plural = _("Club announcements")
+
+    def __str__(self) -> str:
+        return f"{self.club.name}: {self.title}"
