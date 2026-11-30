@@ -3,19 +3,27 @@ from django.db import transaction
 from django.http import HttpRequest, HttpResponse
 
 from .forms import EventForm
-from .models import Event, EventRegistration
+from .models import Event, EventRegistration, EventWaitlistEntry
 from .services import lock_event
 
 
 @admin.register(Event)
 class EventAdmin(admin.ModelAdmin):
     form = EventForm
-    list_display = ("title", "date", "category", "organizer", "capacity", "deleted_at")
+    list_display = ("title", "date", "category", "club", "organizer", "capacity", "deleted_at")
     search_fields = ("title", "description", "location", "organizer__email")
     list_filter = ("category", "date", "deleted_at")
-    list_select_related = ("organizer",)
-    readonly_fields = ("organizer", "created_at", "updated_at", "deleted_at")
-    fields = (*EventForm.Meta.fields, *readonly_fields)
+    list_select_related = ("organizer", "club")
+    readonly_fields = (
+        "organizer",
+        "reminder_sent_at",
+        "created_at",
+        "updated_at",
+        "deleted_at",
+    )
+    # Only admins link an event to a club for now; the API checks the club president (Sprint 1)
+    autocomplete_fields = ("club",)
+    fields = (*EventForm.Meta.fields, "club", *readonly_fields)
     date_hierarchy = "date"
 
     def save_model(self, request: HttpRequest, obj: Event, form: EventForm, change: bool) -> None:
@@ -39,14 +47,15 @@ class EventAdmin(admin.ModelAdmin):
 
 @admin.register(EventRegistration)
 class EventRegistrationAdmin(admin.ModelAdmin):
-    list_display = ("event", "student", "registered_at", "deleted_at")
+    list_display = ("event", "student", "registered_at", "attended", "deleted_at")
     search_fields = ("event__title", "student__email", "student__first_name", "student__last_name")
-    list_filter = ("event__category", "registered_at", "deleted_at")
+    list_filter = ("event__category", "attended", "registered_at", "deleted_at")
     list_select_related = ("event", "student")
     readonly_fields = (
         "event",
         "student",
         "registered_at",
+        "attended",
         "created_at",
         "updated_at",
         "deleted_at",
@@ -59,4 +68,17 @@ class EventRegistrationAdmin(admin.ModelAdmin):
     def has_change_permission(
         self, request: HttpRequest, obj: EventRegistration | None = None
     ) -> bool:
+        return False
+
+
+@admin.register(EventWaitlistEntry)
+class EventWaitlistEntryAdmin(admin.ModelAdmin):
+    list_display = ("event", "position", "student", "created_at", "deleted_at")
+    search_fields = ("event__title", "student__email")
+    list_filter = ("deleted_at",)
+    list_select_related = ("event", "student")
+    readonly_fields = ("event", "student", "position", "created_at", "updated_at", "deleted_at")
+
+    def has_add_permission(self, request: HttpRequest) -> bool:
+        # Students join the waitlist through the API, inside the event lock.
         return False
