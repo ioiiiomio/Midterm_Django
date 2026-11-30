@@ -3,6 +3,8 @@ from django.contrib.auth.decorators import login_required
 from django.db.models import Q
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils.formats import date_format
+from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
 from .forms import ClubForm
@@ -14,7 +16,7 @@ def club_list(request: HttpRequest) -> HttpResponse:
     query = request.GET.get("q", "")
     category = request.GET.get("category", "")
 
-    clubs = Club.objects.select_related("president").order_by("name")
+    clubs = Club.objects.active().select_related("president").order_by("name")
 
     if query:
         clubs = clubs.filter(Q(name__icontains=query) | Q(description__icontains=query))
@@ -26,7 +28,7 @@ def club_list(request: HttpRequest) -> HttpResponse:
         "clubs/club_list.html",
         {
             "clubs": clubs,
-            "categories": Club.CATEGORY_CHOICES,
+            "categories": Club.Category.choices,
             "query": query,
             "category": category,
         },
@@ -35,10 +37,10 @@ def club_list(request: HttpRequest) -> HttpResponse:
 
 def club_detail(request: HttpRequest, pk: int) -> HttpResponse:
     """One club: info, approved members, and pending requests for the president."""
-    club = get_object_or_404(Club.objects.select_related("president"), pk=pk)
-    members = club.memberships.filter(status="approved").select_related("user")
+    club = get_object_or_404(Club.objects.active().select_related("president"), pk=pk)
+    members = club.memberships.filter(status=Membership.Status.APPROVED).select_related("user")
     pending_requests = (
-        club.memberships.filter(status="pending").select_related("user")
+        club.memberships.filter(status=Membership.Status.PENDING).select_related("user")
         if request.user == club.president
         else None
     )
@@ -69,8 +71,13 @@ def club_create(request: HttpRequest) -> HttpResponse:
             club.president = request.user
             club.save()
 
-            Membership.objects.create(club=club, user=request.user, status="approved")
-            messages.success(request, "Club created successfully!")
+            Membership.objects.create(
+                club=club,
+                user=request.user,
+                status=Membership.Status.APPROVED,
+                role=Membership.Role.PRESIDENT,
+            )
+            messages.success(request, _("Club created successfully!"))
             return redirect("clubs:detail", pk=club.pk)
     else:
         form = ClubForm()
@@ -85,16 +92,16 @@ def club_create(request: HttpRequest) -> HttpResponse:
 @login_required
 def club_edit(request: HttpRequest, pk: int) -> HttpResponse:
     """Edit a club. Only the president can do it."""
-    club = get_object_or_404(Club, pk=pk)
+    club = get_object_or_404(Club.objects.active(), pk=pk)
     if request.user != club.president:
-        messages.error(request, "You do not have the authority to edit club information")
+        messages.error(request, _("You do not have the authority to edit club information"))
         return redirect("clubs:detail", pk=club.pk)
 
     if request.method == "POST":
         form = ClubForm(request.POST, request.FILES, instance=club)
         if form.is_valid():
             form.save()
-            messages.success(request, "Club information updated successfully!")
+            messages.success(request, _("Club information updated successfully!"))
             return redirect("clubs:detail", pk=club.pk)
     else:
         form = ClubForm(instance=club)
@@ -109,14 +116,14 @@ def club_edit(request: HttpRequest, pk: int) -> HttpResponse:
 @login_required
 def club_delete(request: HttpRequest, pk: int) -> HttpResponse:
     """Confirm page on GET, delete on POST. Only the president can do it."""
-    club = get_object_or_404(Club, pk=pk)
+    club = get_object_or_404(Club.objects.active(), pk=pk)
     if request.user != club.president:
-        messages.error(request, "You do not have the authority to delete this club")
+        messages.error(request, _("You do not have the authority to delete this club"))
         return redirect("clubs:detail", pk=club.pk)
 
     if request.method == "POST":
-        club.delete()
-        messages.success(request, "Club deleted successfully")
+        club.soft_delete()
+        messages.success(request, _("Club deleted successfully"))
         return redirect("clubs:list")
 
     return render(request, "clubs/club_confirm_delete.html", {"club": club})
@@ -125,13 +132,25 @@ def club_delete(request: HttpRequest, pk: int) -> HttpResponse:
 @login_required
 @require_POST
 def join_request(request: HttpRequest, pk: int) -> HttpResponse:
-    """Send a request to join a club."""
-    club = get_object_or_404(Club, pk=pk)
-    _, created = Membership.objects.get_or_create(club=club, user=request.user)
-    if created:
-        messages.success(request, "Membership request submitted successfully!")
+    """Send a request to join a club, or ask again after a rejection / leaving."""
+    club = get_object_or_404(Club.objects.active(), pk=pk)
+    membership = Membership.objects.filter(club=club, user=request.user).first()
+
+    if membership is None:
+        Membership.objects.create(club=club, user=request.user)
+        messages.success(request, _("Membership request submitted successfully!"))
+    elif membership.can_reapply():
+        membership.reapply()
+        messages.success(request, _("Membership request submitted again."))
+    elif membership.status == Membership.Status.REJECTED:
+        available_at = date_format(membership.reapply_available_at, "DATE_FORMAT")
+        messages.info(
+            request,
+            _("Your request was rejected. You can apply again after %(date)s.")
+            % {"date": available_at},
+        )
     else:
-        messages.info(request, "You have already requested or joined this club.")
+        messages.info(request, _("You have already requested or joined this club."))
     return redirect("clubs:detail", pk=club.pk)
 
 
@@ -139,20 +158,28 @@ def join_request(request: HttpRequest, pk: int) -> HttpResponse:
 @require_POST
 def manage_request(request: HttpRequest, membership_id: int, action: str) -> HttpResponse:
     """Approve or reject a join request. Only the club president can do it."""
-    membership = get_object_or_404(Membership.objects.select_related("club"), id=membership_id)
+    membership = get_object_or_404(
+        Membership.objects.select_related("club", "user"),
+        id=membership_id,
+        club__deleted_at__isnull=True,
+    )
     if request.user != membership.club.president:
-        messages.error(request, "Permission denied")
+        messages.error(request, _("Permission denied"))
+        return redirect("clubs:detail", pk=membership.club.pk)
+    if membership.status != Membership.Status.PENDING:
+        messages.error(request, _("This request was already handled."))
         return redirect("clubs:detail", pk=membership.club.pk)
 
+    email = membership.user.email
     if action == "approve":
-        membership.status = "approved"
-        messages.success(request, f"User {membership.user.email} accepted to the club.")
+        membership.status = Membership.Status.APPROVED
+        messages.success(request, _("User %(email)s accepted to the club.") % {"email": email})
     elif action == "reject":
-        membership.status = "rejected"
-        messages.info(request, f"Request from {membership.user.email} rejected.")
+        membership.status = Membership.Status.REJECTED
+        messages.info(request, _("Request from %(email)s rejected.") % {"email": email})
     else:
-        messages.error(request, "Unknown action")
+        messages.error(request, _("Unknown action"))
         return redirect("clubs:detail", pk=membership.club.pk)
 
-    membership.save()
+    membership.save(update_fields=["status", "updated_at"])
     return redirect("clubs:detail", pk=membership.club.pk)
