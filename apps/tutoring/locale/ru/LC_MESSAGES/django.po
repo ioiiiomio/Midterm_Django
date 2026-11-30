@@ -1,0 +1,89 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: CampusHub Tutoring Sprint 1\n"
+"Language: ru\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+msgid "Only users with the tutor role can have a tutor profile."
+msgstr "Профиль репетитора доступен только пользователям с ролью репетитора."
+
+msgid "A tutoring session must start in the future."
+msgstr "Занятие должно начинаться в будущем."
+
+msgid "The end time must be after the start time."
+msgstr "Время окончания должно быть позже времени начала."
+
+msgid "Choose a subject taught by this tutor."
+msgstr "Выберите предмет, который преподаёт этот репетитор."
+
+msgid "This time overlaps another session on the tutor's schedule."
+msgstr "Это время пересекается с другим занятием репетитора."
+
+msgid "Only students can book tutoring sessions."
+msgstr "Записываться на занятия могут только студенты."
+
+msgid "Tutors cannot book their own sessions."
+msgstr "Репетиторы не могут записываться на собственные занятия."
+
+msgid "This tutoring session is no longer available."
+msgstr "Это занятие больше недоступно."
+
+msgid "This tutor is not accepting bookings right now."
+msgstr "Этот репетитор сейчас не принимает записи."
+
+msgid "Only future tutoring sessions can be booked."
+msgstr "Записаться можно только на будущие занятия."
+
+msgid "You already have a booking that overlaps this time."
+msgstr "У вас уже есть запись, пересекающаяся с этим временем."
+
+msgid "This tutoring session is full."
+msgstr "На этом занятии нет свободных мест."
+
+msgid "Only completed, confirmed sessions can be reviewed."
+msgstr ""
+"Отзыв можно оставить только о завершённом занятии с подтверждённой записью."
+
+msgid "A review can be submitted after the session ends."
+msgstr "Отзыв можно оставить после окончания занятия."
+
+msgid "Only students can review tutoring sessions."
+msgstr "Оставлять отзывы о занятиях могут только студенты."
+
+msgid "Confirmed"
+msgstr "Подтверждена"
+
+msgid "Cancelled"
+msgstr "Отменена"
+
+msgid "reminder sent at"
+msgstr "время отправки напоминания"
+
+msgid "review requested at"
+msgstr "время запроса отзыва"
+
+msgid "Only the tutor who owns this profile or session can manage it."
+msgstr "Управлять профилем или занятием может только его репетитор."
+
+msgid "Only the student who owns this booking can access it."
+msgstr "Доступ к записи есть только у записавшегося студента."
+
+msgid "Only the author can change a review; editing is allowed for 7 days."
+msgstr ""
+"Изменять отзыв может только автор; редактирование доступно в течение 7 дней."
+
+msgid "You already have a booking for this session."
+msgstr "Вы уже записаны на это занятие."
+
+msgid "Sessions that have already started cannot be cancelled."
+msgstr "Нельзя отменить занятие, которое уже началось."
+
+msgid "A booking cannot be cancelled after the session starts."
+msgstr "Нельзя отменить запись после начала занятия."
+
+msgid "A review's booking cannot be changed."
+msgstr "Нельзя изменить запись, к которой относится отзыв."
