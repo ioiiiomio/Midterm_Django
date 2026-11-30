@@ -1,6 +1,5 @@
-from settings.conf import DB_NAME, DB_PASSWORD, DB_USER
-from settings.env import *
-
+from settings.base import *  # noqa
+from settings.conf import DB_HOST, DB_NAME, DB_PASSWORD, DB_PORT, DB_USER
 
 DEBUG = False
 
@@ -10,7 +9,7 @@ DATABASES = {
         "NAME": DB_NAME,
         "USER": DB_USER,
         "PASSWORD": DB_PASSWORD,
-        "HOST": "DB_HOST",
-        "PORT": "DB_PORT",
+        "HOST": DB_HOST,
+        "PORT": DB_PORT,
     }
 }
