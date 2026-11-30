@@ -15,8 +15,9 @@ from django.test import Client, TestCase, TransactionTestCase
 from django.urls import reverse
 from django.utils import timezone
 
+from apps.clubs.models import Club
 from apps.events.forms import EventForm
-from apps.events.models import Event, EventRegistration
+from apps.events.models import Event, EventRegistration, EventWaitlistEntry
 from apps.events.services import cancel_registration, register_student
 
 
@@ -373,3 +374,57 @@ class RegistrationConcurrencyTests(TransactionTestCase):
         self.assertEqual(outcomes.count("registered"), 1, outcomes)
         self.assertEqual(event.registration_count, 1)
         self.assertEqual(event.available_spots, 0)
+
+
+class Sprint0ModelTests(TestCase):
+    """Waitlist, attendance, reminder flag and hosting club."""
+
+    def setUp(self) -> None:
+        user_model = get_user_model()
+        self.organizer = user_model.objects.create_user(
+            email="organizer@kbtu.kz", password="Campus-Hub-2026!", first_name="O", last_name="R"
+        )
+        self.student = user_model.objects.create_user(
+            email="waiting@kbtu.kz", password="Campus-Hub-2026!", first_name="W", last_name="S"
+        )
+        self.event = Event.objects.create(
+            title="Hackathon",
+            description="24 hours",
+            date=timezone.now() + timedelta(days=3),
+            location="Main hall",
+            category=Event.Category.ACADEMIC,
+            organizer=self.organizer,
+            capacity=1,
+        )
+
+    def test_new_fields_defaults(self) -> None:
+        registration = EventRegistration.objects.create(event=self.event, student=self.student)
+        self.assertFalse(registration.attended)
+        self.assertIsNone(self.event.reminder_sent_at)
+        self.assertIsNone(self.event.club)
+
+    def test_waitlist_positions_never_reused(self) -> None:
+        position = EventWaitlistEntry.next_position(self.event)
+        first = EventWaitlistEntry.objects.create(
+            event=self.event, student=self.student, position=position
+        )
+        first.soft_delete()
+        self.assertEqual(first.position, 1)
+        self.assertEqual(EventWaitlistEntry.next_position(self.event), 2)
+
+    def test_student_is_on_a_waitlist_once(self) -> None:
+        EventWaitlistEntry.objects.create(event=self.event, student=self.student, position=1)
+        with self.assertRaises(IntegrityError):
+            EventWaitlistEntry.objects.create(event=self.event, student=self.student, position=2)
+
+    def test_deleting_the_club_keeps_the_event(self) -> None:
+        club = Club.objects.create(
+            name="Robotics", description="Robots", category="science", president=self.organizer
+        )
+        self.event.club = club
+        self.event.save()
+
+        club.delete()
+
+        self.event.refresh_from_db()
+        self.assertIsNone(self.event.club)
