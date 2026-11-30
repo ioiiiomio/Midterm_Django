@@ -2,7 +2,9 @@ from typing import Any
 
 from django.forms import ModelForm
 
-from .models import Resource, Subject
+from apps.tutoring.models import Subject
+
+from .models import Resource
 
 
 class ResourceForm(ModelForm):
@@ -14,4 +16,4 @@ class ResourceForm(ModelForm):
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
-        self.fields["subject"].queryset = Subject.objects.filter(deleted_at__isnull=True)
+        self.fields["subject"].queryset = Subject.objects.active()

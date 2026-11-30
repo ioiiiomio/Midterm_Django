@@ -3,6 +3,10 @@
 {% block content %}
 <h1>Educational Library</h1>
 
+{% if can_upload %}
+  <p><a href="{% url 'library:resource_create' %}">Upload resource</a></p>
+{% endif %}
+
 <form method="get">
   <input type="text" name="q" placeholder="Search by title" value="{{ query }}">
 
