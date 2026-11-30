@@ -1,5 +1,56 @@
 # CHANGELOG
 
+## 1.12.0 - 30.11.2026 - Sprint 0: lead setup
+### Added
+- docker-compose: web, postgres, redis, celery worker, celery beat, mailpit; `Dockerfile`, `.dockerignore`, `settings/env/docker.py`
+- Redis cache (django-redis, db 0) and shared helpers in `apps/abstracts/cache.py` (`make_key`, `make_localized_key`, `params_part`, `get_or_set`, `invalidate_prefix`)
+- Celery (`settings/celery.py`): Redis broker (db 1), Asia/Almaty timezone, `CELERY_BEAT_SCHEDULE` in settings
+- email settings: console backend locally, Mailpit in Docker
+- `ActiveQuerySet` on every `AbstractBaseModel`: `.active()`, `.deleted()`, `.soft_delete()`
+- `SoftDeleteModelViewSet` (hides deleted rows, `DELETE` = soft delete) and `IsAdminRole` permission in `apps/abstracts`
+- users: `preferred_language` (en / ru / kk) and `is_email_verified` on `User`
+- users: new models `StudentProfile` (student ID, faculty, year of study) and `Notification`
+- users API: `auth/register/`, `auth/login/`, `auth/refresh/` (JWT) and `me/`
+- RU and KK translations for users and abstracts
+- tests for users and abstracts (98 tests in total)
+
+### Changed
+- existing users are marked as email-verified by a data migration, so nobody gets locked out when verification is enforced
+- superusers are created as email-verified
+- `.env.example`: Redis URLs for running outside Docker
+
+## 1.11.0 - 30.11.2026 - Sprint 0: translations
+### Added
+- translations base: English (default), Russian, Kazakh (`kk`, not `kz`); `LANGUAGES`, `LOCALE_PATHS`
+- per-app `locale/` folders; root `locale/` for settings and templates
+- role labels translated (student, tutor, admin)
+
+### Changed
+- `LANGUAGE_CODE` is `en` (was `en-us`)
+
+## 1.10.0 - 30.11.2026 - Sprint 0: DRF skeleton
+### Added
+- Django REST Framework with JWT auth (simplejwt): access token 15 min, refresh token 7 days, rotation
+- Swagger docs at `/api/docs/`, schema at `/api/schema/` (drf-spectacular)
+- django-filter, search and ordering as default filter backends; page size 20
+- API router per app (`apps/<app>/api_urls.py`), mounted at `/api/v1/<app>/`
+
+### Changed
+- every API endpoint requires login by default (`IsAuthenticated`)
+
+## 1.9.0 - 30.11.2026 - Sprint 0: repo cleanup
+### Fixed
+- `apps/__init__.py` was missing on main, so `manage.py test` found 0 tests (now 64)
+- missing migrations for `deleted_at` (`editable=False`) in events, library, tutoring
+- fresh install crashed: Pillow and django-bootstrap5 added to `requirements/base.txt`
+- `settings/env/prod.py` imported the empty `settings.env` package instead of `settings.base`; DB host and port were literal strings
+- `.gitignore` rule `env/` also ignored `settings/env/`, now `/env/`
+- `staticfiles.W004` warning: added `static/` folder
+- `LOGOUT_REDIRECT_URL` goes home, as the README says
+
+### Removed
+- `.idea/`, `logs/`, `media/` and the `requirements.txt` freeze from git (they stay on disk, ignored)
+
 ## 1.8.0 - 16.10.2026
 Integration of all apps after merging events, clubs, library and tutoring.
 
