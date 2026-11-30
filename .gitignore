@@ -10,7 +10,7 @@ dist/
 # --- Virtual env ---
 .venv/
 venv/
-env/
+/env/
 
 # --- Secrets (never push!) ---
 .env
@@ -23,6 +23,7 @@ db.sqlite3
 db.sqlite3-journal
 media/
 staticfiles/
+logs/
 *.log
 
 # --- Tools ---
