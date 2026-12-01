@@ -225,7 +225,12 @@ CELERY_RESULT_EXPIRES = 24 * 60 * 60
 #     "task": "apps.events.tasks.send_event_reminders",
 #     "schedule": crontab(minute="*/15"),  # reminders go out 24 h before start
 # },
-CELERY_BEAT_SCHEDULE = {}
+CELERY_BEAT_SCHEDULE = {
+    # Every 15 minutes: notify students about events within the next 24 hours.
+    "events-send-reminders": {
+        "task": "apps.events.tasks.send_event_reminders", "schedule": 15 * 60,
+    },
+}
 
 
 # Email

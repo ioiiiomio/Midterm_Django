@@ -31,9 +31,21 @@ def register_student(event_id: int, student_id: int) -> EventRegistration:
         raise ValidationError(_("This event is full."))
     if registration is None:
         return EventRegistration.objects.create(event=event, student_id=student_id)
+    registration.confirmation_sent_at = None
+    registration.reminder_sent_at = None
+    registration.attended = False
     registration.deleted_at = None
     registration.registered_at = timezone.now()
-    registration.save(update_fields=("deleted_at", "registered_at", "updated_at"))
+    registration.save(
+        update_fields=(
+            "deleted_at",
+            "registered_at",
+            "updated_at",
+            "confirmation_sent_at",
+            "reminder_sent_at",
+            "attended",
+        )
+    )
     return registration
 
 

@@ -7,7 +7,12 @@ from .models import Event, EventRegistration, EventWaitlistEntry
 
 
 class EventSerializer(serializers.ModelSerializer):
-    available_spots = serializers.IntegerField(read_only=True)
+    available_spots = serializers.SerializerMethodField()
+
+    def get_available_spots(self, obj: Event) -> int:
+        from .cache import spots
+
+        return spots(obj)
 
     class Meta:
         model = Event
