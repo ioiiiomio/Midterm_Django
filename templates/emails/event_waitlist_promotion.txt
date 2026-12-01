@@ -1,0 +1,5 @@
+{% load i18n %}{% trans "A waitlist place is yours" %}
+{% trans "You have been automatically registered from the waitlist." %}
+{{ title }}
+{% trans "Date" %}: {{ date|date:"DATETIME_FORMAT" }}
+{% trans "Location" %}: {{ location }}

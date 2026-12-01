@@ -1,0 +1,5 @@
+{% load i18n %}{% trans "Event reminder" %}
+{% trans "Your event starts within 24 hours." %}
+{{ title }}
+{% trans "Date" %}: {{ date|date:"DATETIME_FORMAT" }}
+{% trans "Location" %}: {{ location }}

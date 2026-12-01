@@ -214,19 +214,8 @@ create/update/PATCH 10/m per user. Cancellation queues FIFO promotion under the 
 Celery tasks accept IDs, dispatch on commit, and reminders run every 15 minutes for
 events within 24 hours. Registration delivery timestamps guard confirmation/reminder retries.
 
-BLOCKED: platform 0.10 apps.users.notifications.notify(user_id, kind, context) is
-absent on main. Notification hooks are gated until that module exists; reminder execution
-raises an explicit configuration error. No duplicate helper is provided. Required kinds:
-event_registration, event_changed, event_waitlist_promotion, event_reminder. Their localized
-email templates and live Mailpit verification require coordination with the helper owner.
-Promotion and cache are independent of this helper. Worker/broker must be running.
-SMTP delivery cannot be guaranteed exactly once across a worker crash; shared helper
-needs an idempotency/outbox contract for that guarantee. Change notifications may repeat on retry.
 Sprint 2 PR targets sprint1/events-viewsets-permissions until Sprint 1 is merged.
 
-Language selection by JWT/preferred_language also depends on shared platform task 0.9;
-main currently has no language middleware. Events supplies compiled EN/RU/KK catalogs
-and language-isolated caches; automatic request-language selection remains with the lead.
 ## Shared notifications and language (0.9, 0.10)
 
 UserLanguageMiddleware selects query lang > JWT/session preferred language (Redis 24h) >
@@ -238,3 +227,11 @@ The outbox retries SMTP errors, skips completed delivery IDs and recovers pendin
 minute. SMTP cannot provide atomic exactly-once delivery across a crash after server acceptance
 and before DB commit; stable Message-ID supports reconciliation of this rare ambiguous case.
 Merge this platform PR before Events Sprint 1 and Sprint 2. No existing app helper is replaced.
+
+## Events completed integration
+
+Sprint 2 uses the shared notifications helper directly. Confirmation, event change,
+reminder and FIFO promotion create localized in-app notifications and queued emails.
+Per-recipient business keys persist across Celery retries; completed recipients are skipped
+when a broadcast resumes. The durable outbox retries only outstanding email deliveries.
+Review/merge order: platform notifications-language PR, Events Sprint 1 (#24), Events Sprint 2 (#25).
