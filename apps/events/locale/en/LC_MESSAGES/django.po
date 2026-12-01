@@ -1,0 +1,62 @@
+#
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "Volunteering"
+msgstr "Volunteering"
+
+msgid "Holidays"
+msgstr "Holidays"
+
+msgid "Academic Events"
+msgstr "Academic Events"
+
+msgid "Campus Activities"
+msgstr "Campus Activities"
+
+msgid "Choose a future date and time."
+msgstr "Choose a future date and time."
+
+msgid "Capacity cannot be below the participant count."
+msgstr "Capacity cannot be below the participant count."
+
+msgid "You are already registered for this event."
+msgstr "You are already registered for this event."
+
+msgid "Registration is closed because this event has started."
+msgstr "Registration is closed because this event has started."
+
+msgid "This event is full."
+msgstr "This event is full."
+
+msgid "Only students may register for events."
+msgstr "Only students may register for events."
+
+msgid "Waitlist requires a full upcoming event."
+msgstr "Waitlist requires a full upcoming event."
+
+msgid "You are already on the waitlist."
+msgstr "You are already on the waitlist."
+
+msgid "Check-in is available only after the event starts."
+msgstr "Check-in is available only after the event starts."
+
+msgid "hosting club"
+msgstr "hosting club"
+
+msgid "reminder sent at"
+msgstr "reminder sent at"
+
+msgid "attended"
+msgstr "attended"
+
+msgid "position"
+msgstr "position"
+
+msgid "Waitlist entry"
+msgstr "Waitlist entry"
+
+msgid "Waitlist entries"
+msgstr "Waitlist entries"
