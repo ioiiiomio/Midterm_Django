@@ -5,19 +5,7 @@ from rest_framework import status
 from rest_framework.test import APITestCase
 
 from apps.users.models import Notification, StudentProfile, User
-
-
-PASSWORD = "Campus-Hub-2026!"
-
-
-def make_user(email: str = "student@kbtu.kz", **kwargs: object) -> User:
-    return User.objects.create_user(
-        email=email,
-        password=PASSWORD,
-        first_name="Aru",
-        last_name="Sadykova",
-        **kwargs,
-    )
+from apps.users.tests.helpers import PASSWORD, make_user
 
 
 class RegisterApiTests(APITestCase):
@@ -145,6 +133,13 @@ class LoginApiTests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertEqual(response.data["id"], self.user.pk)
 
+    def test_unverified_user_cannot_log_in(self) -> None:
+        make_user(email="new@kbtu.kz", is_email_verified=False)
+
+        response = self.login(email="new@kbtu.kz")
+
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+        self.assertEqual(response.data["detail"].code, "email_not_verified")
 
 class UserModelTests(TestCase):
     def test_superuser_is_verified_admin(self) -> None:
@@ -156,7 +151,9 @@ class UserModelTests(TestCase):
         self.assertTrue(admin.is_email_verified)
 
     def test_new_user_defaults(self) -> None:
-        user = make_user()
+        user = User.objects.create_user(
+            email="new@kbtu.kz", password=PASSWORD, first_name="A", last_name="B"
+        )
 
         self.assertEqual(user.preferred_language, User.Language.EN)
         self.assertFalse(user.is_email_verified)
