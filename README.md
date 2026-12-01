@@ -438,3 +438,15 @@ Sprint 0 Events models are already merged. Parent-row locks and service rules ar
 Correction: PR #18 was merged as 46ad929. Its own changes are reverted in this branch,
 without rewriting main or removing teammates' later commits. Original work is preserved
 in backup/tutoring-sprint1-4548f38. Review the revert before merging this PR.
+
+## Shared notifications and language (0.9, 0.10)
+
+UserLanguageMiddleware selects query lang > JWT/session preferred language (Redis 24h) >
+Accept-Language > en, accepts kz as kk, restores translation context and sets Content-Language.
+notify(user_id, kind, context) renders templates/emails/<kind>.txt in the recipient language,
+creates Notification and durable NotificationDelivery, and queues email on commit. Templates
+use first line as subject. Pass app and a recipient-specific _dedup_key for retry safety.
+The outbox retries SMTP errors, skips completed delivery IDs and recovers pending rows every
+minute. SMTP cannot provide atomic exactly-once delivery across a crash after server acceptance
+and before DB commit; stable Message-ID supports reconciliation of this rare ambiguous case.
+Merge this platform PR before Events Sprint 1 and Sprint 2. No existing app helper is replaced.
