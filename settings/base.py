@@ -56,6 +56,7 @@ INSTALLED_APPS = DJANGO_DEFAULT_APPS + THIRD_PARTY_APPS + PROJECT_APPS
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
+    "apps.abstracts.middleware.UserLanguageMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
@@ -225,7 +226,12 @@ CELERY_RESULT_EXPIRES = 24 * 60 * 60
 #     "task": "apps.events.tasks.send_event_reminders",
 #     "schedule": crontab(minute="*/15"),  # reminders go out 24 h before start
 # },
-CELERY_BEAT_SCHEDULE = {}
+CELERY_BEAT_SCHEDULE = {
+    # Recover committed emails if the process stopped before publishing to the broker.
+    "notifications-dispatch-pending": {
+        "task": "apps.users.notification_tasks.dispatch_pending", "schedule": 60,
+    },
+}
 
 
 # Email
