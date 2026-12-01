@@ -457,3 +457,7 @@ Promotion and cache are independent of this helper. Worker/broker must be runnin
 SMTP delivery cannot be guaranteed exactly once across a worker crash; shared helper
 needs an idempotency/outbox contract for that guarantee. Change notifications may repeat on retry.
 Sprint 2 PR targets sprint1/events-viewsets-permissions until Sprint 1 is merged.
+
+Language selection by JWT/preferred_language also depends on shared platform task 0.9;
+main currently has no language middleware. Events supplies compiled EN/RU/KK catalogs
+and language-isolated caches; automatic request-language selection remains with the lead.
