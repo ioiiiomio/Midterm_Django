@@ -99,6 +99,8 @@ class EventRegistration(AbstractBaseModel):
     )
     registered_at = models.DateTimeField(auto_now_add=True)
     # Marked by the organizer at the event (check-in)
+    confirmation_sent_at = models.DateTimeField(null=True, blank=True, editable=False)
+    reminder_sent_at = models.DateTimeField(null=True, blank=True, editable=False)
     attended = models.BooleanField(_("attended"), default=False)
 
     class Meta:

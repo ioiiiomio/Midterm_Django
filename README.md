@@ -438,3 +438,22 @@ Sprint 0 Events models are already merged. Parent-row locks and service rules ar
 Correction: PR #18 was merged as 46ad929. Its own changes are reverted in this branch,
 without rewriting main or removing teammates' later commits. Original work is preserved
 in backup/tutoring-sprint1-4548f38. Review the revert before merging this PR.
+
+## Events Sprint 2 (2.4, 2.5)
+
+Redis keys use shared Django campus prefix: events:list:<host/path>:<params>:lang=<lang>
+and events:spots:<id>; both TTL 60 seconds. Changes invalidate events:* on commit.
+Shared rate_limit: register/cancel_registration/join_waitlist 5/m per user;
+create/update/PATCH 10/m per user. Cancellation queues FIFO promotion under the event lock.
+Celery tasks accept IDs, dispatch on commit, and reminders run every 15 minutes for
+events within 24 hours. Registration delivery timestamps guard confirmation/reminder retries.
+
+BLOCKED: platform 0.10 apps.users.notifications.notify(user_id, kind, context) is
+absent on main. Notification hooks are gated until that module exists; reminder execution
+raises an explicit configuration error. No duplicate helper is provided. Required kinds:
+event_registration, event_changed, event_waitlist_promotion, event_reminder. Their localized
+email templates and live Mailpit verification require coordination with the helper owner.
+Promotion and cache are independent of this helper. Worker/broker must be running.
+SMTP delivery cannot be guaranteed exactly once across a worker crash; shared helper
+needs an idempotency/outbox contract for that guarantee. Change notifications may repeat on retry.
+Sprint 2 PR targets sprint1/events-viewsets-permissions until Sprint 1 is merged.
