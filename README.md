@@ -469,3 +469,17 @@ reminder and FIFO promotion create localized in-app notifications and queued ema
 Per-recipient business keys persist across Celery retries; completed recipients are skipped
 when a broadcast resumes. The durable outbox retries only outstanding email deliveries.
 Review/merge order: platform notifications-language PR, Events Sprint 1 (#24), Events Sprint 2 (#25).
+
+### Verified Events delivery pipeline
+
+Real PostgreSQL + Redis + Celery solo worker + Mailpit: 13 in-app notifications and
+13 SMTP emails across EN/RU/KK; cancellation promoted the first waitlisted student;
+repeated producers/deliveries added zero duplicates. Beat dispatch and worker execution
+were observed with a temporary 5-second smoke interval; production intervals were
+separately asserted as 900 seconds for Events and 60 seconds for outbox recovery.
+The temporary smoke settings are outside the repository. Production Beat was restored.
+
+Reproduce in an isolated database with migrated schema, worker and Mailpit running:
+set CAMPUS_VERIFY_EVENTS=1, DJANGO_SETTINGS_MODULE, database/broker/email settings,
+and VERIFY_MAILPIT_URL as appropriate, then run `python scripts/verify_events_pipeline.py`.
+This creates verification fixtures; never run it against a production database.
