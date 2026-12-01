@@ -10,3 +10,6 @@ db.sqlite3
 media
 logs
 celerybeat-schedule*
+
+.env
+**/.env

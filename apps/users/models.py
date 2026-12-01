@@ -273,3 +273,12 @@ class Notification(AbstractBaseModel):
 
     def __str__(self) -> str:
         return f"{self.user} - {self.title}"
+
+
+class NotificationDelivery(AbstractBaseModel):
+    """Durable email outbox; unique keys make producer retries idempotent."""
+
+    notification = OneToOneField(Notification, on_delete=CASCADE, related_name="delivery")
+    dedup_key = CharField(max_length=255, unique=True, null=True, editable=False)
+    recipient = EmailField()
+    sent_at = DateTimeField(null=True, editable=False)
