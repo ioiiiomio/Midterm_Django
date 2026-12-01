@@ -216,3 +216,6 @@ The outbox retries SMTP errors, skips completed delivery IDs and recovers pendin
 minute. SMTP cannot provide atomic exactly-once delivery across a crash after server acceptance
 and before DB commit; stable Message-ID supports reconciliation of this rare ambiguous case.
 Merge this platform PR before Events Sprint 1 and Sprint 2. No existing app helper is replaced.
+
+CI validates the dependency stack (#26 -> #24 -> #25). The existing Tutoring
+translation test now selects request language explicitly with ?lang=, matching middleware 0.9.
