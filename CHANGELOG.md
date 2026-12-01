@@ -1,27 +1,5 @@
 # CHANGELOG
 
-## 1.14.0 - 30.11.2026 - Sprint 1: tutoring API (5.2 / 5.3)
-### Added
-- Tutoring profile, session, booking and review ViewSets, serializers and DefaultRouter
-- Profile actions: me (GET/PATCH), reviews, available_sessions, stats; directory subject/q filters
-- Session actions: book, cancel, students, my_schedule; booking cancel and my_bookings
-- IsTutorOwner, IsBookingStudent and IsReviewAuthor, each with global and object checks
-- Shared transactional booking service: student/session row locks, capacity and overlap validation, rebooking
-- Review author ownership, completed confirmed booking validation and a 7-day edit window
-- EN/RU/KK source and compiled catalogs for tutoring validation and permission messages
-- API and PostgreSQL concurrency tests, seed regression check, Russian defense guide
-
-### Changed
-- Calls to Model.full_clean() are preserved; model errors become API 400 responses
-- Profile/session/review DELETE uses soft deletion; session cancellation/deletion cancels its bookings
-- Deleted bookings no longer occupy seats or cause overlap failures; API queries use active records
-- Old tutoring HTML views/routes moved to legacy modules; one shared URL include preserves their URLs
-- Tests moved to apps/tutoring/tests/; existing HTML coverage retained
-
-### Verified
-- Sprint 0 task 5.1 is already on main: shared Subject, nullable reminder/review-request flags
-- No model migration needed; Redis/rate limits/Celery notifications remain Sprint 2 work
-
 ## 1.13.0 - 30.11.2026 - Sprint 0: app models
 ### Added
 - tutoring: `TutoringSession.reminder_sent_at`, `Booking.review_requested_at` (one reminder / one review request per booking)
