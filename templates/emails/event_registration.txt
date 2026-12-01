@@ -1,0 +1,5 @@
+{% load i18n %}{% trans "Event registration confirmed" %}
+{% trans "You are registered for the event." %}
+{{ title }}
+{% trans "Date" %}: {{ date|date:"DATETIME_FORMAT" }}
+{% trans "Location" %}: {{ location }}

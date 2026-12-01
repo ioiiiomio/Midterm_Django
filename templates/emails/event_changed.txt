@@ -1,0 +1,9 @@
+{% load i18n %}{% trans "Event details changed" %}
+{% trans "The organizer updated your event." %}
+{{ title }}
+{% trans "Date" %}: {{ date|date:"DATETIME_FORMAT" }}
+{% trans "Location" %}: {{ location }}
+{% if change.deleted_at %}{% trans "Event cancelled" %}
+{% endif %}{% if change.date %}{% trans "New date" %}: {{ change.date }}
+{% endif %}{% if change.location %}{% trans "New location" %}: {{ change.location }}
+{% endif %}

@@ -60,3 +60,42 @@ msgstr "Запись очереди"
 
 msgid "Waitlist entries"
 msgstr "Записи очереди"
+
+msgid "Event registration confirmed"
+msgstr "Регистрация подтверждена"
+
+msgid "You are registered for the event."
+msgstr "Вы зарегистрированы на мероприятие."
+
+msgid "Event details changed"
+msgstr "Изменения в мероприятии"
+
+msgid "The organizer updated your event."
+msgstr "Организатор изменил ваше мероприятие."
+
+msgid "Event cancelled"
+msgstr "Мероприятие отменено"
+
+msgid "Event reminder"
+msgstr "Напоминание о мероприятии"
+
+msgid "Your event starts within 24 hours."
+msgstr "Ваше мероприятие начнётся в ближайшие 24 часа."
+
+msgid "A waitlist place is yours"
+msgstr "Вы получили место из очереди ожидания"
+
+msgid "You have been automatically registered from the waitlist."
+msgstr "Вы автоматически зарегистрированы из очереди ожидания."
+
+msgid "Date"
+msgstr "Дата"
+
+msgid "Location"
+msgstr "Место"
+
+msgid "New date"
+msgstr "Новая дата"
+
+msgid "New location"
+msgstr "Новое место"

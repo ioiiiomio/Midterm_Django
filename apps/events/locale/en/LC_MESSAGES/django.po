@@ -60,3 +60,42 @@ msgstr "Waitlist entry"
 
 msgid "Waitlist entries"
 msgstr "Waitlist entries"
+
+msgid "Event registration confirmed"
+msgstr "Event registration confirmed"
+
+msgid "You are registered for the event."
+msgstr "You are registered for the event."
+
+msgid "Event details changed"
+msgstr "Event details changed"
+
+msgid "The organizer updated your event."
+msgstr "The organizer updated your event."
+
+msgid "Event cancelled"
+msgstr "Event cancelled"
+
+msgid "Event reminder"
+msgstr "Event reminder"
+
+msgid "Your event starts within 24 hours."
+msgstr "Your event starts within 24 hours."
+
+msgid "A waitlist place is yours"
+msgstr "A waitlist place is yours"
+
+msgid "You have been automatically registered from the waitlist."
+msgstr "You have been automatically registered from the waitlist."
+
+msgid "Date"
+msgstr "Date"
+
+msgid "Location"
+msgstr "Location"
+
+msgid "New date"
+msgstr "New date"
+
+msgid "New location"
+msgstr "New location"

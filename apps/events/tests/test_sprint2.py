@@ -64,3 +64,15 @@ class Sprint2Tests(TestCase):
         send_event_reminders()
         send_event_reminders()
         self.assertEqual(notify.call_count, 1)
+
+    def test_cache_ttl_filters_and_event_mutations(self) -> None:
+        self.client.get(self.url + "?category=academic")
+        self.assertEqual(self.client.get(self.url + "?category=campus").data["count"], 0)
+        self.assertTrue(0 < cache.ttl(f"events:spots:{self.event.pk}") <= 60)
+        with self.captureOnCommitCallbacks(execute=True):
+            self.event.capacity = 2
+            self.event.save()
+        self.assertEqual(self.client.get(self.url).data["results"][0]["available_spots"], 2)
+        with self.captureOnCommitCallbacks(execute=True):
+            self.event.soft_delete()
+        self.assertEqual(self.client.get(self.url).data["count"], 0)
