@@ -7,7 +7,7 @@ from django.utils import translation
 from .models import Notification, NotificationDelivery, User
 
 
-def notify(user_id: int, kind: str, context: dict[str, Any]) -> Notification:
+def notify(user_id: int, kind: str, context: dict[str, Any]) -> Notification | None:
     """Create a localized notification and durable email, enqueue only after commit.
 
     Optional context['_dedup_key'] must identify one business occurrence and recipient.
@@ -16,7 +16,9 @@ def notify(user_id: int, kind: str, context: dict[str, Any]) -> Notification:
     from .notification_tasks import deliver_notification
 
     with transaction.atomic():
-        user = User.objects.active().get(pk=user_id, is_active=True)
+        user = User.objects.active().filter(pk=user_id, is_active=True).first()
+        if user is None:
+            return None
         key = context.get("_dedup_key")
         if key:
             # Serialize retries for this recipient, including concurrent producers.
