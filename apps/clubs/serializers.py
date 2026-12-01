@@ -20,7 +20,7 @@ class ClubSerializer(serializers.ModelSerializer):
             "logo",
             "members_count",
             "created_at",
-            "updated_at"
+            "updated_at",
         )
         read_only_fields = (
             "id",
@@ -31,7 +31,7 @@ class ClubSerializer(serializers.ModelSerializer):
             "updated_at",
         )
 
-    def validate_name(self, value:str)->str:
+    def validate_name(self, value: str) -> str:
         qs = Club.objects.active().filter(name__iexact=value.strip())
         if self.instance is not None:
             qs = qs.exclude(pk=self.instance.pk)
@@ -41,13 +41,13 @@ class ClubSerializer(serializers.ModelSerializer):
 
 
 class MembershipSerializer(serializers.ModelSerializer):
-    user_email=serializers.EmailField(source="user.email",read_only=True)
+    user_email = serializers.EmailField(source="user.email", read_only=True)
     user_full_name = serializers.SerializerMethodField()
     club_name = serializers.CharField(source="club.name", read_only=True)
 
     class Meta:
         model = Membership
-        fields= (
+        fields = (
             "id",
             "club",
             "club_name",
@@ -58,11 +58,11 @@ class MembershipSerializer(serializers.ModelSerializer):
             "role",
             "joined_at",
             "created_at",
-            "updated_at"
+            "updated_at",
         )
         read_only_fields = fields
 
-    def get_user_full_name(self, obj:Membership)-> str:
+    def get_user_full_name(self, obj: Membership) -> str:
         return f"{obj.user.first_name} {obj.user.last_name}".strip() or obj.user.email
 
 
@@ -80,8 +80,7 @@ class ChangeRoleSerializer(serializers.Serializer):
 
 
 class ClubAnnouncementSerializer(serializers.ModelSerializer):
-
-    author_email= serializers.EmailField(source="author.email", read_only=True)
+    author_email = serializers.EmailField(source="author.email", read_only=True)
 
     class Meta:
         model = ClubAnnouncement
@@ -94,11 +93,11 @@ class ClubAnnouncementSerializer(serializers.ModelSerializer):
             "body",
             "is_pinned",
             "created_at",
-            "updated_at"
+            "updated_at",
         )
-        read_only_fields = ("id","author","author_email","created_at","updated_at")
+        read_only_fields = ("id", "author", "author_email", "created_at", "updated_at")
 
-    def validate_club(self,club:Club) -> Club:
+    def validate_club(self, club: Club) -> Club:
         if club.deleted_at is not None:
             raise serializers.ValidationError(_("This club doesn't exists."))
         return club

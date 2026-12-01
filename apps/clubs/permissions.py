@@ -17,21 +17,31 @@ def _resolve_club(obj: Model) -> Club | None:
 
 
 def _is_president(user: Model, club: Club) -> bool:
-    return club.president_id == user.pk or Membership.objects.active().filter(
-        club=club,
-        user=user,
-        status=Membership.Status.APPROVED,
-        role=Membership.Role.PRESIDENT,
-    ).exists()
+    return (
+        club.president_id == user.pk
+        or Membership.objects.active()
+        .filter(
+            club=club,
+            user=user,
+            status=Membership.Status.APPROVED,
+            role=Membership.Role.PRESIDENT,
+        )
+        .exists()
+    )
 
 
 def _is_officer_or_president(user: Model, club: Club) -> bool:
-    return club.president_id == user.pk or Membership.objects.active().filter(
-        club=club,
-        user=user,
-        status=Membership.Status.APPROVED,
-        role__in=(Membership.Role.PRESIDENT, Membership.Role.OFFICER),
-    ).exists()
+    return (
+        club.president_id == user.pk
+        or Membership.objects.active()
+        .filter(
+            club=club,
+            user=user,
+            status=Membership.Status.APPROVED,
+            role__in=(Membership.Role.PRESIDENT, Membership.Role.OFFICER),
+        )
+        .exists()
+    )
 
 
 class IsClubPresidentOrAdmin(BasePermission):
@@ -64,11 +74,15 @@ class IsClubMember(BasePermission):
 
         club_id = request.query_params.get("club") or request.data.get("club")
         if club_id is not None:
-            return Membership.objects.active().filter(
-                club_id=club_id,
-                user=request.user,
-                status=Membership.Status.APPROVED,
-            ).exists()
+            return (
+                Membership.objects.active()
+                .filter(
+                    club_id=club_id,
+                    user=request.user,
+                    status=Membership.Status.APPROVED,
+                )
+                .exists()
+            )
 
         return getattr(view, "detail", False)
 
@@ -79,11 +93,15 @@ class IsClubMember(BasePermission):
         if club is None:
             return False
 
-        is_member = Membership.objects.active().filter(
-            club=club,
-            user=request.user,
-            status=Membership.Status.APPROVED,
-        ).exists()
+        is_member = (
+            Membership.objects.active()
+            .filter(
+                club=club,
+                user=request.user,
+                status=Membership.Status.APPROVED,
+            )
+            .exists()
+        )
 
         if request.method in SAFE_METHODS:
             return is_member
