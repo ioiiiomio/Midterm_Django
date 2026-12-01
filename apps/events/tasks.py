@@ -1,4 +1,4 @@
-"""Notifications require the team lead's apps.users.notifications.notify helper."""
+"""Events notification producers and FIFO registration tasks."""
 
 from datetime import timedelta
 from smtplib import SMTPException
