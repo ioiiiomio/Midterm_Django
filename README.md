@@ -464,3 +464,15 @@ Changed translatable strings? `makemessages` + fill + `compilemessages`, commit 
 - make migrations only for your app, and `git pull` / `git merge origin/main` before `makemigrations`
 - type hints + PEP8
 - run ruff from the project root, not from inside your app folder
+
+## Shared notifications and language (0.9, 0.10)
+
+UserLanguageMiddleware selects query lang > JWT/session preferred language (Redis 24h) >
+Accept-Language > en, accepts kz as kk, restores translation context and sets Content-Language.
+notify(user_id, kind, context) renders templates/emails/<kind>.txt in the recipient language,
+creates Notification and durable NotificationDelivery, and queues email on commit. Templates
+use first line as subject. Pass app and a recipient-specific _dedup_key for retry safety.
+The outbox retries SMTP errors, skips completed delivery IDs and recovers pending rows every
+minute. SMTP cannot provide atomic exactly-once delivery across a crash after server acceptance
+and before DB commit; stable Message-ID supports reconciliation of this rare ambiguous case.
+Merge this platform PR before Events Sprint 1 and Sprint 2. No existing app helper is replaced.
