@@ -1,11 +1,11 @@
-# Runs on every PR into main (and on main itself after a merge).
+# Runs on PRs into main and the dependency bases used by the Events stack.
 # Make the "CI / checks" job required in Settings -> Branches -> main,
 # so a PR with a lint error, a missing migration or a failing test can't be merged.
 name: CI
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, platform/notifications-language, sprint1/events-viewsets-permissions]
   push:
     branches: [main]
 
