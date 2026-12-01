@@ -483,3 +483,8 @@ Reproduce in an isolated database with migrated schema, worker and Mailpit runni
 set CAMPUS_VERIFY_EVENTS=1, DJANGO_SETTINGS_MODULE, database/broker/email settings,
 and VERIFY_MAILPIT_URL as appropriate, then run `python scripts/verify_events_pipeline.py`.
 This creates verification fixtures; never run it against a production database.
+
+Final validation: Docker/Python 3.12 + PostgreSQL + Redis: 238 tests passed, no skips
+(431.938s). `ruff check .`, `makemigrations --check` and Django check passed.
+Swagger generated with zero errors; two pre-existing Library warnings remain.
+Shared dependencies are reviewable in PR #26; Events PRs remain #24 and #25.
