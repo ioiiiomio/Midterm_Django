@@ -488,3 +488,5 @@ Final validation: Docker/Python 3.12 + PostgreSQL + Redis: 238 tests passed, no 
 (431.938s). `ruff check .`, `makemigrations --check` and Django check passed.
 Swagger generated with zero errors; two pre-existing Library warnings remain.
 Shared dependencies are reviewable in PR #26; Events PRs remain #24 and #25.
+CI validates the dependency stack (#26 -> #24 -> #25). The existing Tutoring
+translation test now selects request language explicitly with ?lang=, matching middleware 0.9.
