@@ -21,3 +21,5 @@ CELERY_REDIS_URL = config(
 # Email (Mailpit in Docker, console backend locally)
 MAIL_HOST = config("CAMPUS_EMAIL_HOST", cast=str, default="localhost")
 MAIL_PORT = config("CAMPUS_EMAIL_PORT", cast=int, default=1025)
+
+TRUSTED_PROXIES = config("CAMPUS_TRUSTED_PROXIES", cast=Csv(), default="")
