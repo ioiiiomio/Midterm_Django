@@ -49,3 +49,6 @@ def send_password_reset_email(user_id: int, token: str) -> None:
             "If you did not ask for a reset, ignore this email."
         ) % {"name": user.first_name, "token": token, "minutes": PASSWORD_RESET_TTL // 60}
     send_mail(subject, body, None, [user.email])
+
+
+from .notification_tasks import deliver_notification, dispatch_pending  # noqa: E402, F401
