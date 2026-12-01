@@ -4,11 +4,12 @@ from django.urls import reverse
 from rest_framework import status
 from rest_framework.test import APITestCase
 
+from apps.abstracts.testing import ClearRateLimitsMixin
 from apps.users.models import Notification, StudentProfile, User
 from apps.users.tests.helpers import PASSWORD, make_user
 
 
-class RegisterApiTests(APITestCase):
+class RegisterApiTests(ClearRateLimitsMixin, APITestCase):
     url = reverse("users_api:auth-register")
 
     def payload(self, **overrides: object) -> dict:
@@ -63,12 +64,13 @@ class RegisterApiTests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
 
 
-class LoginApiTests(APITestCase):
+class LoginApiTests(ClearRateLimitsMixin, APITestCase):
     login_url = reverse("users_api:auth-login")
     refresh_url = reverse("users_api:auth-refresh")
     me_url = reverse("users_api:user-me")
 
     def setUp(self) -> None:
+        super().setUp()
         self.user = make_user(preferred_language=User.Language.RU)
 
     def login(self, email: str = "student@kbtu.kz", password: str = PASSWORD) -> dict:
