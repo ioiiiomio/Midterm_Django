@@ -28,7 +28,7 @@ urlpatterns = [
     path("admin/", admin.site.urls),
     path("", home, name="home"),
     path("users/", include("apps.users.urls")),
-    path("tutoring/", include("apps.tutoring.urls")),
+    path("tutoring/", include("apps.tutoring.legacy_urls")),
     path("clubs/", include("apps.clubs.urls")),
     path("library/", include("apps.library.urls")),
     path("events/", include("apps.events.urls")),
