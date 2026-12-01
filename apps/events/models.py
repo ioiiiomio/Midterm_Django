@@ -4,6 +4,7 @@ from django.core.validators import MinValueValidator
 from django.db import models
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
 
 from apps.abstracts.models import AbstractBaseModel
 
@@ -28,6 +29,22 @@ class Event(AbstractBaseModel):
         related_name="organized_events",
     )
     capacity = models.PositiveIntegerField(validators=[MinValueValidator(1)])
+    # Optional: the event is hosted by a student club
+    club = models.ForeignKey(
+        "clubs.Club",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="events",
+        verbose_name=_("hosting club"),
+    )
+    # Set by the reminder task, so registrants get exactly one reminder
+    reminder_sent_at = models.DateTimeField(
+        _("reminder sent at"),
+        null=True,
+        blank=True,
+        editable=False,
+    )
 
     class Meta:
         ordering = ("date", "pk")
@@ -79,6 +96,8 @@ class EventRegistration(AbstractBaseModel):
         related_name="event_registrations",
     )
     registered_at = models.DateTimeField(auto_now_add=True)
+    # Marked by the organizer at the event (check-in)
+    attended = models.BooleanField(_("attended"), default=False)
 
     class Meta:
         ordering = ("registered_at", "pk")
@@ -88,3 +107,40 @@ class EventRegistration(AbstractBaseModel):
 
     def __str__(self) -> str:
         return f"{self.student} - {self.event}"
+
+
+class EventWaitlistEntry(AbstractBaseModel):
+    """A student waiting for a seat at a full event. Lowest position is promoted first."""
+
+    event = models.ForeignKey(Event, on_delete=models.CASCADE, related_name="waitlist")
+    student = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="event_waitlist_entries",
+    )
+    position = models.PositiveIntegerField(_("position"))
+
+    class Meta:
+        ordering = ("event", "position")
+        constraints = [
+            models.UniqueConstraint(
+                fields=("event", "student"), name="events_unique_waitlist_student"
+            ),
+            models.UniqueConstraint(
+                fields=("event", "position"), name="events_unique_waitlist_position"
+            ),
+        ]
+        verbose_name = _("Waitlist entry")
+        verbose_name_plural = _("Waitlist entries")
+
+    def __str__(self) -> str:
+        return f"#{self.position} {self.student} - {self.event}"
+
+    @classmethod
+    def next_position(cls, event: Event) -> int:
+        """Call inside the event lock (services.lock_event), like registrations do.
+
+        Counts soft-deleted entries too, so a position is never reused.
+        """
+        last = cls.objects.filter(event=event).aggregate(models.Max("position"))["position__max"]
+        return (last or 0) + 1

@@ -1,5 +1,49 @@
 # CHANGELOG
 
+## 1.14.0 - 30.11.2026 - Sprint 1: tutoring API (5.2 / 5.3)
+### Added
+- Tutoring profile, session, booking and review ViewSets, serializers and DefaultRouter
+- Profile actions: me (GET/PATCH), reviews, available_sessions, stats; directory subject/q filters
+- Session actions: book, cancel, students, my_schedule; booking cancel and my_bookings
+- IsTutorOwner, IsBookingStudent and IsReviewAuthor, each with global and object checks
+- Shared transactional booking service: student/session row locks, capacity and overlap validation, rebooking
+- Review author ownership, completed confirmed booking validation and a 7-day edit window
+- EN/RU/KK source and compiled catalogs for tutoring validation and permission messages
+- API and PostgreSQL concurrency tests, seed regression check, Russian defense guide
+
+### Changed
+- Calls to Model.full_clean() are preserved; model errors become API 400 responses
+- Profile/session/review DELETE uses soft deletion; session cancellation/deletion cancels its bookings
+- Deleted bookings no longer occupy seats or cause overlap failures; API queries use active records
+- Old tutoring HTML views/routes moved to legacy modules; one shared URL include preserves their URLs
+- Tests moved to apps/tutoring/tests/; existing HTML coverage retained
+
+### Verified
+- Sprint 0 task 5.1 is already on main: shared Subject, nullable reminder/review-request flags
+- No model migration needed; Redis/rate limits/Celery notifications remain Sprint 2 work
+
+## 1.13.0 - 30.11.2026 - Sprint 0: app models
+### Added
+- tutoring: `TutoringSession.reminder_sent_at`, `Booking.review_requested_at` (one reminder / one review request per booking)
+- library: `Resource.download_count`, new `Bookmark` model (one per user and resource)
+- clubs: `Membership.role` (president / officer / member), statuses `expired` and `left`, new `ClubAnnouncement` model
+- clubs: tests (the app had none)
+- events: `EventWaitlistEntry` (position never reused), `EventRegistration.attended`, `Event.reminder_sent_at`, optional `Event.club` (hosting club, admin only for now)
+- `Upload resource` link on the library list for tutors and admins
+
+### Changed
+- `tutoring.Subject` is the one shared subject table; library resources point to it (data migration matches subjects by name, case-insensitive, and creates missing ones)
+- library: only tutors and admins upload; admins can edit / delete any resource; list and detail need login
+- clubs: `Club` and `Membership` inherit `AbstractBaseModel`; deleting a club is a soft delete and frees its name
+- clubs: choices are `TextChoices`; `unique_together` -> `UniqueConstraint`
+- clubs: a rejected user can apply again after 7 days, a member who left or an expired request right away
+- clubs: approve / reject only works on pending requests
+- clubs: data migration gives every president an approved membership with the president role
+
+### Removed
+- `library.Subject` (moved to the shared `tutoring.Subject`)
+- unused `apps/library/mixins.py` and `apps/library/templates/library/base.html` (shadowed by the main `base.html`)
+
 ## 1.12.0 - 30.11.2026 - Sprint 0: lead setup
 ### Added
 - docker-compose: web, postgres, redis, celery worker, celery beat, mailpit; `Dockerfile`, `.dockerignore`, `settings/env/docker.py`
@@ -123,6 +167,7 @@ Integration of all apps after merging events, clubs, library and tutoring.
 - ProfileForm
 - messages block in base.html
 - link to profile in navbar
+ - library app: role-based access (student/tutor/admin), owner-only edit/delete, protected downloads
 
 ### Fixed
 - base.html had wrong extension (.htm)
