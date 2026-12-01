@@ -426,3 +426,15 @@ Changed translatable strings? `makemessages` + fill + `compilemessages`, commit 
 - make migrations only for your app, and `git pull` / `git merge origin/main` before `makemigrations`
 - type hints + PEP8
 - run ruff from the project root, not from inside your app folder
+## Events Sprint 1 (2.2, 2.3)
+
+Events API: `/api/v1/events/events/`, `registrations/`, `waitlist/`; Swagger: `/api/docs/`.
+CRUD, date/category filters, register/cancel/rejoin, full-event waitlist, participants,
+upcoming (7 days), own registrations and organized events. Check-in requires the
+organizer/admin and an event that has started. Registration is student-only;
+organizers may cancel participant registrations. HTML routes remain frozen for compatibility.
+Sprint 0 Events models are already merged. Parent-row locks and service rules are preserved.
+
+Correction: PR #18 was merged as 46ad929. Its own changes are reverted in this branch,
+without rewriting main or removing teammates' later commits. Original work is preserved
+in backup/tutoring-sprint1-4548f38. Review the revert before merging this PR.
