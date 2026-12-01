@@ -173,6 +173,7 @@ SIMPLE_JWT = {
     "ACCESS_TOKEN_LIFETIME": timedelta(minutes=15),
     "REFRESH_TOKEN_LIFETIME": timedelta(days=7),
     "ROTATE_REFRESH_TOKENS": True,
+    "BLACKLIST_AFTER_ROTATION": True,
     "UPDATE_LAST_LOGIN": True,
     "AUTH_HEADER_TYPES": ("Bearer",),
 }
@@ -184,8 +185,12 @@ SPECTACULAR_SETTINGS = {
     "SERVE_INCLUDE_SCHEMA": False,
     "COMPONENT_SPLIT_REQUEST": True,
     "SWAGGER_UI_SETTINGS": {"persistAuthorization": True},
+    # one name per choice set, otherwise Swagger shows "Role7acEnum"
+    "ENUM_NAME_OVERRIDES": {
+        "UserRoleEnum": "apps.users.models.User.Role",
+        "LanguageEnum": "apps.users.models.User.Language",
+    },
 }
-
 
 # Redis cache
 # Keys look like "campus:1:<app>:<what>:<id>" (prefix and version are added by Django).
