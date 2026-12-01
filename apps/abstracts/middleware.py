@@ -2,7 +2,7 @@ from typing import Callable
 
 from django.http import HttpRequest, HttpResponse
 from django.utils import translation
-from django.utils.translation import get_language_from_request
+from django.utils.translation.trans_real import parse_accept_lang_header
 from rest_framework_simplejwt.exceptions import TokenError
 from rest_framework_simplejwt.tokens import AccessToken
 
@@ -26,19 +26,23 @@ class UserLanguageMiddleware:
             user_id = None
             if len(header) == 2 and header[0].lower() == "bearer":
                 try:
-                    user_id = AccessToken(header[1]).get("user_id")
-                except (TokenError, ValueError, TypeError):
+                    user_id = int(AccessToken(header[1])["user_id"])
+                except (TokenError, ValueError, TypeError, KeyError):
                     pass
             elif request.session.get("_auth_user_id"):
                 user_id = request.session["_auth_user_id"]
             if user_id:
                 language = normalize_language(get_preferred_language(user_id))
         if language is None:
-            # Django does not recognize the historical kz alias.
-            original = request.META.get("HTTP_ACCEPT_LANGUAGE")
-            if original:
-                request.META["HTTP_ACCEPT_LANGUAGE"] = original.replace("kz", "kk")
-            language = normalize_language(get_language_from_request(request)) or "en"
+            accepted = request.headers.get("Accept-Language", "")
+            language = next(
+                (
+                    candidate
+                    for code, quality in parse_accept_lang_header(accepted)
+                    if quality > 0 and (candidate := normalize_language(code.split("-")[0]))
+                ),
+                "en",
+            )
         with translation.override(language):
             request.LANGUAGE_CODE = language
             response = self.get_response(request)
