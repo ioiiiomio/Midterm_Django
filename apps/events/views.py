@@ -5,6 +5,7 @@ from django.db import transaction
 from django.db.models import Q
 from django.utils import timezone
 from django.utils.translation import gettext as _
+from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import mixins
 from rest_framework.decorators import action
 from rest_framework.exceptions import PermissionDenied, ValidationError
@@ -23,6 +24,10 @@ class EventViewSet(SoftDeleteModelViewSet):
     queryset = Event.objects.all()
     serializer_class = EventSerializer
     permission_classes = (IsOrganizerOrAdmin,)
+
+    @extend_schema(parameters=[OpenApiParameter("date", str), OpenApiParameter("category", str)])
+    def list(self, request: Any, *args: Any, **kwargs: Any) -> Response:
+        return super().list(request, *args, **kwargs)
 
     def get_queryset(self) -> Any:
         qs = super().get_queryset()
@@ -158,10 +163,13 @@ class EventRegistrationViewSet(
 
 
 class EventWaitlistViewSet(mixins.ListModelMixin, mixins.DestroyModelMixin, GenericViewSet):
+    queryset = EventWaitlistEntry.objects.none()
     serializer_class = WaitlistSerializer
     permission_classes = (IsRegistrantOrOrganizer,)
 
     def get_queryset(self) -> Any:
+        if not self.request.user.is_authenticated:
+            return self.queryset
         return EventWaitlistEntry.objects.active().filter(
             student=self.request.user, event__in=Event.objects.active()
         )
