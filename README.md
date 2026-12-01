@@ -124,6 +124,44 @@ It prints demo account emails and their shared password (`--password` to choose 
 
 ## API (endterm)
 
+### Tutoring Sprint 1 (EPIC 5.2 / 5.3)
+
+The tutoring API is registered at `/api/v1/tutoring/`:
+
+| Resource | Endpoints and actions |
+|---|---|
+| `tutors/` | CRUD; `?subject=<id>&q=<text>`; `me/` (GET, PATCH); `<id>/reviews/`, `<id>/available_sessions/`, `<id>/stats/` (GET) |
+| `sessions/` | CRUD; `<id>/book/`, `<id>/cancel/` (POST); `<id>/students/`, `my_schedule/` (GET) |
+| `bookings/` | list, retrieve, create; `<id>/cancel/` (POST), `my_bookings/` (GET) |
+| `reviews/` | CRUD; a confirmed completed booking is required; only the author edits within 7 days or deletes |
+
+All endpoints require a JWT. Tutors manage only their own profiles and sessions. Students
+see only their own bookings; the session's tutor can see its confirmed bookings through
+`students/`. The directory shows available tutors. Reviews and session information can be
+read by authenticated users. Ownership and task flags are read-only request fields.
+
+Booking creation and `sessions/<id>/book/` share a transaction that locks the student and
+session, calls `full_clean()`, and restores an existing cancelled booking instead of creating
+a duplicate. Cancellation is allowed only before the start. Session cancellation or deletion
+cancels confirmed bookings. DELETE on profiles, sessions and reviews uses soft deletion.
+The API hides deleted rows and deleted related records; validation ignores deleted bookings.
+
+Sprint 0 task 5.1 is already merged: shared `tutoring.Subject` is used by library, and
+`reminder_sent_at` / `review_requested_at` are nullable fields. No new migration is required.
+Legacy HTML pages remain frozen in `legacy_views.py` / `legacy_urls.py`, as agreed above.
+`views.py` contains ViewSets and `urls.py` contains the API router; `api_urls.py` keeps the
+existing project mount compatible. The only shared routing change preserves `/tutoring/`.
+
+Tutoring validation and permission messages have EN, RU and KK `.po` / `.mo` catalogs.
+Automatic selection of a JWT user's language depends on the team lead's task 0.9.
+Redis caching, the shared `@rate_limit` integration (book/cancel 5/m, review create 3/m),
+and notification tasks belong to Sprint 2 tasks 5.4 / 5.5; `tasks.py` reserves that module.
+
+Tests: `python manage.py test apps.tutoring`. Real concurrency tests run on PostgreSQL;
+SQLite skips them because it does not support `select_for_update`. Run the full suite with
+PostgreSQL and Redis to exercise both concurrency and the shared cache tests.
+Russian defense guide: [apps/tutoring/DEFENSE.md](apps/tutoring/DEFENSE.md).
+
 All new endpoints are **DRF ViewSets only**, mounted at `/api/v1/<app>/`.
 
 | URL | What |
@@ -255,7 +293,7 @@ These still work while we move to the API. Don't add new template pages.
 | `/tutoring/schedule/` | tutor: my sessions (add / edit / cancel) |
 | `/tutoring/profile/edit/` | tutor: my tutor profile |
 | `/tutoring/bookings/` | student: my bookings, cancel, leave a review |
-| `/library/` | study resources list |
+| `/library/` | study resources list (login required, upload for tutors / admins) |
 | `/events/` | campus events, registration |
 | `/clubs/` | clubs list, search and category filter |
 | `/clubs/<id>/` | club page, members, join requests |
@@ -269,10 +307,10 @@ apps/
   __init__.py  (needed, without it `manage.py test` finds 0 tests)
   abstracts/   AbstractBaseModel + ActiveQuerySet, SoftDeleteModelViewSet, IsAdminRole, cache helpers
   users/       custom user (preferred_language, is_email_verified), StudentProfile, Notification, JWT auth API
-  tutoring/    tutor profiles, subjects, sessions, bookings, reviews, seed_tutoring command
-  library/     study resources: upload, edit, delete, protected download
-  events/      events, registration with capacity check (see apps/events/DEFENSE.md)
-  clubs/       clubs, memberships, join requests, president approves / rejects
+  tutoring/    tutor profiles, shared Subject, sessions, bookings, reviews, seed_tutoring command
+  library/     study resources, bookmarks: upload, edit, delete, protected download
+  events/      events, registration with capacity check, waitlist (see apps/events/DEFENSE.md)
+  clubs/       clubs, memberships with roles, join requests, announcements
   <app>/api_urls.py   API router of the app
   <app>/locale/       RU / KK translations of the app
 locale/        project-level translations (language names, templates)
@@ -318,13 +356,13 @@ Tasks, epics and sprints are in Actarum.
 
 **Users.** Roles are `student`, `tutor`, `admin`. Students and tutors can register themselves, admins are created in the admin panel. Every user has a preferred language (en / ru / kk) and an email-verified flag. Students have a `StudentProfile` (student ID, faculty, year). `Notification` keeps in-app notifications from all apps. Login through the API with JWT.
 
-**Tutoring.** Tutors fill their tutor profile (headline, subjects, rate, "is available") and add sessions to their schedule. A tutor shows in the directory only when "is available" is on. Students book seats, can cancel before the session starts, and leave a review after it ends. Validation: seat capacity, no overlapping bookings, no overlapping sessions for a tutor, sessions only in the future.
+**Tutoring.** `tutoring.Subject` is the subject table for the whole project (library uses it too). Tutors fill their tutor profile (headline, subjects, rate, "is available") and add sessions to their schedule. A tutor shows in the directory only when "is available" is on. Students book seats, can cancel before the session starts, and leave a review after it ends. Validation: seat capacity, no overlapping bookings, no overlapping sessions for a tutor, sessions only in the future.
 
-**Library.** Logged in users browse and download resources. Uploader or admin can edit / delete. Files are downloaded through a view, not a public `/media/` link.
+**Library.** Logged in users browse and download resources. Tutors and admins upload; the uploader or an admin can edit / delete. Files are downloaded through a view, not a public `/media/` link. Users can bookmark resources; `download_count` is filled from Redis counters (Sprint 2).
 
-**Events.** Any logged in user can create an event and becomes the organizer. Organizer, admin or superuser can edit / delete. Registration and cancel are POST only, capacity is checked inside a transaction. Rejoining restores the same registration. Registration closes when the event starts. Details: `apps/events/DEFENSE.md`.
+**Events.** Any logged in user can create an event and becomes the organizer. Organizer, admin or superuser can edit / delete. Registration and cancel are POST only, capacity is checked inside a transaction. Rejoining restores the same registration. Registration closes when the event starts. A full event has a waitlist (positions are never reused), the organizer marks attendance, and an event can be hosted by a club. Details: `apps/events/DEFENSE.md`.
 
-**Clubs.** Logged in users create clubs (creator becomes president and member). Others send a join request, the president approves or rejects it. Only the president can edit / delete the club. Clubs have an optional logo (needs Pillow).
+**Clubs.** Logged in users create clubs (creator becomes president and member). Others send a join request, the president approves or rejects it. A rejected user can ask again after 7 days; a member who left can ask again right away. Members have roles (president / officer / member). Only the president can edit / delete the club; deleting is a soft delete and frees the name. Clubs have an optional logo (needs Pillow) and announcements for members.
 
 ## Connecting your app to the navbar (template pages)
 
@@ -364,6 +402,8 @@ organizer = ForeignKey(to=settings.AUTH_USER_MODEL, on_delete=CASCADE)
 ```
 
 User roles: check like `user.role == User.Role.TUTOR` in python.
+
+Subjects are shared: `from apps.tutoring.models import Subject`. Don't make another Subject model.
 
 `soft_delete()` doesn't really delete, it just sets `deleted_at`. Show only `Model.objects.active()`. `deleted_at` is not editable in forms and admin - only `soft_delete()` sets it. If something "disappeared", check its `deleted_at` in the shell.
 

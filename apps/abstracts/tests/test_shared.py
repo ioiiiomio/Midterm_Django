@@ -2,7 +2,6 @@ from django.contrib.auth.models import AnonymousUser
 from django.core.cache import cache
 from django.test import SimpleTestCase, TestCase
 from django.utils import translation
-from redis.exceptions import ConnectionError as RedisConnectionError
 from rest_framework import status
 from rest_framework.permissions import AllowAny
 from rest_framework.serializers import ModelSerializer
@@ -16,6 +15,7 @@ from apps.abstracts.cache import (
     params_part,
 )
 from apps.abstracts.permissions import IsAdminRole, is_admin
+from apps.abstracts.testing import redis_available
 from apps.abstracts.viewsets import SoftDeleteModelViewSet
 from apps.users.models import Notification, User
 
@@ -24,15 +24,6 @@ def make_user(email: str, **kwargs: object) -> User:
     return User.objects.create_user(
         email=email, password="Campus-Hub-2026!", first_name="A", last_name="B", **kwargs
     )
-
-
-def redis_available() -> bool:
-    try:
-        cache.get("ping")
-    except RedisConnectionError:
-        return False
-    return True
-
 
 class NotificationTestSerializer(ModelSerializer):
     class Meta:
