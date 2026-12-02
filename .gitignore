@@ -25,6 +25,7 @@ media/
 staticfiles/
 logs/
 *.log
+celerybeat-schedule*
 
 # --- Tools ---
 .ruff_cache/

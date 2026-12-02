@@ -1,47 +1,487 @@
 from django.contrib.auth import login
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.db import transaction
 from django.db.models import QuerySet
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import render
 from django.urls import reverse_lazy
+from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
 from django.views.generic import CreateView, TemplateView, UpdateView
+from drf_spectacular.utils import (
+    OpenApiExample,
+    OpenApiParameter,
+    extend_schema,
+    extend_schema_view,
+)
+from rest_framework import mixins, status
+from rest_framework.decorators import action
+from rest_framework.exceptions import ValidationError
+from rest_framework.permissions import AllowAny, BasePermission, IsAuthenticated
+from rest_framework.request import Request
+from rest_framework.response import Response
+from rest_framework.serializers import Serializer
+from rest_framework.viewsets import GenericViewSet
+from rest_framework_simplejwt.exceptions import InvalidToken, TokenError
 
+from apps.abstracts.permissions import IsAdminRole, is_admin
+from apps.abstracts.ratelimit import RateLimitExceeded, rate_limit
+from apps.abstracts.viewsets import SoftDeleteModelViewSet
+from apps.users.cache import (
+    OtpResult,
+    check_otp,
+    issue_password_reset_token,
+    start_otp_cooldown,
+    use_password_reset_token,
+)
 from apps.users.forms import ProfileForm, RegisterForm
-from apps.users.models import User
+from apps.users.models import Notification, StudentProfile, User
+from apps.users.permissions import IsNotificationOwner, IsProfileOwnerOrAdmin, IsSelfOrAdmin
+from apps.users.serializers import (
+    AdminUserSerializer,
+    ChangePasswordSerializer,
+    DeactivateSerializer,
+    DetailSerializer,
+    EmailSerializer,
+    LoginSerializer,
+    LogoutSerializer,
+    MarkAllReadSerializer,
+    MeSerializer,
+    NotificationSerializer,
+    PasswordResetConfirmSerializer,
+    RefreshSerializer,
+    RegisterSerializer,
+    SetLanguageSerializer,
+    StudentProfileSerializer,
+    TokenPairResponseSerializer,
+    TokenRefreshResponseSerializer,
+    UnreadCountSerializer,
+    UserSerializer,
+    VerifyOtpSerializer,
+)
+from apps.users.tasks import send_otp_email, send_password_reset_email
+from apps.users.tokens import CampusRefreshToken
 
 
 class RegisterView(CreateView):
-    """Registration page. After sign up the user is logged in."""
 
     form_class = RegisterForm
     template_name = "users/register.html"
     success_url = reverse_lazy("home")
 
     def form_valid(self, form: RegisterForm) -> HttpResponse:
-        """Save the new user and log them in."""
+
         response = super().form_valid(form)
         login(self.request, self.object)
         return response
 
 
 class ProfileView(LoginRequiredMixin, TemplateView):
-    """Shows the logged in user's profile."""
 
     template_name = "users/profile.html"
 
 
 class ProfileEditView(LoginRequiredMixin, UpdateView):
-    """Edit the logged in user's profile."""
 
     form_class = ProfileForm
     template_name = "users/profile_edit.html"
     success_url = reverse_lazy("users:profile")
 
     def get_object(self, queryset: QuerySet | None = None) -> User:
-        """Always edit the current user, never someone else."""
+
         return self.request.user
 
 
 def home(request: HttpRequest) -> HttpResponse:
-    """Main page."""
+
     return render(request, "home.html")
+
+
+# API endterm
+
+AUTH_EXAMPLE_EMAIL = "aru.sadykova@kbtu.kz"
+AUTH_EXAMPLE_PASSWORD = "Campus-Hub-2026!"
+
+
+def detail_response(message: str, status_code: int = status.HTTP_200_OK) -> Response:
+    return Response({"detail": message}, status=status_code)
+
+
+OTP_ERRORS = {
+    OtpResult.WRONG: (_("Wrong code. Check the email and try again."), "otp_wrong"),
+    OtpResult.EXPIRED: (
+        _("The code has expired or was never sent. Request a new one."),
+        "otp_expired",
+    ),
+    OtpResult.LOCKED: (_("Too many wrong codes. Request a new one."), "otp_locked"),
+}
+
+
+class AuthViewSet(GenericViewSet):
+
+    permission_classes = (AllowAny,)
+    authentication_classes = ()
+    serializer_classes = {
+        "register": RegisterSerializer,
+        "login": LoginSerializer,
+        "refresh": RefreshSerializer,
+        "logout": LogoutSerializer,
+        "verify_otp": VerifyOtpSerializer,
+        "resend_otp": EmailSerializer,
+        "password_reset_request": EmailSerializer,
+        "password_reset_confirm": PasswordResetConfirmSerializer,
+    }
+
+    def get_authenticate_header(self, request: Request) -> str:
+
+        return 'Bearer realm="api"'
+
+    def get_serializer_class(self) -> type[Serializer]:
+        return self.serializer_classes.get(self.action, EmailSerializer)
+
+    @extend_schema(
+        responses={status.HTTP_201_CREATED: UserSerializer},
+        examples=[
+            OpenApiExample(
+                "Student",
+                request_only=True,
+                value={
+                    "email": AUTH_EXAMPLE_EMAIL,
+                    "first_name": "Aru",
+                    "last_name": "Sadykova",
+                    "role": "student",
+                    "preferred_language": "ru",
+                    "password": AUTH_EXAMPLE_PASSWORD,
+                    "password_confirm": AUTH_EXAMPLE_PASSWORD,
+                },
+            )
+        ],
+    )
+    @action(detail=False, methods=["post"])
+    @rate_limit("ip", "5/m")
+    def register(self, request: Request) -> Response:
+
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        user = serializer.save()
+        # resend_otp waits 60 s after this email
+        start_otp_cooldown(user.email)
+        transaction.on_commit(lambda: send_otp_email.delay(user.pk))
+        return Response(UserSerializer(user).data, status=status.HTTP_201_CREATED)
+
+    @extend_schema(
+        responses={status.HTTP_200_OK: TokenPairResponseSerializer},
+        examples=[
+            OpenApiExample(
+                "Login",
+                request_only=True,
+                value={"email": AUTH_EXAMPLE_EMAIL, "password": AUTH_EXAMPLE_PASSWORD},
+            )
+        ],
+    )
+    @action(detail=False, methods=["post"])
+    @rate_limit("ip", "10/m")
+    def login(self, request: Request) -> Response:
+
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        return Response(serializer.validated_data, status=status.HTTP_200_OK)
+
+    @extend_schema(responses={status.HTTP_200_OK: TokenRefreshResponseSerializer})
+    @action(detail=False, methods=["post"])
+    def refresh(self, request: Request) -> Response:
+
+        serializer = self.get_serializer(data=request.data)
+        try:
+            serializer.is_valid(raise_exception=True)
+        except TokenError as error:
+            raise InvalidToken(error.args[0]) from error
+        return Response(serializer.validated_data, status=status.HTTP_200_OK)
+
+    @extend_schema(responses={status.HTTP_204_NO_CONTENT: None})
+    @action(detail=False, methods=["post"])
+    def logout(self, request: Request) -> Response:
+
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        try:
+            token = CampusRefreshToken(serializer.validated_data["refresh"])
+        except TokenError as error:
+            raise InvalidToken(error.args[0]) from error
+        token.blacklist()
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+    @extend_schema(
+        responses={status.HTTP_200_OK: DetailSerializer},
+        examples=[
+            OpenApiExample(
+                "Code from the email",
+                request_only=True,
+                value={"email": AUTH_EXAMPLE_EMAIL, "code": "482913"},
+            )
+        ],
+    )
+    @action(detail=False, methods=["post"], url_path="verify-otp")
+    @rate_limit("ip", "5/m")
+    def verify_otp(self, request: Request) -> Response:
+
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        email = serializer.validated_data["email"]
+
+        user = User.objects.active().filter(email__iexact=email).first()
+        if user is not None and user.is_email_verified:
+            return detail_response(_("Your email is already confirmed. You can log in."))
+
+        result = check_otp(email, serializer.validated_data["code"])
+        if user is None or result is not OtpResult.OK:
+            message, code = OTP_ERRORS[result if user is not None else OtpResult.EXPIRED]
+            raise ValidationError({"code": [message]}, code=code)
+
+        user.is_email_verified = True
+        user.save(update_fields=["is_email_verified", "updated_at"])
+        return detail_response(_("Your email is confirmed. You can log in now."))
+
+    @extend_schema(responses={status.HTTP_200_OK: DetailSerializer})
+    @action(detail=False, methods=["post"], url_path="resend-otp")
+    @rate_limit("ip", "3/m")
+    def resend_otp(self, request: Request) -> Response:
+        """Email a new code. Once per 60 s per email (429 with Retry-After otherwise).
+
+        The answer is the same whether the account exists or not, so nobody can
+        check which emails are registered.
+        """
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        email = serializer.validated_data["email"]
+
+        wait = start_otp_cooldown(email)
+        if wait:
+            raise RateLimitExceeded(wait=wait)
+        user = (
+            User.objects.active()
+            .filter(email__iexact=email, is_active=True, is_email_verified=False)
+            .first()
+        )
+        if user is not None:
+            transaction.on_commit(lambda: send_otp_email.delay(user.pk))
+        return detail_response(
+            _("If this email is registered and not confirmed yet, we sent a new code.")
+        )
+
+    @extend_schema(responses={status.HTTP_200_OK: DetailSerializer})
+    @action(detail=False, methods=["post"], url_path="password-reset-request")
+    @rate_limit("ip", "3/m")
+    def password_reset_request(self, request: Request) -> Response:
+
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        user = (
+            User.objects.active()
+            .filter(email__iexact=serializer.validated_data["email"], is_active=True)
+            .first()
+        )
+        if user is not None:
+            token = issue_password_reset_token(user.pk)
+            transaction.on_commit(lambda: send_password_reset_email.delay(user.pk, token))
+        return detail_response(
+            _("If this email is registered, we sent instructions to reset the password.")
+        )
+
+    @extend_schema(responses={status.HTTP_200_OK: DetailSerializer})
+    @action(detail=False, methods=["post"], url_path="password-reset-confirm")
+    @rate_limit("ip", "5/m")
+    def password_reset_confirm(self, request: Request) -> Response:
+
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        user_id = use_password_reset_token(serializer.validated_data["token"])
+        user = (
+            User.objects.active().filter(pk=user_id, is_active=True).first()
+            if user_id is not None
+            else None
+        )
+        if user is None:
+            raise ValidationError(
+                {"token": [_("The reset token is invalid or has expired. Request a new one.")]},
+                code="reset_token_invalid",
+            )
+        user.set_password(serializer.validated_data["new_password"])
+        user.save(update_fields=["password", "updated_at"])
+        return detail_response(_("Your password has been changed. You can log in now."))
+
+
+@extend_schema_view(
+    list=extend_schema(summary="All users (admin)"),
+    create=extend_schema(summary="Create a user (admin)"),
+    retrieve=extend_schema(summary="One user (yourself, or anyone for an admin)"),
+    update=extend_schema(summary="Edit a user (admin)"),
+    partial_update=extend_schema(summary="Edit a user (admin)"),
+    destroy=extend_schema(summary="Delete = soft delete + deactivate (admin)"),
+)
+class UserViewSet(SoftDeleteModelViewSet):
+
+    queryset = User.objects.order_by("id")
+    lookup_value_regex = r"\d+"
+    search_fields = ("email", "first_name", "last_name")
+    filterset_fields = ("role", "preferred_language", "is_email_verified", "is_active")
+    ordering_fields = ("id", "email", "created_at")
+
+    ADMIN_ACTIONS = ("list", "create", "update", "partial_update", "destroy")
+    OWN_ACCOUNT_ACTIONS = ("me", "set_language", "change_password", "deactivate")
+
+    def get_permissions(self) -> list[BasePermission]:
+        if self.action in self.ADMIN_ACTIONS:
+            return [IsAdminRole()]
+        if self.action in self.OWN_ACCOUNT_ACTIONS:
+            return [IsAuthenticated()]
+        return [IsSelfOrAdmin()]
+
+    def get_queryset(self) -> QuerySet[User]:
+        queryset = super().get_queryset()
+        if not is_admin(self.request.user):
+            # Other people's accounts don't exist for a regular user: 404, not 403.
+            queryset = queryset.filter(pk=self.request.user.pk)
+        return queryset
+
+    def get_serializer_class(self) -> type[Serializer]:
+        if self.action == "me":
+            return MeSerializer
+        if self.action == "set_language":
+            return SetLanguageSerializer
+        if self.action == "change_password":
+            return ChangePasswordSerializer
+        if self.action == "deactivate":
+            return DeactivateSerializer
+        if self.action in self.ADMIN_ACTIONS or is_admin(self.request.user):
+            return AdminUserSerializer
+        return UserSerializer
+
+    def perform_destroy(self, instance: User) -> None:
+        if instance.pk == self.request.user.pk:
+            raise ValidationError(
+                _("You can't delete your own account here. Use deactivate."),
+                code="cannot_delete_self",
+            )
+        instance.soft_delete()
+
+    @extend_schema(methods=["GET"], responses=MeSerializer)
+    @extend_schema(methods=["PATCH"], request=MeSerializer, responses=MeSerializer)
+    @action(detail=False, methods=["get", "patch"])
+    def me(self, request: Request) -> Response:
+
+        if request.method == "GET":
+            return Response(self.get_serializer(request.user).data)
+        serializer = self.get_serializer(request.user, data=request.data, partial=True)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return Response(serializer.data)
+
+    @extend_schema(
+        responses=MeSerializer,
+        examples=[OpenApiExample("Kazakh", request_only=True, value={"language": "kk"})],
+    )
+    @action(detail=False, methods=["post"], url_path="set-language")
+    def set_language(self, request: Request) -> Response:
+
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        language = serializer.validated_data["language"]
+
+        user = request.user
+        user.preferred_language = language
+        # post_save (apps/users/signals.py) deletes the cached language in Redis
+        user.save(update_fields=["preferred_language", "updated_at"])
+
+        response = Response(MeSerializer(user).data)
+        response["Content-Language"] = language
+        return response
+
+    @extend_schema(responses=DetailSerializer)
+    @action(detail=False, methods=["post"], url_path="change-password")
+    @rate_limit("user", "5/m")
+    def change_password(self, request: Request) -> Response:
+        """Current password + new password twice."""
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        request.user.set_password(serializer.validated_data["new_password"])
+        request.user.save(update_fields=["password", "updated_at"])
+        return detail_response(_("Your password has been changed."))
+
+    @extend_schema(responses={status.HTTP_204_NO_CONTENT: None})
+    @action(detail=False, methods=["post"])
+    @rate_limit("user", "5/m")
+    def deactivate(self, request: Request) -> Response:
+
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        request.user.soft_delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class StudentProfileViewSet(SoftDeleteModelViewSet):
+
+    queryset = StudentProfile.objects.select_related("user").order_by("id")
+    serializer_class = StudentProfileSerializer
+    permission_classes = (IsProfileOwnerOrAdmin,)
+    search_fields = ("student_id", "user__email", "user__first_name", "user__last_name")
+    filterset_fields = ("faculty", "year_of_study")
+
+    def get_queryset(self) -> QuerySet[StudentProfile]:
+        if getattr(self, "swagger_fake_view", False):
+            return StudentProfile.objects.none()
+        queryset = super().get_queryset()
+        if not is_admin(self.request.user):
+            queryset = queryset.filter(user=self.request.user)
+        return queryset
+
+
+@extend_schema_view(
+    list=extend_schema(
+        parameters=[
+            OpenApiParameter("unread", bool, description="true: only unread notifications")
+        ]
+    )
+)
+class NotificationViewSet(
+    mixins.ListModelMixin,
+    mixins.RetrieveModelMixin,
+    mixins.DestroyModelMixin,
+    GenericViewSet,
+):
+
+    serializer_class = NotificationSerializer
+    permission_classes = (IsNotificationOwner,)
+
+    def get_queryset(self) -> QuerySet[Notification]:
+        if getattr(self, "swagger_fake_view", False):
+            return Notification.objects.none()
+        queryset = Notification.objects.active().filter(user=self.request.user)
+        if self.action == "list" and self.request.query_params.get("unread") == "true":
+            queryset = queryset.filter(read_at__isnull=True)
+        return queryset
+
+    def perform_destroy(self, instance: Notification) -> None:
+        instance.soft_delete()
+
+    @extend_schema(request=None, responses=NotificationSerializer)
+    @action(detail=True, methods=["post"], url_path="mark-read")
+    def mark_read(self, request: Request, pk: str | None = None) -> Response:
+        notification = self.get_object()
+        notification.mark_read()
+        return Response(self.get_serializer(notification).data)
+
+    @extend_schema(request=None, responses=MarkAllReadSerializer)
+    @action(detail=False, methods=["post"], url_path="mark-all-read")
+    def mark_all_read(self, request: Request) -> Response:
+        now = timezone.now()
+        unread = self.get_queryset().filter(read_at__isnull=True)
+        marked = unread.update(read_at=now, updated_at=now)
+        return Response({"marked": marked})
+
+    @extend_schema(responses=UnreadCountSerializer)
+    @action(detail=False, methods=["get"], url_path="unread-count")
+    def unread_count(self, request: Request) -> Response:
+        return Response({"unread": self.get_queryset().filter(read_at__isnull=True).count()})

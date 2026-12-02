@@ -1,0 +1,74 @@
+# Local development stack: Django, Postgres, Redis, Celery worker + beat, Mailpit.
+# Run:  docker compose up --build
+# API:  http://localhost:8000/api/docs/    Emails: http://localhost:8025
+
+x-app: &app
+  build: .
+  env_file: settings/.env
+  environment:
+    CAMPUS_ENV_ID: docker
+    CAMPUS_ALLOWED_HOSTS: localhost,127.0.0.1,web
+    CAMPUS_DB_HOST: postgres
+    CAMPUS_DB_PORT: "5432"
+    CAMPUS_DB_NAME: campushub
+    CAMPUS_DB_USER: campushub
+    CAMPUS_DB_PASSWORD: campushub
+    CAMPUS_REDIS_URL: redis://redis:6379/0
+    CAMPUS_CELERY_BROKER_URL: redis://redis:6379/1
+    CAMPUS_EMAIL_HOST: mailpit
+    CAMPUS_EMAIL_PORT: "1025"
+  volumes:
+    - .:/app
+  depends_on:
+    postgres:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+
+services:
+  web:
+    <<: *app
+    command: sh -c "python manage.py migrate && python manage.py runserver 0.0.0.0:8000"
+    ports:
+      - "8000:8000"
+
+  celery_worker:
+    <<: *app
+    command: celery -A settings worker -l info
+
+  celery_beat:
+    <<: *app
+    command: celery -A settings beat -l info --schedule /tmp/celerybeat-schedule
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: campushub
+      POSTGRES_USER: campushub
+      POSTGRES_PASSWORD: campushub
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "5433:5432"  # 5433 on the host, so it doesn't clash with a local Postgres
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U campushub -d campushub"]
+      interval: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"  # also used by `runserver` outside Docker
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 10
+
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - "8025:8025"  # web UI
+      - "1025:1025"  # SMTP
+
+volumes:
+  pgdata:

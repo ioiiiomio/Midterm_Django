@@ -173,6 +173,7 @@ SIMPLE_JWT = {
     "ACCESS_TOKEN_LIFETIME": timedelta(minutes=15),
     "REFRESH_TOKEN_LIFETIME": timedelta(days=7),
     "ROTATE_REFRESH_TOKENS": True,
+    "BLACKLIST_AFTER_ROTATION": True,
     "UPDATE_LAST_LOGIN": True,
     "AUTH_HEADER_TYPES": ("Bearer",),
 }
@@ -184,4 +185,52 @@ SPECTACULAR_SETTINGS = {
     "SERVE_INCLUDE_SCHEMA": False,
     "COMPONENT_SPLIT_REQUEST": True,
     "SWAGGER_UI_SETTINGS": {"persistAuthorization": True},
+    # one name per choice set, otherwise Swagger shows "Role7acEnum"
+    "ENUM_NAME_OVERRIDES": {
+        "UserRoleEnum": "apps.users.models.User.Role",
+        "LanguageEnum": "apps.users.models.User.Language",
+    },
 }
+
+# Redis cache
+# Keys look like "campus:1:<app>:<what>:<id>" (prefix and version are added by Django).
+# Helpers: apps/abstracts/cache.py
+
+CACHES = {
+    "default": {
+        "BACKEND": "django_redis.cache.RedisCache",
+        "LOCATION": CACHE_REDIS_URL,
+        "KEY_PREFIX": "campus",
+        "TIMEOUT": 300,
+        "OPTIONS": {"CLIENT_CLASS": "django_redis.client.DefaultClient"},
+    }
+}
+
+
+# Celery
+# Worker: celery -A settings worker -l info
+# Beat:   celery -A settings beat -l info
+
+CELERY_BROKER_URL = CELERY_REDIS_URL
+CELERY_RESULT_BACKEND = CELERY_REDIS_URL
+CELERY_TIMEZONE = TIME_ZONE
+CELERY_BROKER_CONNECTION_RETRY_ON_STARTUP = True
+CELERY_TASK_ACKS_LATE = True  # a task that crashes the worker is re-delivered, not lost
+CELERY_WORKER_PREFETCH_MULTIPLIER = 1  # long email tasks don't block a queue of short ones
+CELERY_TASK_TIME_LIMIT = 5 * 60
+CELERY_RESULT_EXPIRES = 24 * 60 * 60
+
+# Periodic tasks. Each app adds its entries with a comment explaining the interval:
+# "events-send-reminders": {
+#     "task": "apps.events.tasks.send_event_reminders",
+#     "schedule": crontab(minute="*/15"),  # reminders go out 24 h before start
+# },
+CELERY_BEAT_SCHEDULE = {}
+
+
+# Email
+
+EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
+EMAIL_HOST = MAIL_HOST
+EMAIL_PORT = MAIL_PORT
+DEFAULT_FROM_EMAIL = "KBTU CampusHub <noreply@campushub.local>"

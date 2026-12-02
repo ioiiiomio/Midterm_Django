@@ -3,12 +3,11 @@
 # This file is distributed under the same license as the PACKAGE package.
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
 #
-#, fuzzy
 msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-30 17:46+0500\n"
+"POT-Creation-Date: 2026-12-02 12:21+0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,14 +16,245 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: models.py:91
+#: apps/users/models.py:105
 msgid "Student"
 msgstr "Студент"
 
-#: models.py:92
+#: apps/users/models.py:106
 msgid "Tutor"
 msgstr "Оқытушы"
 
-#: models.py:93
+#: apps/users/models.py:107
 msgid "Admin"
 msgstr "Әкімші"
+
+#: apps/users/models.py:112
+msgid "English"
+msgstr "Ағылшын"
+
+#: apps/users/models.py:113
+msgid "Russian"
+msgstr "Орыс"
+
+#: apps/users/models.py:114
+msgid "Kazakh"
+msgstr "Қазақ"
+
+#: apps/users/models.py:161
+msgid "User"
+msgstr "Пайдаланушы"
+
+#: apps/users/models.py:162
+msgid "Users"
+msgstr "Пайдаланушылар"
+
+#: apps/users/models.py:186
+msgid "student ID"
+msgstr "студенттік ID"
+
+#: apps/users/models.py:191
+msgid "faculty"
+msgstr "факультет"
+
+#: apps/users/models.py:195
+msgid "year of study"
+msgstr "оқу курсы"
+
+#: apps/users/models.py:202
+msgid "Student profile"
+msgstr "Студент профилі"
+
+#: apps/users/models.py:203
+msgid "Student profiles"
+msgstr "Студент профильдері"
+
+#: apps/users/models.py:209 apps/users/serializers.py:302
+msgid "Only users with the student role can have a student profile."
+msgstr "Студент профилі тек «Студент» рөлі бар пайдаланушыда болады."
+
+#: apps/users/models.py:225
+msgid "System"
+msgstr "Жүйе"
+
+#: apps/users/models.py:226
+msgid "Events"
+msgstr "Іс-шаралар"
+
+#: apps/users/models.py:227
+msgid "Clubs"
+msgstr "Клубтар"
+
+#: apps/users/models.py:228
+msgid "Library"
+msgstr "Кітапхана"
+
+#: apps/users/models.py:229
+msgid "Tutoring"
+msgstr "Репетиторлық"
+
+#: apps/users/models.py:237
+msgid "kind"
+msgstr "түрі"
+
+#: apps/users/models.py:243
+msgid "title"
+msgstr "тақырып"
+
+#: apps/users/models.py:247
+msgid "body"
+msgstr "мәтін"
+
+#: apps/users/models.py:252
+msgid "read at"
+msgstr "оқылған уақыты"
+
+#: apps/users/models.py:262
+msgid "Notification"
+msgstr "Хабарландыру"
+
+#: apps/users/models.py:263
+msgid "Notifications"
+msgstr "Хабарландырулар"
+
+#: apps/users/permissions.py:19
+msgid "You can only access your own account."
+msgstr ""
+
+#: apps/users/permissions.py:30
+msgid "You can only access your own student profile."
+msgstr ""
+
+#: apps/users/permissions.py:47
+msgid "You can only access your own notifications."
+msgstr ""
+
+#: apps/users/serializers.py:33 apps/users/serializers.py:189
+msgid "The two passwords do not match."
+msgstr "Құпиясөздер сәйкес келмейді."
+
+#: apps/users/serializers.py:93 apps/users/serializers.py:183
+msgid "A user with this email already exists."
+msgstr "Бұл email-мен пайдаланушы бұрыннан бар."
+
+#: apps/users/serializers.py:98 apps/users/serializers.py:299
+msgid "This field is required."
+msgstr ""
+
+#: apps/users/serializers.py:138
+#, fuzzy
+#| msgid "The two passwords do not match."
+msgid "The current password is wrong."
+msgstr "Құпиясөздер сәйкес келмейді."
+
+#: apps/users/serializers.py:147
+msgid "Your password, to confirm."
+msgstr ""
+
+#: apps/users/serializers.py:151
+#, fuzzy
+#| msgid "The two passwords do not match."
+msgid "The password is wrong."
+msgstr "Құпиясөздер сәйкес келмейді."
+
+#: apps/users/serializers.py:206
+msgid "Confirm your email first: enter the code we sent you."
+msgstr ""
+
+#: apps/users/serializers.py:232
+msgid "The code is 6 digits."
+msgstr ""
+
+#: apps/users/serializers.py:269
+msgid "Admins only. A student always gets their own profile."
+msgstr ""
+
+#: apps/users/serializers.py:306
+msgid "This student already has a profile."
+msgstr ""
+
+#: apps/users/serializers.py:318
+#, fuzzy
+#| msgid "A user with this email already exists."
+msgid "A profile with this student ID already exists."
+msgstr "Бұл email-мен пайдаланушы бұрыннан бар."
+
+#: apps/users/tasks.py:27
+msgid "Your KBTU CampusHub verification code"
+msgstr ""
+
+#: apps/users/tasks.py:29
+#, python-format
+msgid ""
+"Hello, %(name)s!\n"
+"\n"
+"Your verification code is %(code)s. It is valid for %(minutes)d minutes.\n"
+"\n"
+"If you did not sign up for KBTU CampusHub, ignore this email."
+msgstr ""
+
+#: apps/users/tasks.py:42
+msgid "KBTU CampusHub password reset"
+msgstr ""
+
+#: apps/users/tasks.py:44
+#, python-format
+msgid ""
+"Hello, %(name)s!\n"
+"\n"
+"To set a new password, send this token to POST /api/v1/users/auth/password-"
+"reset-confirm/:\n"
+"\n"
+"%(token)s\n"
+"\n"
+"It works once and expires in %(minutes)d minutes. If you did not ask for a "
+"reset, ignore this email."
+msgstr ""
+
+#: apps/users/tokens.py:15
+msgid "This token has been revoked. Log in again."
+msgstr ""
+
+#: apps/users/views.py:111
+msgid "Wrong code. Check the email and try again."
+msgstr ""
+
+#: apps/users/views.py:113
+msgid "The code has expired or was never sent. Request a new one."
+msgstr ""
+
+#: apps/users/views.py:116
+msgid "Too many wrong codes. Request a new one."
+msgstr ""
+
+#: apps/users/views.py:234
+msgid "Your email is already confirmed. You can log in."
+msgstr ""
+
+#: apps/users/views.py:243
+msgid "Your email is confirmed. You can log in now."
+msgstr ""
+
+#: apps/users/views.py:269
+msgid "If this email is registered and not confirmed yet, we sent a new code."
+msgstr ""
+
+#: apps/users/views.py:289
+msgid ""
+"If this email is registered, we sent instructions to reset the password."
+msgstr ""
+
+#: apps/users/views.py:308
+msgid "The reset token is invalid or has expired. Request a new one."
+msgstr ""
+
+#: apps/users/views.py:313
+msgid "Your password has been changed. You can log in now."
+msgstr ""
+
+#: apps/users/views.py:365
+msgid "You can't delete your own account here. Use deactivate."
+msgstr ""
+
+#: apps/users/views.py:411
+msgid "Your password has been changed."
+msgstr ""

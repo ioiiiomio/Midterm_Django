@@ -29,6 +29,14 @@
             </p>
         {% elif user_membership %}
             <p>Your status: <strong>{{ user_membership.get_status_display }}</strong></p>
+            {% if user_membership.can_reapply %}
+                <form method="post" action="{% url 'clubs:join' club.pk %}">
+                    {% csrf_token %}
+                    <button type="submit">Request to join again</button>
+                </form>
+            {% elif user_membership.status == "rejected" %}
+                <p><small>You can apply again after {{ user_membership.reapply_available_at|date:"d.m.Y" }}.</small></p>
+            {% endif %}
         {% else %}
             <form method="post" action="{% url 'clubs:join' club.pk %}">
                 {% csrf_token %}
@@ -70,7 +78,7 @@
             {% for m in members %}
                 <li>
                     {{ m.user.full_name|default:m.user.email }}
-                    {% if m.user == club.president %}<small>(president)</small>{% endif %}
+                    {% if m.role != "member" %}<small>({{ m.get_role_display|lower }})</small>{% endif %}
                 </li>
             {% endfor %}
         </ul>
