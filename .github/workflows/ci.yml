@@ -4,6 +4,7 @@
 name: CI
 
 on:
+  workflow_dispatch:
   pull_request:
     branches: [main, platform/notifications-language, sprint1/events-viewsets-permissions, sprint2/events-redis-celery]
   push:
