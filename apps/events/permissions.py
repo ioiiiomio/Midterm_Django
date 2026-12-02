@@ -1,5 +1,6 @@
 from typing import Any
 
+from django.utils.translation import gettext_lazy as _
 from rest_framework.permissions import BasePermission
 
 
@@ -8,6 +9,8 @@ def admin(user: Any) -> Any:
 
 
 class IsOrganizerOrAdmin(BasePermission):
+    message = _("You do not have permission to perform this action.")
+
     def has_permission(self, request: Any, view: Any) -> Any:
         return request.user.is_authenticated
 
@@ -19,6 +22,8 @@ class IsOrganizerOrAdmin(BasePermission):
 
 
 class IsRegistrantOrOrganizer(BasePermission):
+    message = _("You do not have permission to perform this action.")
+
     def has_permission(self, request: Any, view: Any) -> Any:
         return request.user.is_authenticated
 
