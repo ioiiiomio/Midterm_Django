@@ -12,6 +12,7 @@ https://docs.djangoproject.com/en/4.2/ref/settings/
 from datetime import timedelta
 from pathlib import Path
 
+from celery.schedules import crontab
 from django.utils.translation import gettext_lazy as _
 
 from settings.conf import *
@@ -225,7 +226,16 @@ CELERY_RESULT_EXPIRES = 24 * 60 * 60
 #     "task": "apps.events.tasks.send_event_reminders",
 #     "schedule": crontab(minute="*/15"),  # reminders go out 24 h before start
 # },
-CELERY_BEAT_SCHEDULE = {}
+CELERY_BEAT_SCHEDULE = {
+    "tutoring-send-session-reminders": {
+        "task": "apps.tutoring.tasks.send_session_reminders",
+        "schedule": crontab(minute="*/10"),
+    },
+    "tutoring-request-reviews": {
+        "task": "apps.tutoring.tasks.request_reviews",
+        "schedule": crontab(minute=0),
+    },
+}
 
 
 # Email

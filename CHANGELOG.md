@@ -1,5 +1,18 @@
 # CHANGELOG
 
+## 1.16.0 - 02.12.2026 - Tutoring sprint completion (5.4–5.7)
+### Added
+- Tutor directory and rating caches (5-minute TTL) with profile, subject and review invalidation
+- Redis rate limits for booking, booking cancellation and review creation
+- Celery booking confirmations, cancellation notices, session reminders and review requests
+- 10-minute reminder and hourly review-request Beat schedules
+- Localized tutoring email templates and RU/KK translations
+- Tutoring cache, rate-limit, task-delivery and idempotency tests
+
+### Changed
+- Booking and session cancellation enqueue notifications after the database transaction commits
+- Tutoring defense guide and README describe cache, rate-limit and task behavior
+
 ## 1.15.0 - 02.12.2026 - Sprint 1: library fixes
 ### Changed
 - library: every permission class has both `has_permission` and `has_object_permission`
@@ -224,4 +237,3 @@ Integration of all apps after merging events, clubs, library and tutoring.
 - README and CHANGELOG
 - project structure from HW1
 - ruff linting
-

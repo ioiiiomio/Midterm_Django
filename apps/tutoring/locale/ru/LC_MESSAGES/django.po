@@ -73,8 +73,7 @@ msgid "Only the student who owns this booking can access it."
 msgstr "Доступ к записи есть только у записавшегося студента."
 
 msgid "Only the author can change a review; editing is allowed for 7 days."
-msgstr ""
-"Изменять отзыв может только автор; редактирование доступно в течение 7 дней."
+msgstr "Изменять отзыв может только автор; редактирование доступно в течение 7 дней."
 
 msgid "You already have a booking for this session."
 msgstr "Вы уже записаны на это занятие."
@@ -87,3 +86,27 @@ msgstr "Нельзя отменить запись после начала за�
 
 msgid "A review's booking cannot be changed."
 msgstr "Нельзя изменить запись, к которой относится отзыв."
+
+msgid "Tutoring booking confirmed"
+msgstr "Запись на занятие подтверждена"
+
+msgid "Hello, %(name)s!\n\nYour tutoring session \"%(title)s\" is confirmed for %(starts_at)s."
+msgstr "Здравствуйте, %(name)s!\n\nВаша запись на занятие «%(title)s» подтверждена на %(starts_at)s."
+
+msgid "Tutoring session cancelled"
+msgstr "Занятие отменено"
+
+msgid "Hello, %(name)s!\n\nThe tutoring session \"%(title)s\" scheduled for %(starts_at)s has been cancelled."
+msgstr "Здравствуйте, %(name)s!\n\nЗанятие «%(title)s», запланированное на %(starts_at)s, отменено."
+
+msgid "Tutoring session reminder"
+msgstr "Напоминание о занятии"
+
+msgid "Hello, %(name)s!\n\nReminder: your tutoring session \"%(title)s\" starts at %(starts_at)s."
+msgstr "Здравствуйте, %(name)s!\n\nНапоминаем: занятие «%(title)s» начнётся в %(starts_at)s."
+
+msgid "Share your tutoring review"
+msgstr "Оставьте отзыв о занятии"
+
+msgid "Hello, %(name)s!\n\nYour tutoring session \"%(title)s\" has ended. Please leave a review."
+msgstr "Здравствуйте, %(name)s!\n\nЗанятие «%(title)s» завершилось. Пожалуйста, оставьте отзыв."

@@ -111,7 +111,7 @@ def hit(key: str, window: int) -> int:
     return count
 
 
-def rate_limit(scope: str, rate: str) -> Callable:
+def rate_limit(scope: str, rate: str, *, bucket: str | None = None) -> Callable:
 
     if scope not in SCOPES:
         raise ValueError(f"Bad scope {scope!r}, expected one of {SCOPES}.")
@@ -121,12 +121,13 @@ def rate_limit(scope: str, rate: str) -> Callable:
         @functools.wraps(view_method)
         def wrapper(view: Any, request: Request, *args: Any, **kwargs: Any) -> Response:
             identity = get_identity(request, scope)
-            action = getattr(view, "action", None) or view_method.__name__
+            action = bucket or (
+                f"{type(view).__name__}.{getattr(view, 'action', None) or view_method.__name__}"
+            )
             now = _now()
             window_start = int(now // window) * window
             raw_key = (
-                f"{KEY_PREFIX}:{scope}:{identity}:{type(view).__name__}.{action}"
-                f":{window}s:{window_start}"
+                f"{KEY_PREFIX}:{scope}:{identity}:{action}:{window}s:{window_start}"
             )
             try:
                 count = hit(cache.make_key(raw_key), window)
