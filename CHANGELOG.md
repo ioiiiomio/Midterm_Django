@@ -1,5 +1,37 @@
 # CHANGELOG
 
+## 1.15.0 - 02.12.2026 - Sprint 1: library fixes
+### Changed
+- library: every permission class has both `has_permission` and `has_object_permission`
+- library: bookmarks hide deleted resources with `.active()` instead of a raw `deleted_at` filter
+- library: validator messages ("Unsupported file type", "File is too large") are translatable
+- library: docstrings for serializers; `Resource` has translated verbose names
+
+### Removed
+- library: unused `mixins.py`
+
+## 1.14.0 - 30.11.2026 - Sprint 1: tutoring API (5.2 / 5.3)
+### Added
+- Tutoring profile, session, booking and review ViewSets, serializers and DefaultRouter
+- Profile actions: me (GET/PATCH), reviews, available_sessions, stats; directory subject/q filters
+- Session actions: book, cancel, students, my_schedule; booking cancel and my_bookings
+- IsTutorOwner, IsBookingStudent and IsReviewAuthor, each with global and object checks
+- Shared transactional booking service: student/session row locks, capacity and overlap validation, rebooking
+- Review author ownership, completed confirmed booking validation and a 7-day edit window
+- EN/RU/KK source and compiled catalogs for tutoring validation and permission messages
+- API and PostgreSQL concurrency tests, seed regression check, Russian defense guide
+
+### Changed
+- Calls to Model.full_clean() are preserved; model errors become API 400 responses
+- Profile/session/review DELETE uses soft deletion; session cancellation/deletion cancels its bookings
+- Deleted bookings no longer occupy seats or cause overlap failures; API queries use active records
+- Old tutoring HTML views/routes moved to legacy modules; one shared URL include preserves their URLs
+- Tests moved to apps/tutoring/tests/; existing HTML coverage retained
+
+### Verified
+- Sprint 0 task 5.1 is already on main: shared Subject, nullable reminder/review-request flags
+- No model migration needed; Redis/rate limits/Celery notifications remain Sprint 2 work
+
 ## 1.13.0 - 30.11.2026 - Sprint 0: app models
 ### Added
 - tutoring: `TutoringSession.reminder_sent_at`, `Booking.review_requested_at` (one reminder / one review request per booking)
@@ -192,30 +224,4 @@ Integration of all apps after merging events, clubs, library and tutoring.
 - README and CHANGELOG
 - project structure from HW1
 - ruff linting
-## Events Sprint 1 (2.2, 2.3)
 
-Events API: `/api/v1/events/events/`, `registrations/`, `waitlist/`; Swagger: `/api/docs/`.
-CRUD, date/category filters, register/cancel/rejoin, full-event waitlist, participants,
-upcoming (7 days), own registrations and organized events. Check-in requires the
-organizer/admin and an event that has started. Registration is student-only;
-organizers may cancel participant registrations. HTML routes remain frozen for compatibility.
-Sprint 0 Events models are already merged. Parent-row locks and service rules are preserved.
-
-Correction: PR #18 was merged as 46ad929. Its own changes are reverted in this branch,
-without rewriting main or removing teammates' later commits. Original work is preserved
-in backup/tutoring-sprint1-4548f38. Review the revert before merging this PR.
-
-## Shared notifications and language (0.9, 0.10)
-
-UserLanguageMiddleware selects query lang > JWT/session preferred language (Redis 24h) >
-Accept-Language > en, accepts kz as kk, restores translation context and sets Content-Language.
-notify(user_id, kind, context) renders templates/emails/<kind>.txt in the recipient language,
-creates Notification and durable NotificationDelivery, and queues email on commit. Templates
-use first line as subject. Pass app and a recipient-specific _dedup_key for retry safety.
-The outbox retries SMTP errors, skips completed delivery IDs and recovers pending rows every
-minute. SMTP cannot provide atomic exactly-once delivery across a crash after server acceptance
-and before DB commit; stable Message-ID supports reconciliation of this rare ambiguous case.
-Merge this platform PR before Events Sprint 1 and Sprint 2. No existing app helper is replaced.
-
-CI validates the dependency stack (#26 -> #24 -> #25). The existing Tutoring
-translation test now selects request language explicitly with ?lang=, matching middleware 0.9.

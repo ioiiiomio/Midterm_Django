@@ -15,46 +15,57 @@ from .models import Bookmark, Resource
 UPLOADER_ROLES = (User.Role.TUTOR, User.Role.ADMIN)
 
 
+def is_logged_in(user: User | AnonymousUser | None) -> bool:
+    """True when the request comes from a logged-in user."""
+    return bool(user and user.is_authenticated)
+
+
 def can_upload(user: User | AnonymousUser) -> bool:
     """Tutors and admins upload study materials; students browse and download."""
-    return bool(
-        user
-        and user.is_authenticated
-        and (getattr(user, "role", None) in UPLOADER_ROLES or is_admin(user))
+    return is_logged_in(user) and (
+        getattr(user, "role", None) in UPLOADER_ROLES or is_admin(user)
     )
 
 
 def can_manage(user: User | AnonymousUser, resource: Resource) -> bool:
     """Edit / delete: the uploader or an admin."""
-    return bool(
-        user
-        and user.is_authenticated
-        and (resource.uploader_id == user.pk or is_admin(user))
+    return is_logged_in(user) and (
+        resource.uploader_id == user.pk or is_admin(user)
     )
 
 
 class CanUploadResource(BasePermission):
-    """For create, require tutor or admin role; other actions require authentication."""
+    """Create needs the tutor or admin role; every other action needs login."""
 
     message = _("Only tutors and administrators can upload resources.")
 
     def has_permission(self, request: Request, view: APIView) -> bool:
-        if not request.user or not request.user.is_authenticated:
+        if not is_logged_in(request.user):
             return False
         if getattr(view, "action", None) == "create":
             return can_upload(request.user)
         return True
 
+    def has_object_permission(
+        self, request: Request, view: APIView, obj: Resource
+    ) -> bool:
+        # Uploading never targets an existing object, so here only login matters.
+        # Who may edit or delete an object is decided by IsUploaderOrAdmin.
+        return is_logged_in(request.user)
+
 
 class IsUploaderOrAdmin(BasePermission):
-    """Safe methods for any logged-in user; writes only for uploader or admin."""
+    """Reading is open to logged-in users; editing only to the uploader or an admin."""
 
     message = _("Only the uploader or an administrator can modify this resource.")
+
+    def has_permission(self, request: Request, view: APIView) -> bool:
+        return is_logged_in(request.user)
 
     def has_object_permission(
         self, request: Request, view: APIView, obj: Resource
     ) -> bool:
-        if not request.user or not request.user.is_authenticated:
+        if not is_logged_in(request.user):
             return False
         if request.method in SAFE_METHODS:
             return True
@@ -62,15 +73,14 @@ class IsUploaderOrAdmin(BasePermission):
 
 
 class IsBookmarkOwner(BasePermission):
-    """Only the user who created the bookmark can access or delete it."""
+    """Only the user who created the bookmark can see or delete it."""
 
     message = _("You do not have permission to access this bookmark.")
+
+    def has_permission(self, request: Request, view: APIView) -> bool:
+        return is_logged_in(request.user)
 
     def has_object_permission(
         self, request: Request, view: APIView, obj: Bookmark
     ) -> bool:
-        return bool(
-            request.user
-            and request.user.is_authenticated
-            and obj.user_id == request.user.pk
-        )
+        return is_logged_in(request.user) and obj.user_id == request.user.pk
