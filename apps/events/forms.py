@@ -1,6 +1,7 @@
 from datetime import datetime
 
 from django import forms
+from django.utils.translation import gettext_lazy as _
 
 from .models import Event
 
@@ -15,7 +16,7 @@ class EventForm(forms.ModelForm):
             format="%Y-%m-%dT%H:%M",
             attrs={"type": "datetime-local"},
         ),
-        help_text="Enter local campus time (Asia/Almaty).",
+        help_text=_("Enter local campus time (Asia/Almaty)."),
     )
 
     def clean_date(self) -> datetime:
@@ -39,5 +40,5 @@ class EventFilterForm(forms.Form):
     date = forms.DateField(required=False, widget=forms.DateInput(attrs={"type": "date"}))
     category = forms.ChoiceField(
         required=False,
-        choices=[("", "All categories"), *Event.Category.choices],
+        choices=[("", _("All categories")), *Event.Category.choices],
     )
