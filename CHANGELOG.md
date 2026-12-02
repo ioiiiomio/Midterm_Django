@@ -1,5 +1,20 @@
 # CHANGELOG
 
+## 1.17.0 - 02.12.2026 - Sprint 3: tutoring seed, translations and tests (5.6 / 5.7)
+### Added
+- tutoring: `apps/tutoring/tests/test_translations.py` - scans the app code for every `gettext` message and checks it exists and is really translated in the compiled EN / RU / KK catalogs
+- tutoring: API error translation tests - full session, duplicate and overlapping booking, tutor booking, cancel after start, past / backwards session, started session cancel, early review, review edit window, foreign session edit
+- tutoring: `apps/tutoring/tests/test_seed.py` - the demo data works through the API (JWT login of every demo account, directory, bookings, booking a free session, tutor schedule / students / stats)
+
+### Fixed
+- `seed_tutoring` created users with an unverified email, so none of the demo accounts could log in to the API (login rejects unverified users); they are now verified, also when the user already existed
+- `seed_tutoring` prints the API login URL
+
+### Verified
+- all 10 midterm HTML test scenarios have an API equivalent in `tests/test_api.py`; the HTML tests stay in `tests/test_legacy.py` while the legacy pages are served
+- tutoring suite: 71 tests on SQLite + Redis
+- not done, still blocked by 0.10 / 5.5: email templates (5.6) and the "reminder / review request is sent once" tests (5.7)
+
 ## 1.15.0 - 02.12.2026 - Sprint 1: library fixes
 ### Changed
 - library: every permission class has both `has_permission` and `has_object_permission`
