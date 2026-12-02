@@ -12,8 +12,11 @@ from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.response import Response
 from rest_framework.viewsets import GenericViewSet
 
+from apps.abstracts.cache import get_or_set
+from apps.abstracts.ratelimit import rate_limit
 from apps.abstracts.viewsets import SoftDeleteModelViewSet
 
+from .cache import list_key
 from .models import Event, EventRegistration, EventWaitlistEntry
 from .permissions import IsOrganizerOrAdmin, IsRegistrantOrOrganizer, admin
 from .serializers import EventSerializer, RegistrationSerializer, WaitlistSerializer
@@ -24,10 +27,6 @@ class EventViewSet(SoftDeleteModelViewSet):
     queryset = Event.objects.all()
     serializer_class = EventSerializer
     permission_classes = (IsOrganizerOrAdmin,)
-
-    @extend_schema(parameters=[OpenApiParameter("date", str), OpenApiParameter("category", str)])
-    def list(self, request: Any, *args: Any, **kwargs: Any) -> Response:
-        return super().list(request, *args, **kwargs)
 
     def get_queryset(self) -> Any:
         qs = super().get_queryset()
@@ -44,9 +43,21 @@ class EventViewSet(SoftDeleteModelViewSet):
             qs = qs.filter(category=self.request.query_params["category"])
         return qs
 
+    @extend_schema(parameters=[OpenApiParameter("date", str), OpenApiParameter("category", str)])
+    def list(self, request: Any, *args: Any, **kwargs: Any) -> Response:
+        def produce() -> Any:
+            return super(EventViewSet, self).list(request, *args, **kwargs).data
+
+        return Response(get_or_set(list_key(request), produce, 60))
+
+    @rate_limit(scope="user", rate="10/m")
+    def create(self, request: Any, *args: Any, **kwargs: Any) -> Response:
+        return super().create(request, *args, **kwargs)
+
     def perform_create(self, serializer: Any) -> Any:
         serializer.save(organizer=self.request.user)
 
+    @rate_limit(scope="user", rate="10/m")
     @transaction.atomic
     def update(self, request: Any, *args: Any, **kwargs: Any) -> Any:
         lock_event(kwargs["pk"])
@@ -62,6 +73,7 @@ class EventViewSet(SoftDeleteModelViewSet):
             raise PermissionDenied(_("Only students may register for events."))
 
     @action(detail=True, methods=["post"])
+    @rate_limit(scope="user", rate="5/m")
     def register(self, request: Any, pk: Any = None) -> Any:
         self.get_object()
         self.require_student()
@@ -79,6 +91,7 @@ class EventViewSet(SoftDeleteModelViewSet):
         return Response(RegistrationSerializer(registration).data, status=201)
 
     @action(detail=True, methods=["post"])
+    @rate_limit(scope="user", rate="5/m")
     def cancel_registration(self, request: Any, pk: Any = None) -> Any:
         self.get_object()
         cancel_registration(pk, request.user.pk)
@@ -86,6 +99,7 @@ class EventViewSet(SoftDeleteModelViewSet):
 
     @action(detail=True, methods=["post"])
     @transaction.atomic
+    @rate_limit(scope="user", rate="5/m")
     def join_waitlist(self, request: Any, pk: Any = None) -> Any:
         self.get_object()
         self.require_student()

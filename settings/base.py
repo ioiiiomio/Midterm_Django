@@ -227,11 +227,16 @@ CELERY_RESULT_EXPIRES = 24 * 60 * 60
 #     "schedule": crontab(minute="*/15"),  # reminders go out 24 h before start
 # },
 CELERY_BEAT_SCHEDULE = {
-    # Recover committed emails if the process stopped before publishing to the broker.
+    # Recover durable email deliveries whose broker dispatch was interrupted.
     "notifications-dispatch-pending": {
         "task": "apps.users.notification_tasks.dispatch_pending", "schedule": 60,
     },
+    # Every 15 minutes, remind registrants of events within the next 24 hours.
+    "events-send-reminders": {
+        "task": "apps.events.tasks.send_event_reminders", "schedule": 15 * 60,
+    },
 }
+
 
 
 # Email

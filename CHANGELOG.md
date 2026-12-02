@@ -205,6 +205,17 @@ Correction: PR #18 was merged as 46ad929. Its own changes are reverted in this b
 without rewriting main or removing teammates' later commits. Original work is preserved
 in backup/tutoring-sprint1-4548f38. Review the revert before merging this PR.
 
+## Events Sprint 2 (2.4, 2.5)
+
+Redis keys use shared Django campus prefix: events:list:<host/path>:<params>:lang=<lang>
+and events:spots:<id>; both TTL 60 seconds. Changes invalidate events:* on commit.
+Shared rate_limit: register/cancel_registration/join_waitlist 5/m per user;
+create/update/PATCH 10/m per user. Cancellation queues FIFO promotion under the event lock.
+Celery tasks accept IDs, dispatch on commit, and reminders run every 15 minutes for
+events within 24 hours. Registration delivery timestamps guard confirmation/reminder retries.
+
+Sprint 2 PR targets sprint1/events-viewsets-permissions until Sprint 1 is merged.
+
 ## Shared notifications and language (0.9, 0.10)
 
 UserLanguageMiddleware selects query lang > JWT/session preferred language (Redis 24h) >
@@ -217,5 +228,31 @@ minute. SMTP cannot provide atomic exactly-once delivery across a crash after se
 and before DB commit; stable Message-ID supports reconciliation of this rare ambiguous case.
 Merge this platform PR before Events Sprint 1 and Sprint 2. No existing app helper is replaced.
 
+## Events completed integration
+
+Sprint 2 uses the shared notifications helper directly. Confirmation, event change,
+reminder and FIFO promotion create localized in-app notifications and queued emails.
+Per-recipient business keys persist across Celery retries; completed recipients are skipped
+when a broadcast resumes. The durable outbox retries only outstanding email deliveries.
+Review/merge order: platform notifications-language PR, Events Sprint 1 (#24), Events Sprint 2 (#25).
+
+### Verified Events delivery pipeline
+
+Real PostgreSQL + Redis + Celery solo worker + Mailpit: 13 in-app notifications and
+13 SMTP emails across EN/RU/KK; cancellation promoted the first waitlisted student;
+repeated producers/deliveries added zero duplicates. Beat dispatch and worker execution
+were observed with a temporary 5-second smoke interval; production intervals were
+separately asserted as 900 seconds for Events and 60 seconds for outbox recovery.
+The temporary smoke settings are outside the repository. Production Beat was restored.
+
+Reproduce in an isolated database with migrated schema, worker and Mailpit running:
+set CAMPUS_VERIFY_EVENTS=1, DJANGO_SETTINGS_MODULE, database/broker/email settings,
+and VERIFY_MAILPIT_URL as appropriate, then run `python scripts/verify_events_pipeline.py`.
+This creates verification fixtures; never run it against a production database.
+
+Final validation: Docker/Python 3.12 + PostgreSQL + Redis: 238 tests passed, no skips
+(431.938s). `ruff check .`, `makemigrations --check` and Django check passed.
+Swagger generated with zero errors; two pre-existing Library warnings remain.
+Shared dependencies are reviewable in PR #26; Events PRs remain #24 and #25.
 CI validates the dependency stack (#26 -> #24 -> #25). The existing Tutoring
 translation test now selects request language explicitly with ?lang=, matching middleware 0.9.

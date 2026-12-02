@@ -60,3 +60,42 @@ msgstr "Күту тізімінің жазбасы"
 
 msgid "Waitlist entries"
 msgstr "Күту тізімінің жазбалары"
+
+msgid "Event registration confirmed"
+msgstr "Тіркелу расталды"
+
+msgid "You are registered for the event."
+msgstr "Сіз іс-шараға тіркелдіңіз."
+
+msgid "Event details changed"
+msgstr "Іс-шара туралы өзгерістер"
+
+msgid "The organizer updated your event."
+msgstr "Ұйымдастырушы іс-шараны өзгертті."
+
+msgid "Event cancelled"
+msgstr "Іс-шара тоқтатылды"
+
+msgid "Event reminder"
+msgstr "Іс-шара туралы еске салу"
+
+msgid "Your event starts within 24 hours."
+msgstr "Іс-шараңыз алдағы 24 сағатта басталады."
+
+msgid "A waitlist place is yours"
+msgstr "Күту тізімінен орын алдыңыз"
+
+msgid "You have been automatically registered from the waitlist."
+msgstr "Сіз күту тізімінен автоматты түрде тіркелдіңіз."
+
+msgid "Date"
+msgstr "Күні"
+
+msgid "Location"
+msgstr "Өтетін орны"
+
+msgid "New date"
+msgstr "Жаңа күні"
+
+msgid "New location"
+msgstr "Жаңа өтетін орны"
