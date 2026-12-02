@@ -118,15 +118,15 @@ msgstr "Хабарландырулар"
 
 #: apps/users/permissions.py:19
 msgid "You can only access your own account."
-msgstr ""
+msgstr "Сіз тек өз аккаунтыңызға қол жеткізе аласыз."
 
 #: apps/users/permissions.py:30
 msgid "You can only access your own student profile."
-msgstr ""
+msgstr "Сіз тек өз студенттік профиліңізге қол жеткізе аласыз."
 
 #: apps/users/permissions.py:47
 msgid "You can only access your own notifications."
-msgstr ""
+msgstr "Сіз тек өз хабарландыруларыңызға қол жеткізе аласыз."
 
 #: apps/users/serializers.py:33 apps/users/serializers.py:189
 msgid "The two passwords do not match."
@@ -138,49 +138,43 @@ msgstr "Бұл email-мен пайдаланушы бұрыннан бар."
 
 #: apps/users/serializers.py:98 apps/users/serializers.py:299
 msgid "This field is required."
-msgstr ""
+msgstr "Міндетті өріс."
 
 #: apps/users/serializers.py:138
-#, fuzzy
-#| msgid "The two passwords do not match."
 msgid "The current password is wrong."
-msgstr "Құпиясөздер сәйкес келмейді."
+msgstr "Ағымдағы құпиясөз қате."
 
 #: apps/users/serializers.py:147
 msgid "Your password, to confirm."
-msgstr ""
+msgstr "Растау үшін құпиясөзіңіз."
 
 #: apps/users/serializers.py:151
-#, fuzzy
-#| msgid "The two passwords do not match."
 msgid "The password is wrong."
-msgstr "Құпиясөздер сәйкес келмейді."
+msgstr "Құпиясөз қате."
 
 #: apps/users/serializers.py:206
 msgid "Confirm your email first: enter the code we sent you."
-msgstr ""
+msgstr "Алдымен email-ді растаңыз: біз жіберген кодты енгізіңіз."
 
 #: apps/users/serializers.py:232
 msgid "The code is 6 digits."
-msgstr ""
+msgstr "Код 6 саннан тұрады."
 
 #: apps/users/serializers.py:269
 msgid "Admins only. A student always gets their own profile."
-msgstr ""
+msgstr "Тек әкімшілер үшін. Студент әрқашан өз профилін алады."
 
 #: apps/users/serializers.py:306
 msgid "This student already has a profile."
-msgstr ""
+msgstr "Бұл студенттің профилі бұрыннан бар."
 
 #: apps/users/serializers.py:318
-#, fuzzy
-#| msgid "A user with this email already exists."
 msgid "A profile with this student ID already exists."
-msgstr "Бұл email-мен пайдаланушы бұрыннан бар."
+msgstr "Осындай студенттік ID-мен профиль бұрыннан бар."
 
 #: apps/users/tasks.py:27
 msgid "Your KBTU CampusHub verification code"
-msgstr ""
+msgstr "KBTU CampusHub растау кодыңыз"
 
 #: apps/users/tasks.py:29
 #, python-format
@@ -191,70 +185,83 @@ msgid ""
 "\n"
 "If you did not sign up for KBTU CampusHub, ignore this email."
 msgstr ""
+"Сәлеметсіз бе, %(name)s!\n"
+"\n"
+"Сіздің растау кодыңыз: %(code)s. Ол %(minutes)d минут жарамды.\n"
+"\n"
+"Егер сіз KBTU CampusHub-та тіркелмеген болсаңыз, бұл хатты елемеңіз."
 
 #: apps/users/tasks.py:42
 msgid "KBTU CampusHub password reset"
-msgstr ""
+msgstr "KBTU CampusHub құпиясөзін қалпына келтіру"
 
 #: apps/users/tasks.py:44
 #, python-format
 msgid ""
 "Hello, %(name)s!\n"
 "\n"
-"To set a new password, send this token to POST /api/v1/users/auth/password-"
-"reset-confirm/:\n"
+"To set a new password, send this token to POST /api/v1/users/auth/password-reset-confirm/:\n"
 "\n"
 "%(token)s\n"
 "\n"
-"It works once and expires in %(minutes)d minutes. If you did not ask for a "
-"reset, ignore this email."
+"It works once and expires in %(minutes)d minutes. If you did not ask for a reset, ignore this email."
 msgstr ""
+"Сәлеметсіз бе, %(name)s!\n"
+"\n"
+"Жаңа құпиясөз орнату үшін осы токенді POST /api/v1/users/auth/password-reset-confirm/ мекенжайына жіберіңіз:\n"
+"\n"
+"%(token)s\n"
+"\n"
+"Токен бір рет қана жұмыс істейді және %(minutes)d минуттан кейін жарамсыз болады. Егер сіз құпиясөзді қалпына келтіруді сұрамаған болсаңыз, бұл хатты елемеңіз."
 
 #: apps/users/tokens.py:15
 msgid "This token has been revoked. Log in again."
-msgstr ""
+msgstr "Бұл токеннің күші жойылды. Қайта кіріңіз."
 
 #: apps/users/views.py:111
 msgid "Wrong code. Check the email and try again."
-msgstr ""
+msgstr "Код қате. Хатты тексеріп, қайталап көріңіз."
 
 #: apps/users/views.py:113
 msgid "The code has expired or was never sent. Request a new one."
-msgstr ""
+msgstr "Кодтың мерзімі өтті немесе ол жіберілмеген. Жаңасын сұраңыз."
 
 #: apps/users/views.py:116
 msgid "Too many wrong codes. Request a new one."
-msgstr ""
+msgstr "Тым көп қате код енгізілді. Жаңасын сұраңыз."
 
 #: apps/users/views.py:234
 msgid "Your email is already confirmed. You can log in."
-msgstr ""
+msgstr "Email бұрыннан расталған. Жүйеге кіре аласыз."
 
 #: apps/users/views.py:243
 msgid "Your email is confirmed. You can log in now."
-msgstr ""
+msgstr "Email расталды. Енді жүйеге кіре аласыз."
 
 #: apps/users/views.py:269
 msgid "If this email is registered and not confirmed yet, we sent a new code."
 msgstr ""
+"Егер бұл email тіркелген және әлі расталмаған болса, біз жаңа код жібердік."
 
 #: apps/users/views.py:289
 msgid ""
 "If this email is registered, we sent instructions to reset the password."
 msgstr ""
+"Егер бұл email тіркелген болса, біз құпиясөзді қалпына келтіру нұсқауларын "
+"жібердік."
 
 #: apps/users/views.py:308
 msgid "The reset token is invalid or has expired. Request a new one."
-msgstr ""
+msgstr "Қалпына келтіру токені жарамсыз немесе мерзімі өткен. Жаңасын сұраңыз."
 
 #: apps/users/views.py:313
 msgid "Your password has been changed. You can log in now."
-msgstr ""
+msgstr "Құпиясөзіңіз өзгертілді. Енді жүйеге кіре аласыз."
 
 #: apps/users/views.py:365
 msgid "You can't delete your own account here. Use deactivate."
-msgstr ""
+msgstr "Мұнда өз аккаунтыңызды жоя алмайсыз. Деактивацияны пайдаланыңыз."
 
 #: apps/users/views.py:411
 msgid "Your password has been changed."
-msgstr ""
+msgstr "Құпиясөзіңіз өзгертілді."
