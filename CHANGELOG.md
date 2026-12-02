@@ -1,5 +1,18 @@
 # CHANGELOG
 
+## 1.16.0 - 02.12.2026 - Sprint 2: library Redis and Celery
+### Added
+- library: Redis cache for the subject list (1 h) and the popular list (25 h)
+- library: download counter in Redis (`INCR`), saved to the DB nightly
+- library: rate limits, upload 10/m and download 20/m per user
+- library: Celery tasks `process_uploaded_file`, `notify_subject_bookmarkers`, `send_library_email`
+- library: periodic tasks `recompute_popular_resources` (02:00) and `purge_deleted_resource_files` (03:30)
+- library: `file_size` and `page_count` on `Resource`
+- requirements: `pypdf` for PDF page counting
+
+### Fixed
+- library: `Resource` verbose name is translatable
+
 ## 1.15.0 - 02.12.2026 - Sprint 1: library fixes
 ### Changed
 - library: every permission class has both `has_permission` and `has_object_permission`
