@@ -32,6 +32,9 @@ class APIRegistrationConcurrencyTests(TransactionTestCase):
         def book(student: User) -> tuple[int, str]:
             close_old_connections()
             client = APIClient()
+            # Django test clients share exception signals across threads. Keep a
+            # successful response even if the competing request hit a SQLite lock.
+            client.raise_request_exception = False
             client.force_authenticate(student)
             barrier.wait(timeout=10)
             try:
@@ -43,10 +46,15 @@ class APIRegistrationConcurrencyTests(TransactionTestCase):
                             raise
                         time.sleep(0.02)
                         continue
-                    if "busy" in str(response.data).lower():
+                    if response.status_code == 500 and connection.vendor == "sqlite":
+                        error = response.exc_info[1] if response.exc_info else None
+                        if isinstance(error, OperationalError) and "locked" in str(error).lower():
+                            time.sleep(0.02)
+                            continue
+                    if "busy" in str(getattr(response, "data", "")).lower():
                         time.sleep(0.02)
                         continue
-                    return response.status_code, str(response.data)
+                    return response.status_code, str(getattr(response, "data", ""))
                 raise AssertionError("Registration stayed busy")
             finally:
                 close_old_connections()

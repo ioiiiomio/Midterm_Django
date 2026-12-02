@@ -79,11 +79,11 @@ class EventViewSet(SoftDeleteModelViewSet):
     @action(detail=True, methods=["post"])
     @rate_limit(scope="user", rate="5/m")
     def register(self, request: Any, pk: Any = None) -> Any:
-        self.get_object()
-        self.require_student()
         from django.core.exceptions import ValidationError as DjangoValidationError
 
         try:
+            self.get_object()
+            self.require_student()
             registration = register_student(pk, request.user.pk)
         except DjangoValidationError as error:
             raise ValidationError(
