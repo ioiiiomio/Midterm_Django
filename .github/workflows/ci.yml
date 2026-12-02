@@ -5,7 +5,7 @@ name: CI
 
 on:
   pull_request:
-    branches: [main, platform/notifications-language, sprint1/events-viewsets-permissions]
+    branches: [main, platform/notifications-language, sprint1/events-viewsets-permissions, sprint2/events-redis-celery]
   push:
     branches: [main]
 
