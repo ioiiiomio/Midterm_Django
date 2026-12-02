@@ -1,0 +1,82 @@
+name: Events Sprint 3
+
+on:
+  push:
+    branches: [sprint3/events-only]
+  pull_request:
+    paths:
+      - apps/events/**
+      - .github/workflows/events-sprint3.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: events-sprint3-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  events:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    container: python:3.12-slim
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: events_ci
+          POSTGRES_USER: events_ci
+          POSTGRES_PASSWORD: events-ci-only
+        options: >-
+          --health-cmd "pg_isready -U events_ci -d events_ci"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+      redis:
+        image: redis:7-alpine
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      CAMPUS_ENV_ID: docker
+      CAMPUS_ALLOWED_HOSTS: localhost,127.0.0.1,testserver
+      CAMPUS_DB_HOST: postgres
+      CAMPUS_DB_PORT: "5432"
+      CAMPUS_DB_NAME: events_ci
+      CAMPUS_DB_USER: events_ci
+      CAMPUS_DB_PASSWORD: events-ci-only
+      CAMPUS_REDIS_URL: redis://redis:6379/0
+      CAMPUS_CELERY_BROKER_URL: redis://redis:6379/1
+    steps:
+      - name: Prepare the verification container
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends gettext git libstdc++6
+      - uses: actions/checkout@v4
+      - name: Install verification dependencies
+        run: |
+          python -m pip install -r requirements/dev.txt -r requirements/prod.txt
+          python -c "import os,secrets; open(os.environ['GITHUB_ENV'],'a').write('CAMPUS_SECRET_KEY='+secrets.token_urlsafe(48)+'\n')"
+      - name: Validate and compile Events catalogs
+        run: |
+          for lang in en ru kk; do
+            msgfmt --check --check-format -o /dev/null apps/events/locale/$lang/LC_MESSAGES/django.po
+          done
+          python manage.py shell <<'PY'
+          import os
+          from pathlib import Path
+          from django.core.management import call_command
+          from django.test import override_settings
+          os.chdir('apps/events')
+          for path in Path('locale').glob('*/LC_MESSAGES/django.po'):
+              path.touch()
+          with override_settings(LOCALE_PATHS=[]):
+              call_command('compilemessages', locale=['en', 'ru', 'kk'])
+          PY
+      - name: Events lint
+        run: ruff check apps/events
+      - name: Application and migration compatibility
+        run: |
+          python manage.py check
+          python manage.py makemigrations --check --dry-run
+      - name: All Events regressions on PostgreSQL and Redis
+        run: python manage.py test apps.events --noinput --verbosity 2

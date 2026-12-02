@@ -504,7 +504,7 @@ See apps/events/TEST_COVERAGE.md for the scenario-by-scenario mapping.
 Check-in re-reads the active registration after acquiring the parent lock. Invalid
 category/date filters return localized 400 errors. SQLite lock contention returns the
 existing localized busy message; PostgreSQL row-lock behavior is retained.
-This PR targets sprint1/events-viewsets-permissions, which already contains merged Sprint 2 (#25). No shared CI or platform files are changed.
+This PR targets sprint1/events-viewsets-permissions, which already contains merged Sprint 2 (#25). No shared CI or platform files are changed. The app-owned Events Sprint 3 workflow checks all Events tests on PostgreSQL and Redis.
 
 Sprint 3 validation: 288 repository tests passed on Docker/Python 3.12 with PostgreSQL
 and Redis, no skips (150.391s). In Docker: `ruff check .`, `python manage.py check`,
@@ -513,4 +513,5 @@ GNU `msgfmt --check --check-format` validated all three Events catalogs, and Dja
 `compilemessages` rebuilt EN/RU/KK .mo files. API and email tests verify their content.
 Existing email templates from Sprint 2 are reused and verified rather than rewritten.
 All 32 original scenarios have API equivalents; frozen legacy tests remain enabled.
-Shared helpers are dependencies of the base branch; no other app or CI file is modified.
+Shared helpers are dependencies of the base branch; no other app or shared CI file is modified.
+.github/workflows/events-sprint3.yml is owned by Events and implements the task 2.7 CI criterion.
