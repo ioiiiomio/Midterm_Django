@@ -3,12 +3,11 @@
 # This file is distributed under the same license as the PACKAGE package.
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
 #
-#, fuzzy
 msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-30 18:03+0500\n"
+"POT-Creation-Date: 2026-12-02 12:21+0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -18,114 +17,252 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=4; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : n%10==0 || (n%10>=5 && n%10<=9) || (n%100>=11 && n%100<=14)? 2 : 3);\n"
 
-#: models.py:105
+#: apps/users/models.py:105
 msgid "Student"
 msgstr "Студент"
 
-#: models.py:106
+#: apps/users/models.py:106
 msgid "Tutor"
 msgstr "Преподаватель"
 
-#: models.py:107
+#: apps/users/models.py:107
 msgid "Admin"
 msgstr "Администратор"
 
-#: models.py:112
+#: apps/users/models.py:112
 msgid "English"
 msgstr "Английский"
 
-#: models.py:113
+#: apps/users/models.py:113
 msgid "Russian"
 msgstr "Русский"
 
-#: models.py:114
+#: apps/users/models.py:114
 msgid "Kazakh"
 msgstr "Казахский"
 
-#: models.py:161
+#: apps/users/models.py:161
 msgid "User"
 msgstr "Пользователь"
 
-#: models.py:162
+#: apps/users/models.py:162
 msgid "Users"
 msgstr "Пользователи"
 
-#: models.py:186
-#| msgid "Student"
+#: apps/users/models.py:186
 msgid "student ID"
 msgstr "студенческий ID"
 
-#: models.py:191
+#: apps/users/models.py:191
 msgid "faculty"
 msgstr "факультет"
 
-#: models.py:195
+#: apps/users/models.py:195
 msgid "year of study"
 msgstr "курс"
 
-#: models.py:202
-#| msgid "Student"
+#: apps/users/models.py:202
 msgid "Student profile"
 msgstr "Профиль студента"
 
-#: models.py:203
-#| msgid "Student"
+#: apps/users/models.py:203
 msgid "Student profiles"
 msgstr "Профили студентов"
 
-#: models.py:209
+#: apps/users/models.py:209 apps/users/serializers.py:302
 msgid "Only users with the student role can have a student profile."
 msgstr "Профиль студента может быть только у пользователя с ролью «Студент»."
 
-#: models.py:225
+#: apps/users/models.py:225
 msgid "System"
 msgstr "Система"
 
-#: models.py:226
+#: apps/users/models.py:226
 msgid "Events"
 msgstr "Мероприятия"
 
-#: models.py:227
+#: apps/users/models.py:227
 msgid "Clubs"
 msgstr "Клубы"
 
-#: models.py:228
+#: apps/users/models.py:228
 msgid "Library"
 msgstr "Библиотека"
 
-#: models.py:229
-#| msgid "Tutor"
+#: apps/users/models.py:229
 msgid "Tutoring"
 msgstr "Репетиторство"
 
-#: models.py:237
+#: apps/users/models.py:237
 msgid "kind"
 msgstr "тип"
 
-#: models.py:243
+#: apps/users/models.py:243
 msgid "title"
 msgstr "заголовок"
 
-#: models.py:247
+#: apps/users/models.py:247
 msgid "body"
 msgstr "текст"
 
-#: models.py:252
+#: apps/users/models.py:252
 msgid "read at"
 msgstr "прочитано"
 
-#: models.py:262
+#: apps/users/models.py:262
 msgid "Notification"
 msgstr "Уведомление"
 
-#: models.py:263
+#: apps/users/models.py:263
 msgid "Notifications"
 msgstr "Уведомления"
 
-#: serializers.py:61
+#: apps/users/permissions.py:19
+msgid "You can only access your own account."
+msgstr "Вы можете получить доступ только к своему аккаунту."
+
+#: apps/users/permissions.py:30
+msgid "You can only access your own student profile."
+msgstr "Вы можете получить доступ только к своему профилю студента."
+
+#: apps/users/permissions.py:47
+msgid "You can only access your own notifications."
+msgstr "Вы можете получить доступ только к своим уведомлениям."
+
+#: apps/users/serializers.py:33 apps/users/serializers.py:189
+msgid "The two passwords do not match."
+msgstr "Пароли не совпадают."
+
+#: apps/users/serializers.py:93 apps/users/serializers.py:183
 msgid "A user with this email already exists."
 msgstr "Пользователь с таким email уже существует."
 
-#: serializers.py:67
-msgid "The two passwords do not match."
-msgstr "Пароли не совпадают."
+#: apps/users/serializers.py:98 apps/users/serializers.py:299
+msgid "This field is required."
+msgstr "Обязательное поле."
+
+#: apps/users/serializers.py:138
+msgid "The current password is wrong."
+msgstr "Текущий пароль неверен."
+
+#: apps/users/serializers.py:147
+msgid "Your password, to confirm."
+msgstr "Ваш пароль для подтверждения."
+
+#: apps/users/serializers.py:151
+msgid "The password is wrong."
+msgstr "Неверный пароль."
+
+#: apps/users/serializers.py:206
+msgid "Confirm your email first: enter the code we sent you."
+msgstr "Сначала подтвердите email: введите код, который мы вам отправили."
+
+#: apps/users/serializers.py:232
+msgid "The code is 6 digits."
+msgstr "Код состоит из 6 цифр."
+
+#: apps/users/serializers.py:269
+msgid "Admins only. A student always gets their own profile."
+msgstr ""
+"Только для администраторов. Студент всегда получает свой собственный профиль."
+
+#: apps/users/serializers.py:306
+msgid "This student already has a profile."
+msgstr "У этого студента уже есть профиль."
+
+#: apps/users/serializers.py:318
+msgid "A profile with this student ID already exists."
+msgstr "Профиль с таким студенческим ID уже существует."
+
+#: apps/users/tasks.py:27
+msgid "Your KBTU CampusHub verification code"
+msgstr "Ваш код подтверждения KBTU CampusHub"
+
+#: apps/users/tasks.py:29
+#, python-format
+msgid ""
+"Hello, %(name)s!\n"
+"\n"
+"Your verification code is %(code)s. It is valid for %(minutes)d minutes.\n"
+"\n"
+"If you did not sign up for KBTU CampusHub, ignore this email."
+msgstr ""
+"Здравствуйте, %(name)s!\n"
+"\n"
+"Ваш код подтверждения: %(code)s. Он действителен %(minutes)d мин.\n"
+"\n"
+"Если вы не регистрировались в KBTU CampusHub, просто проигнорируйте это письмо."
+
+#: apps/users/tasks.py:42
+msgid "KBTU CampusHub password reset"
+msgstr "Сброс пароля KBTU CampusHub"
+
+#: apps/users/tasks.py:44
+#, python-format
+msgid ""
+"Hello, %(name)s!\n"
+"\n"
+"To set a new password, send this token to POST /api/v1/users/auth/password-reset-confirm/:\n"
+"\n"
+"%(token)s\n"
+"\n"
+"It works once and expires in %(minutes)d minutes. If you did not ask for a reset, ignore this email."
+msgstr ""
+"Здравствуйте, %(name)s!\n"
+"\n"
+"Чтобы задать новый пароль, отправьте этот токен на POST /api/v1/users/auth/password-reset-confirm/:\n"
+"\n"
+"%(token)s\n"
+"\n"
+"Токен одноразовый и действует %(minutes)d мин. Если вы не запрашивали сброс пароля, просто проигнорируйте это письмо."
+
+#: apps/users/tokens.py:15
+msgid "This token has been revoked. Log in again."
+msgstr "Этот токен отозван. Войдите снова."
+
+#: apps/users/views.py:111
+msgid "Wrong code. Check the email and try again."
+msgstr "Неверный код. Проверьте письмо и попробуйте снова."
+
+#: apps/users/views.py:113
+msgid "The code has expired or was never sent. Request a new one."
+msgstr "Срок действия кода истёк или код не был отправлен. Запросите новый."
+
+#: apps/users/views.py:116
+msgid "Too many wrong codes. Request a new one."
+msgstr "Слишком много неверных попыток. Запросите новый код."
+
+#: apps/users/views.py:234
+msgid "Your email is already confirmed. You can log in."
+msgstr "Ваш email уже подтверждён. Вы можете войти."
+
+#: apps/users/views.py:243
+msgid "Your email is confirmed. You can log in now."
+msgstr "Ваш email подтверждён. Теперь вы можете войти."
+
+#: apps/users/views.py:269
+msgid "If this email is registered and not confirmed yet, we sent a new code."
+msgstr ""
+"Если этот email зарегистрирован и ещё не подтверждён, мы отправили новый код."
+
+#: apps/users/views.py:289
+msgid ""
+"If this email is registered, we sent instructions to reset the password."
+msgstr ""
+"Если этот email зарегистрирован, мы отправили инструкции по сбросу пароля."
+
+#: apps/users/views.py:308
+msgid "The reset token is invalid or has expired. Request a new one."
+msgstr "Токен сброса недействителен или истёк. Запросите новый."
+
+#: apps/users/views.py:313
+msgid "Your password has been changed. You can log in now."
+msgstr "Ваш пароль изменён. Теперь вы можете войти."
+
+#: apps/users/views.py:365
+msgid "You can't delete your own account here. Use deactivate."
+msgstr "Здесь нельзя удалить собственный аккаунт. Используйте деактивацию."
+
+#: apps/users/views.py:411
+msgid "Your password has been changed."
+msgstr "Ваш пароль изменён."

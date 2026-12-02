@@ -3,128 +3,265 @@
 # This file is distributed under the same license as the PACKAGE package.
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
 #
-#, fuzzy
 msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-30 18:03+0500\n"
+"POT-Creation-Date: 2026-12-02 12:21+0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
-"Language: kk\n"
+"Language: \n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: models.py:105
+#: apps/users/models.py:105
 msgid "Student"
 msgstr "Студент"
 
-#: models.py:106
+#: apps/users/models.py:106
 msgid "Tutor"
 msgstr "Оқытушы"
 
-#: models.py:107
+#: apps/users/models.py:107
 msgid "Admin"
 msgstr "Әкімші"
 
-#: models.py:112
+#: apps/users/models.py:112
 msgid "English"
 msgstr "Ағылшын"
 
-#: models.py:113
+#: apps/users/models.py:113
 msgid "Russian"
 msgstr "Орыс"
 
-#: models.py:114
+#: apps/users/models.py:114
 msgid "Kazakh"
 msgstr "Қазақ"
 
-#: models.py:161
+#: apps/users/models.py:161
 msgid "User"
 msgstr "Пайдаланушы"
 
-#: models.py:162
+#: apps/users/models.py:162
 msgid "Users"
 msgstr "Пайдаланушылар"
 
-#: models.py:186
-#| msgid "Student"
+#: apps/users/models.py:186
 msgid "student ID"
 msgstr "студенттік ID"
 
-#: models.py:191
+#: apps/users/models.py:191
 msgid "faculty"
 msgstr "факультет"
 
-#: models.py:195
+#: apps/users/models.py:195
 msgid "year of study"
 msgstr "оқу курсы"
 
-#: models.py:202
-#| msgid "Student"
+#: apps/users/models.py:202
 msgid "Student profile"
 msgstr "Студент профилі"
 
-#: models.py:203
-#| msgid "Student"
+#: apps/users/models.py:203
 msgid "Student profiles"
 msgstr "Студент профильдері"
 
-#: models.py:209
+#: apps/users/models.py:209 apps/users/serializers.py:302
 msgid "Only users with the student role can have a student profile."
 msgstr "Студент профилі тек «Студент» рөлі бар пайдаланушыда болады."
 
-#: models.py:225
+#: apps/users/models.py:225
 msgid "System"
 msgstr "Жүйе"
 
-#: models.py:226
+#: apps/users/models.py:226
 msgid "Events"
 msgstr "Іс-шаралар"
 
-#: models.py:227
+#: apps/users/models.py:227
 msgid "Clubs"
 msgstr "Клубтар"
 
-#: models.py:228
+#: apps/users/models.py:228
 msgid "Library"
 msgstr "Кітапхана"
 
-#: models.py:229
-#| msgid "Tutor"
+#: apps/users/models.py:229
 msgid "Tutoring"
 msgstr "Репетиторлық"
 
-#: models.py:237
+#: apps/users/models.py:237
 msgid "kind"
 msgstr "түрі"
 
-#: models.py:243
+#: apps/users/models.py:243
 msgid "title"
 msgstr "тақырып"
 
-#: models.py:247
+#: apps/users/models.py:247
 msgid "body"
 msgstr "мәтін"
 
-#: models.py:252
+#: apps/users/models.py:252
 msgid "read at"
 msgstr "оқылған уақыты"
 
-#: models.py:262
+#: apps/users/models.py:262
 msgid "Notification"
 msgstr "Хабарландыру"
 
-#: models.py:263
+#: apps/users/models.py:263
 msgid "Notifications"
 msgstr "Хабарландырулар"
 
-#: serializers.py:61
+#: apps/users/permissions.py:19
+msgid "You can only access your own account."
+msgstr "Сіз тек өз аккаунтыңызға қол жеткізе аласыз."
+
+#: apps/users/permissions.py:30
+msgid "You can only access your own student profile."
+msgstr "Сіз тек өз студенттік профиліңізге қол жеткізе аласыз."
+
+#: apps/users/permissions.py:47
+msgid "You can only access your own notifications."
+msgstr "Сіз тек өз хабарландыруларыңызға қол жеткізе аласыз."
+
+#: apps/users/serializers.py:33 apps/users/serializers.py:189
+msgid "The two passwords do not match."
+msgstr "Құпиясөздер сәйкес келмейді."
+
+#: apps/users/serializers.py:93 apps/users/serializers.py:183
 msgid "A user with this email already exists."
 msgstr "Бұл email-мен пайдаланушы бұрыннан бар."
 
-#: serializers.py:67
-msgid "The two passwords do not match."
-msgstr "Құпиясөздер сәйкес келмейді."
+#: apps/users/serializers.py:98 apps/users/serializers.py:299
+msgid "This field is required."
+msgstr "Міндетті өріс."
+
+#: apps/users/serializers.py:138
+msgid "The current password is wrong."
+msgstr "Ағымдағы құпиясөз қате."
+
+#: apps/users/serializers.py:147
+msgid "Your password, to confirm."
+msgstr "Растау үшін құпиясөзіңіз."
+
+#: apps/users/serializers.py:151
+msgid "The password is wrong."
+msgstr "Құпиясөз қате."
+
+#: apps/users/serializers.py:206
+msgid "Confirm your email first: enter the code we sent you."
+msgstr "Алдымен email-ді растаңыз: біз жіберген кодты енгізіңіз."
+
+#: apps/users/serializers.py:232
+msgid "The code is 6 digits."
+msgstr "Код 6 саннан тұрады."
+
+#: apps/users/serializers.py:269
+msgid "Admins only. A student always gets their own profile."
+msgstr "Тек әкімшілер үшін. Студент әрқашан өз профилін алады."
+
+#: apps/users/serializers.py:306
+msgid "This student already has a profile."
+msgstr "Бұл студенттің профилі бұрыннан бар."
+
+#: apps/users/serializers.py:318
+msgid "A profile with this student ID already exists."
+msgstr "Осындай студенттік ID-мен профиль бұрыннан бар."
+
+#: apps/users/tasks.py:27
+msgid "Your KBTU CampusHub verification code"
+msgstr "KBTU CampusHub растау кодыңыз"
+
+#: apps/users/tasks.py:29
+#, python-format
+msgid ""
+"Hello, %(name)s!\n"
+"\n"
+"Your verification code is %(code)s. It is valid for %(minutes)d minutes.\n"
+"\n"
+"If you did not sign up for KBTU CampusHub, ignore this email."
+msgstr ""
+"Сәлеметсіз бе, %(name)s!\n"
+"\n"
+"Сіздің растау кодыңыз: %(code)s. Ол %(minutes)d минут жарамды.\n"
+"\n"
+"Егер сіз KBTU CampusHub-та тіркелмеген болсаңыз, бұл хатты елемеңіз."
+
+#: apps/users/tasks.py:42
+msgid "KBTU CampusHub password reset"
+msgstr "KBTU CampusHub құпиясөзін қалпына келтіру"
+
+#: apps/users/tasks.py:44
+#, python-format
+msgid ""
+"Hello, %(name)s!\n"
+"\n"
+"To set a new password, send this token to POST /api/v1/users/auth/password-reset-confirm/:\n"
+"\n"
+"%(token)s\n"
+"\n"
+"It works once and expires in %(minutes)d minutes. If you did not ask for a reset, ignore this email."
+msgstr ""
+"Сәлеметсіз бе, %(name)s!\n"
+"\n"
+"Жаңа құпиясөз орнату үшін осы токенді POST /api/v1/users/auth/password-reset-confirm/ мекенжайына жіберіңіз:\n"
+"\n"
+"%(token)s\n"
+"\n"
+"Токен бір рет қана жұмыс істейді және %(minutes)d минуттан кейін жарамсыз болады. Егер сіз құпиясөзді қалпына келтіруді сұрамаған болсаңыз, бұл хатты елемеңіз."
+
+#: apps/users/tokens.py:15
+msgid "This token has been revoked. Log in again."
+msgstr "Бұл токеннің күші жойылды. Қайта кіріңіз."
+
+#: apps/users/views.py:111
+msgid "Wrong code. Check the email and try again."
+msgstr "Код қате. Хатты тексеріп, қайталап көріңіз."
+
+#: apps/users/views.py:113
+msgid "The code has expired or was never sent. Request a new one."
+msgstr "Кодтың мерзімі өтті немесе ол жіберілмеген. Жаңасын сұраңыз."
+
+#: apps/users/views.py:116
+msgid "Too many wrong codes. Request a new one."
+msgstr "Тым көп қате код енгізілді. Жаңасын сұраңыз."
+
+#: apps/users/views.py:234
+msgid "Your email is already confirmed. You can log in."
+msgstr "Email бұрыннан расталған. Жүйеге кіре аласыз."
+
+#: apps/users/views.py:243
+msgid "Your email is confirmed. You can log in now."
+msgstr "Email расталды. Енді жүйеге кіре аласыз."
+
+#: apps/users/views.py:269
+msgid "If this email is registered and not confirmed yet, we sent a new code."
+msgstr ""
+"Егер бұл email тіркелген және әлі расталмаған болса, біз жаңа код жібердік."
+
+#: apps/users/views.py:289
+msgid ""
+"If this email is registered, we sent instructions to reset the password."
+msgstr ""
+"Егер бұл email тіркелген болса, біз құпиясөзді қалпына келтіру нұсқауларын "
+"жібердік."
+
+#: apps/users/views.py:308
+msgid "The reset token is invalid or has expired. Request a new one."
+msgstr "Қалпына келтіру токені жарамсыз немесе мерзімі өткен. Жаңасын сұраңыз."
+
+#: apps/users/views.py:313
+msgid "Your password has been changed. You can log in now."
+msgstr "Құпиясөзіңіз өзгертілді. Енді жүйеге кіре аласыз."
+
+#: apps/users/views.py:365
+msgid "You can't delete your own account here. Use deactivate."
+msgstr "Мұнда өз аккаунтыңызды жоя алмайсыз. Деактивацияны пайдаланыңыз."
+
+#: apps/users/views.py:411
+msgid "Your password has been changed."
+msgstr "Құпиясөзіңіз өзгертілді."
