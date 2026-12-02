@@ -121,7 +121,6 @@ Demo data for tutoring (local only):
 python manage.py seed_tutoring
 ```
 It prints demo account emails and their shared password (`--password` to choose another one). You get an admin, three tutors, two students, open / nearly full / cancelled sessions and a finished session with a review.
-The accounts are email-verified, so they can log in to the API right away (`POST /api/v1/users/auth/login/` with the email and the password) and use Swagger's Authorize button.
 
 ## API (endterm)
 
@@ -155,38 +154,8 @@ existing project mount compatible. The only shared routing change preserves `/tu
 
 Tutoring validation and permission messages have EN, RU and KK `.po` / `.mo` catalogs.
 Automatic selection of a JWT user's language depends on the team lead's task 0.9.
-Notification tasks belong to Sprint 2 task 5.5 (they need the shared notifications helper, 0.10);
-`tasks.py` reserves that module.
-
-### Tutoring Redis (EPIC 5.4)
-
-| Key (Django adds the `campus:1:` prefix) | TTL | What and why |
-|---|---|---|
-| `tutoring:tutors:<url>:<subject,q,page>` | 5 min | Directory page per filter set. The most read page and it rarely changes. Only `subject`, `q` and `page` are part of the key, so an unknown `?x=...` cannot fill Redis. |
-| `tutoring:rating:<tutor_id>` | 5 min | Average rating and review count used by `tutors/<id>/stats/` (the live `sessions_taught` count is not cached). |
-
-Both keys are cleared at once (in `transaction.on_commit`, see `apps/tutoring/signals.py`): the
-directory when a profile (including `is_available`), a tutor's subjects, a subject or a tutor's
-name / active flag changes; a rating when a review is created, edited or deleted, when its
-booking or session is soft-deleted or restored, or when its subject or student is deactivated.
-The TTL is only a safety net for changes without a signal (for example an admin form saving a
-student). If Redis is down the endpoints answer from the database.
-
-| Endpoint | `@rate_limit` | Why |
-|---|---|---|
-| `sessions/<id>/book/`, `bookings/` (create) | user 5/m | every call locks the student and the session row; both entry points run the same service |
-| `bookings/<id>/cancel/` | user 5/m | same row locks |
-| `reviews/` (create) | user 3/m | a review needs a finished session, so a student writes few; stops comment spam |
-
-Each endpoint and each user has its own counter. Over the limit the API answers `429` with a
-`Retry-After` header.
-
-Translations (EPIC 5.6): `apps/tutoring/tests/test_translations.py` scans the app code for every
-`gettext` message and fails if one is missing from, or untranslated in, the compiled EN / RU / KK
-catalogs (so a forgotten `compilemessages` is caught), and checks that booking, session, review
-and permission errors come back in the active language. Email templates wait for task 5.5.
-All ten midterm HTML test scenarios have an API equivalent in `tests/test_api.py`; the old HTML
-tests stay in `tests/test_legacy.py` because the legacy pages are still served.
+Redis caching, the shared `@rate_limit` integration (book/cancel 5/m, review create 3/m),
+and notification tasks belong to Sprint 2 tasks 5.4 / 5.5; `tasks.py` reserves that module.
 
 Tests: `python manage.py test apps.tutoring`. Real concurrency tests run on PostgreSQL;
 SQLite skips them because it does not support `select_for_update`. Run the full suite with

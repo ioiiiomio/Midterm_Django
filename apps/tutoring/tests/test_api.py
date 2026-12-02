@@ -8,20 +8,12 @@ from django.utils import timezone, translation
 from rest_framework.test import APITestCase
 from rest_framework_simplejwt.tokens import RefreshToken
 
-from apps.abstracts.testing import ClearRateLimitsMixin, clear_rate_limits
-from apps.tutoring.cache import invalidate_all
 from apps.tutoring.models import Booking, Review, Subject, TutoringSession, TutorProfile
 from apps.users.models import User
 
 
 @override_settings(PASSWORD_HASHERS=["django.contrib.auth.hashers.MD5PasswordHasher"])
-class TutoringAPITests(ClearRateLimitsMixin, APITestCase):
-    def setUp(self) -> None:
-        # Rate-limit counters and cached pages live in Redis, which test transactions do not
-        # roll back (and TestCase never runs on_commit hooks), so every test starts clean.
-        super().setUp()
-        invalidate_all()
-
+class TutoringAPITests(APITestCase):
     @classmethod
     def setUpTestData(cls) -> None:
         cls.student = cls.user("student")
@@ -431,7 +423,6 @@ class TutoringAPITests(ClearRateLimitsMixin, APITestCase):
         self.login()
         for booking in (future, cancelled, foreign, review.booking):
             with self.subTest(booking=booking.pk):
-                clear_rate_limits()  # the 3/m review limit is covered in test_redis.py
                 response = self.client.post(
                     self.url("review-list"), {"booking": booking.pk, "rating": 5}
                 )

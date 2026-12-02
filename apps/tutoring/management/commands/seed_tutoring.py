@@ -4,7 +4,6 @@ from typing import Any
 
 from django.core.management.base import BaseCommand
 from django.db import transaction
-from django.urls import reverse
 from django.utils import timezone
 
 from apps.tutoring.models import Booking, Review, Subject, TutoringSession, TutorProfile
@@ -15,7 +14,7 @@ DEFAULT_DEMO_PASSWORD = "CampusHubDemo2026!"
 
 
 class Command(BaseCommand):
-    help = "Create local demo users and tutoring data (the accounts can log in to the API)."
+    help = "Create local demo users and tutoring data."
 
     def add_arguments(self, parser: ArgumentParser) -> None:
         parser.add_argument(
@@ -187,9 +186,6 @@ class Command(BaseCommand):
         self.stdout.write("        demo.programming.tutor@example.com")
         self.stdout.write("Students: demo.student@example.com, demo.student2@example.com")
         self.stdout.write(
-            f"API login: POST {reverse('users_api:auth-login')} with email and the password above"
-        )
-        self.stdout.write(
             f"Created/updated 3 tutors, 3 subjects, 6 sessions, and "
             f"{Booking.objects.count()} total bookings."
         )
@@ -212,8 +208,6 @@ class Command(BaseCommand):
                 "last_name": last_name,
                 "role": role,
                 "is_active": True,
-                # The API login rejects unverified emails; demo users have no inbox to confirm.
-                "is_email_verified": True,
                 "is_staff": is_staff,
                 "is_superuser": is_superuser,
             },

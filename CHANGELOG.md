@@ -1,21 +1,5 @@
 # CHANGELOG
 
-## 1.16.0 - 02.12.2026 - Sprint 2: tutoring Redis (5.4)
-### Added
-- tutoring: cached tutor directory per filter set (`tutoring:tutors:...`, TTL 5 min)
-- tutoring: cached tutor rating (`tutoring:rating:<tutor_id>`, TTL 5 min) used by `tutors/<id>/stats/`
-- tutoring: cache invalidation signals (`apps/tutoring/signals.py`, run in `transaction.on_commit`) for profiles, subjects, tutor accounts, reviews, bookings and sessions
-- tutoring: `@rate_limit` on `sessions/<id>/book/` and `bookings/` create (user 5/m), `bookings/<id>/cancel/` (user 5/m), `reviews/` create (user 3/m)
-- tests for cache hits, keys and TTL, every invalidation path, 429 + `Retry-After`, and Redis being down (`apps/tutoring/tests/test_redis.py`)
-
-### Changed
-- only `subject`, `q` and `page` are part of the directory cache key, so unknown query parameters cannot create extra keys
-- existing tutoring API tests clear Redis rate-limit counters and cached pages before every test
-
-### Verified
-- full suite on SQLite + Redis: 287 tests; tutoring suite on PostgreSQL 17 + Redis 7: 77 tests, including the two concurrency tests
-- Celery notification tasks (5.5) are not part of this release: they need the shared notifications helper (0.10)
-
 ## 1.15.0 - 02.12.2026 - Sprint 1: library fixes
 ### Changed
 - library: every permission class has both `has_permission` and `has_object_permission`

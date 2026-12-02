@@ -10,9 +10,7 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.viewsets import GenericViewSet
 
-from apps.abstracts.ratelimit import rate_limit
 from apps.abstracts.viewsets import SoftDeleteModelViewSet
-from apps.tutoring.cache import RATING_TTL, TUTORS_TTL, cached, rating_key, tutors_key
 from apps.tutoring.models import Booking, Review, Subject, TutoringSession, TutorProfile
 from apps.tutoring.permissions import IsBookingStudent, IsReviewAuthor, IsTutorOwner
 from apps.tutoring.serializers import (
@@ -77,11 +75,7 @@ class TutorProfileViewSet(SoftDeleteModelViewSet):
 
     @extend_schema(parameters=[OpenApiParameter("subject", int), OpenApiParameter("q", str)])
     def list(self, request: Request, *args: object, **kwargs: object) -> Response:
-        # The directory is the same for every logged-in user, so one entry per filter set.
-        def produce() -> object:
-            return super(TutorProfileViewSet, self).list(request, *args, **kwargs).data
-
-        return Response(cached(tutors_key(request), produce, TUTORS_TTL))
+        return super().list(request, *args, **kwargs)
 
     @transaction.atomic
     def perform_create(self, serializer: TutorProfileSerializer) -> None:
@@ -145,13 +139,8 @@ class TutorProfileViewSet(SoftDeleteModelViewSet):
     @action(detail=True, methods=["get"])
     def stats(self, request: Request, pk: int | None = None) -> Response:
         tutor = self.get_object()
-
-        def produce() -> dict[str, object]:
-            reviews = ReviewViewSet.queryset.active().filter(booking__session__tutor=tutor)
-            return reviews.aggregate(average_rating=Avg("rating"), review_count=Count("id"))
-
-        # Copy: the sessions count below is live and must not end up in the cached value.
-        result = dict(cached(rating_key(tutor.pk), produce, RATING_TTL))
+        reviews = ReviewViewSet.queryset.active().filter(booking__session__tutor=tutor)
+        result = reviews.aggregate(average_rating=Avg("rating"), review_count=Count("id"))
         result["sessions_taught"] = (
             tutor.sessions.active()
             .filter(
@@ -228,7 +217,6 @@ class TutoringSessionViewSet(SoftDeleteModelViewSet):
 
     @extend_schema(request=EmptySerializer, responses={201: BookingSerializer})
     @action(detail=True, methods=["post"])
-    @rate_limit(scope="user", rate="5/m")  # every call locks the student and the session row
     def book(self, request: Request, pk: int | None = None) -> Response:
         session = self.get_object()
         booking = book_session(request.user, session.pk)
@@ -284,17 +272,11 @@ class BookingViewSet(
             .select_related("session__tutor__user", "session__subject")
         )
 
-    # Same service and the same row locks as TutoringSessionViewSet.book, so the same limit.
-    @rate_limit(scope="user", rate="5/m")
-    def create(self, request: Request, *args: object, **kwargs: object) -> Response:
-        return super().create(request, *args, **kwargs)
-
     def perform_create(self, serializer: BookingSerializer) -> None:
         serializer.save(student=self.request.user)
 
     @extend_schema(request=EmptySerializer, responses=BookingSerializer)
     @action(detail=True, methods=["post"])
-    @rate_limit(scope="user", rate="5/m")  # every call locks the student and the session row
     def cancel(self, request: Request, pk: int | None = None) -> Response:
         booking = cancel_booking(self.get_object().pk)
         return Response(self.get_serializer(booking).data)
@@ -314,8 +296,3 @@ class ReviewViewSet(SoftDeleteModelViewSet):
     serializer_class = ReviewSerializer
     permission_classes = (IsReviewAuthor,)
     filter_backends = ()
-
-    # A review needs a finished session, so a student writes few; 3/m stops comment spam.
-    @rate_limit(scope="user", rate="3/m")
-    def create(self, request: Request, *args: object, **kwargs: object) -> Response:
-        return super().create(request, *args, **kwargs)
