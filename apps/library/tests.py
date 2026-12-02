@@ -2,6 +2,7 @@ import shutil
 import tempfile
 
 from django.contrib.auth import get_user_model
+from django.core.cache import cache
 from django.core.exceptions import ValidationError
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.db import IntegrityError
@@ -10,9 +11,12 @@ from django.urls import reverse
 from rest_framework import status
 from rest_framework.test import APITestCase
 
+from apps.abstracts.cache import invalidate_prefix
+from apps.abstracts.testing import RedisTestMixin
 from apps.tutoring.models import Subject
 from apps.users.models import User
 
+from .cache import flush_downloads, pending_downloads, popular_key
 from .models import Bookmark, Resource
 from .validators import (
     MAX_FILE_SIZE,
@@ -264,10 +268,12 @@ class BookmarkTests(LibraryTestCase):
 
 
 @override_settings(MEDIA_ROOT=TEMP_MEDIA)
-class LibraryAPITests(APITestCase):
-    """Sprint 1 DRF API tests for resources, bookmarks, subjects, and permissions."""
+class LibraryAPITests(RedisTestMixin, APITestCase):
+    """DRF API tests for resources, bookmarks, subjects, permissions, and Redis."""
 
     def setUp(self) -> None:
+        super().setUp()
+        invalidate_prefix("library:")
         user_model = get_user_model()
         self.student = user_model.objects.create_user(
             email="student_api@kbtu.kz",
@@ -368,8 +374,9 @@ class LibraryAPITests(APITestCase):
         response = self.client.get(url)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertEqual(b"".join(response.streaming_content), b"some file content")
+        self.assertEqual(pending_downloads(self.resource.pk), 1)
         self.resource.refresh_from_db()
-        self.assertEqual(self.resource.download_count, 1)
+        self.assertEqual(self.resource.download_count, 0)
 
     def test_bookmark_and_unbookmark_flow(self) -> None:
         self.client.force_authenticate(user=self.student)
@@ -405,3 +412,48 @@ class LibraryAPITests(APITestCase):
         self.client.force_authenticate(user=self.admin)
         res_admin = self.client.post(url, {"name": "Calculus"}, format="json")
         self.assertEqual(res_admin.status_code, status.HTTP_201_CREATED)
+
+
+    # Redis (4.4)
+    def test_downloads_reach_database_only_after_flush(self) -> None:
+        self.client.force_authenticate(user=self.student)
+        url = reverse("library_api:resource-download", kwargs={"pk": self.resource.pk})
+        for _ in range(5):
+            self.client.get(url)
+        self.resource.refresh_from_db()
+        self.assertEqual(self.resource.download_count, 0)
+
+        flush_downloads()
+
+        self.resource.refresh_from_db()
+        self.assertEqual(self.resource.download_count, 5)
+        self.assertEqual(pending_downloads(self.resource.pk), 0)
+
+    def test_download_rate_limit(self) -> None:
+        self.client.force_authenticate(user=self.student)
+        url = reverse("library_api:resource-download", kwargs={"pk": self.resource.pk})
+        for _ in range(20):
+            self.assertEqual(self.client.get(url).status_code, status.HTTP_200_OK)
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, status.HTTP_429_TOO_MANY_REQUESTS)
+        self.assertIn("Retry-After", response)
+
+    def test_subject_list_is_cached_and_cleared_on_change(self) -> None:
+        self.client.force_authenticate(user=self.student)
+        url = reverse("library_api:subject-list")
+        self.client.get(url)  # fills the cache
+        with self.assertNumQueries(0):
+            response = self.client.get(url)
+        self.assertEqual(response.data["count"], 1)
+
+        with self.captureOnCommitCallbacks(execute=True):
+            Subject.objects.create(name="Databases")
+        response = self.client.get(url)
+        self.assertEqual(response.data["count"], 2)
+
+    def test_popular_reads_ids_from_redis(self) -> None:
+        self.client.force_authenticate(user=self.student)
+        url = reverse("library_api:resource-popular")
+        response = self.client.get(url)
+        self.assertEqual([item["id"] for item in response.data], [self.resource.pk])
+        self.assertEqual(cache.get(popular_key(None)), [self.resource.pk])
