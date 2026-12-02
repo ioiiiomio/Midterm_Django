@@ -47,11 +47,13 @@ jobs:
       CAMPUS_REDIS_URL: redis://redis:6379/0
       CAMPUS_CELERY_BROKER_URL: redis://redis:6379/1
     steps:
+      - name: Prepare the verification container
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends gettext git libstdc++6
       - uses: actions/checkout@v4
       - name: Install verification dependencies
         run: |
-          apt-get update
-          apt-get install -y --no-install-recommends gettext
           python -m pip install -r requirements/dev.txt -r requirements/prod.txt
           python -c "import os,secrets; open(os.environ['GITHUB_ENV'],'a').write('CAMPUS_SECRET_KEY='+secrets.token_urlsafe(48)+'\n')"
       - name: Validate and compile Events catalogs
