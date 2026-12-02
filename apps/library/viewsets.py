@@ -4,6 +4,7 @@ from django.db.models import Exists, F, OuterRef, QuerySet
 from django.http import FileResponse, Http404
 from django.utils.translation import gettext_lazy as _
 from drf_spectacular.utils import OpenApiParameter, extend_schema
+from redis.exceptions import RedisError
 from rest_framework import mixins, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
@@ -12,9 +13,11 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 
 from apps.abstracts.permissions import IsAdminRole
+from apps.abstracts.ratelimit import rate_limit
 from apps.abstracts.viewsets import SoftDeleteModelViewSet
 from apps.tutoring.models import Subject
 
+from .cache import count_download, get_popular_ids, get_subjects
 from .models import Bookmark, Resource
 from .permissions import CanUploadResource, IsBookmarkOwner, IsUploaderOrAdmin
 from .serializers import BookmarkSerializer, ResourceSerializer, SubjectSerializer
@@ -61,6 +64,11 @@ class ResourceViewSet(SoftDeleteModelViewSet):
 
         return qs
 
+    @rate_limit("user", "10/m")
+    def create(self, request: Request, *args: Any, **kwargs: Any) -> Response:
+        """Upload a resource. 10 uploads per minute per user (files are up to 10 MB)."""
+        return super().create(request, *args, **kwargs)
+
     def perform_create(self, serializer: ResourceSerializer) -> None:
         serializer.save(uploader=self.request.user)
 
@@ -75,16 +83,23 @@ class ResourceViewSet(SoftDeleteModelViewSet):
         return super().list(request, *args, **kwargs)
 
     @action(detail=True, methods=["get"], url_path="download")
+    @rate_limit("user", "20/m")
     def download(self, request: Request, pk: str | None = None) -> FileResponse:
+        """Stream the file. 20 per minute per user: about 200 MB per minute at most."""
         resource = self.get_object()
         try:
             file_handle = resource.file.open("rb")
         except FileNotFoundError:
             raise Http404(_("File not found."))
 
-        Resource.objects.filter(pk=resource.pk).update(
-            download_count=F("download_count") + 1
-        )
+        try:
+            # Counted in Redis; the nightly task moves the totals into the database
+            count_download(resource.pk)
+        except RedisError:
+            # Redis is down: don't lose the download, write it to the database directly
+            Resource.objects.filter(pk=resource.pk).update(
+                download_count=F("download_count") + 1
+            )
         return FileResponse(file_handle, as_attachment=True)
 
     @action(detail=True, methods=["post"], url_path="bookmark")
@@ -140,8 +155,13 @@ class ResourceViewSet(SoftDeleteModelViewSet):
     )
     @action(detail=False, methods=["get"], url_path="popular")
     def popular(self, request: Request) -> Response:
-        queryset = self.get_queryset().order_by("-download_count", "-created_at")[:10]
-        serializer = self.get_serializer(queryset, many=True)
+        """Top 10 resources. The ids come from Redis, the resources from the database."""
+        subject_id = request.query_params.get("subject", "").strip()
+        ids = get_popular_ids(int(subject_id) if subject_id.isdigit() else None)
+        resources = {resource.pk: resource for resource in self.get_queryset().filter(pk__in=ids)}
+        # keep the popularity order; resources deleted since the list was built are skipped
+        ordered = [resources[pk] for pk in ids if pk in resources]
+        serializer = self.get_serializer(ordered, many=True)
         return Response(serializer.data)
 
 
@@ -182,3 +202,13 @@ class SubjectViewSet(SoftDeleteModelViewSet):
         if self.request.method in SAFE_METHODS:
             return [IsAuthenticated()]
         return [IsAuthenticated(), IsAdminRole()]
+
+    def list(self, request: Request, *args: Any, **kwargs: Any) -> Response:
+        """Subject list from Redis (1 h). Cleared by a signal whenever a subject changes."""
+        subjects = get_subjects(
+            lambda: list(self.get_serializer(self.get_queryset(), many=True).data)
+        )
+        page = self.paginate_queryset(subjects)
+        if page is not None:
+            return self.get_paginated_response(page)
+        return Response(subjects)
