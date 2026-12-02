@@ -1,0 +1,363 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: KBTU CampusHub\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-03 01:12+0500\n"
+"PO-Revision-Date: 2026-12-03 01:15+0500\n"
+"Last-Translator: Moldir Issenbay\n"
+"Language-Team: Kazakh\n"
+"Language: kk\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n!=1);\n"
+
+#: .\forms.py:28 .\models.py:44
+msgid "A club with this name already exists."
+msgstr "Мұндай атаумен клуб бұрыннан бар."
+
+#: .\models.py:16
+msgid "Sports"
+msgstr "Спорт"
+
+#: .\models.py:17
+msgid "Arts"
+msgstr "Өнер"
+
+#: .\models.py:18
+msgid "Academic"
+msgstr "Академиялық бағыт"
+
+#: .\models.py:19
+msgid "Science"
+msgstr "Ғылым"
+
+#: .\models.py:20
+msgid "Social Activities"
+msgstr "Қоғамдық қызмет"
+
+#: .\models.py:58
+msgid "Pending"
+msgstr "Қаралуда"
+
+#: .\models.py:59
+msgid "Approved"
+msgstr "Мақұлданды"
+
+#: .\models.py:60
+msgid "Rejected"
+msgstr "Қабылданбады"
+
+#: .\models.py:61
+msgid "Expired"
+msgstr "Мерзімі өтті"
+
+#: .\models.py:62
+msgid "Left"
+msgstr "Клубтан шықты"
+
+#: .\models.py:65 .\templates\clubs\club_detail.html:17
+msgid "President"
+msgstr "Президент"
+
+#: .\models.py:66 .\serializers.py:83
+msgid "Officer"
+msgstr "Офицер"
+
+#: .\models.py:67 .\serializers.py:84
+msgid "Member"
+msgstr "Мүше"
+
+#: .\models.py:129
+msgid "title"
+msgstr "тақырып"
+
+#: .\models.py:130
+msgid "body"
+msgstr "мәтін"
+
+#: .\models.py:131
+msgid "pinned"
+msgstr "бекітілген"
+
+#: .\models.py:135
+msgid "Club announcement"
+msgstr "Клуб хабарландыруы"
+
+#: .\models.py:136
+msgid "Club announcements"
+msgstr "Клуб хабарландырулары"
+
+#: .\permissions.py:50
+msgid "Only the club president or an administrator can perform this action."
+msgstr "Бұл әрекетті тек клуб президенті немесе әкімші орындай алады."
+
+#: .\permissions.py:67
+msgid "You must be an approved member of this club."
+msgstr "Сіз осы клубтың мақұлданған мүшесі болуыңыз керек."
+
+#: .\permissions.py:117
+msgid ""
+"Only club officers, the president, or an administrator can perform this "
+"action."
+msgstr ""
+"Бұл әрекетті тек клуб офицерлері, президент немесе әкімші орындай алады."
+
+#: .\serializers.py:46
+msgid "A club with this name already exists"
+msgstr "Мұндай атаумен клуб бұрыннан бар"
+
+#: .\serializers.py:109
+msgid "This club doesn't exists."
+msgstr "Бұл клуб жоқ."
+
+#: .\tasks.py:50
+#, python-format
+msgid "New membership request for %(club)s"
+msgstr "«%(club)s» клубына мүшелікке жаңа өтінім"
+
+#: .\tasks.py:52
+#, python-format
+msgid ""
+"Hello, %(president)s!\n"
+"\n"
+"%(applicant)s (%(email)s) requested to join %(club)s.\n"
+"Review pending requests in KBTU CampusHub."
+msgstr ""
+"Сәлеметсіз бе, %(president)s!\n"
+"\n"
+"%(applicant)s (%(email)s) «%(club)s» клубына қосылуға өтінім жіберді.\n"
+"Күтіп тұрған өтінімдерді KBTU CampusHub жүйесінде қараңыз."
+
+#: .\tasks.py:84
+#, python-format
+msgid "Your request to join %(club)s was approved"
+msgstr "«%(club)s» клубына қосылу өтініміңіз мақұлданды"
+
+#: .\tasks.py:88
+#, python-format
+msgid ""
+"Hello, %(name)s!\n"
+"\n"
+"Welcome to %(club)s! Your membership request has been approved."
+msgstr ""
+"Сәлеметсіз бе, %(name)s!\n"
+"\n"
+"«%(club)s» клубына қош келдіңіз! Мүшелікке өтініміңіз мақұлданды."
+
+#: .\tasks.py:92
+#, python-format
+msgid "Your request to join %(club)s was rejected"
+msgstr "«%(club)s» клубына қосылу өтініміңіз қабылданбады"
+
+#: .\tasks.py:96
+#, python-format
+msgid ""
+"Hello, %(name)s!\n"
+"\n"
+"Your request to join %(club)s was rejected. You may apply again after 7 days."
+msgstr ""
+"Сәлеметсіз бе, %(name)s!\n"
+"\n"
+"«%(club)s» клубына қосылу өтініміңіз қабылданбады. 7 күннен кейін қайта "
+"өтінім бере аласыз."
+
+#: .\tasks.py:126
+#, python-format
+msgid "[%(club)s] %(title)s"
+msgstr "[%(club)s] %(title)s"
+
+#: .\tasks.py:130
+#, python-format
+msgid ""
+"Hello, %(name)s!\n"
+"\n"
+"New announcement in %(club)s:\n"
+"\n"
+"%(body)s"
+msgstr ""
+"Сәлеметсіз бе, %(name)s!\n"
+"\n"
+"«%(club)s» клубында жаңа хабарландыру:\n"
+"\n"
+"%(body)s"
+
+#: .\tasks.py:170
+#, python-format
+msgid "Your request to join %(club)s expired"
+msgstr "«%(club)s» клубына қосылу өтініміңіздің мерзімі өтті"
+
+#: .\tasks.py:174
+#, python-format
+msgid ""
+"Hello, %(name)s!\n"
+"\n"
+"Your membership request to %(club)s expired after 14 days without a "
+"response. You can submit a new request anytime."
+msgstr ""
+"Сәлеметсіз бе, %(name)s!\n"
+"\n"
+"«%(club)s» клубына мүшелікке өтініміңіз 14 күн ішінде жауапсыз қалып, "
+"мерзімі өтті. Кез келген уақытта жаңа өтінім бере аласыз."
+
+#: .\templates\clubs\club_confirm_delete.html:4
+#, python-format
+msgid "Delete %(name)s"
+msgstr "%(name)s клубын жою"
+
+#: .\templates\clubs\club_confirm_delete.html:7
+#: .\templates\clubs\club_detail.html:28
+msgid "Delete club"
+msgstr "Клубты жою"
+
+#: .\templates\clubs\club_confirm_delete.html:8
+#, python-format
+msgid ""
+"Are you sure you want to delete <strong>%(name)s</strong>? All memberships "
+"will be deleted too. This can't be undone."
+msgstr ""
+"<strong>%(name)s</strong> клубын жойғыңыз келетініне сенімдісіз бе? Барлық "
+"мүшелік жазбалары да жойылады. Бұл әрекетті қайтару мүмкін емес."
+
+#: .\templates\clubs\club_confirm_delete.html:12
+msgid "Yes, delete"
+msgstr "Иә, жою"
+
+#: .\templates\clubs\club_confirm_delete.html:13
+#: .\templates\clubs\club_form.html:14 .\templates\clubs\club_form.html:16
+msgid "Cancel"
+msgstr "Бас тарту"
+
+#: .\templates\clubs\club_detail.html:7
+msgid "All clubs"
+msgstr "Барлық клубтар"
+
+#: .\templates\clubs\club_detail.html:18
+msgid "Created"
+msgstr "Құрылған күні"
+
+#: .\templates\clubs\club_detail.html:27
+msgid "Edit club"
+msgstr "Клубты өңдеу"
+
+#: .\templates\clubs\club_detail.html:31
+msgid "Your status"
+msgstr "Сіздің мәртебеңіз"
+
+#: .\templates\clubs\club_detail.html:35
+msgid "Request to join again"
+msgstr "Қайта өтінім беру"
+
+#: .\templates\clubs\club_detail.html:39
+#, python-format
+msgid "You can apply again after %(available_date)s."
+msgstr "%(available_date)s күнінен кейін қайта өтінім бере аласыз."
+
+#: .\templates\clubs\club_detail.html:45
+msgid "Request to join"
+msgstr "Қосылуға өтінім беру"
+
+#: .\templates\clubs\club_detail.html:49
+msgid "Log in"
+msgstr "Кіру"
+
+#: .\templates\clubs\club_detail.html:49
+msgid "to join this club."
+msgstr "осы клубқа қосылу үшін."
+
+#: .\templates\clubs\club_detail.html:53
+msgid "Pending requests"
+msgstr "Күтіп тұрған өтінімдер"
+
+#: .\templates\clubs\club_detail.html:62
+msgid "Approve"
+msgstr "Мақұлдау"
+
+#: .\templates\clubs\club_detail.html:66
+msgid "Reject"
+msgstr "Қабылдамау"
+
+#: .\templates\clubs\club_detail.html:72
+msgid "No pending requests."
+msgstr "Күтіп тұрған өтінімдер жоқ."
+
+#: .\templates\clubs\club_detail.html:76
+msgid "Members"
+msgstr "Мүшелер"
+
+#: .\templates\clubs\club_detail.html:87
+msgid "No members yet."
+msgstr "Әзірге мүшелер жоқ."
+
+#: .\templates\clubs\club_form.html:12
+msgid "Save"
+msgstr "Сақтау"
+
+#: .\templates\clubs\club_list.html:4 .\templates\clubs\club_list.html:8
+msgid "Clubs"
+msgstr "Клубтар"
+
+#: .\templates\clubs\club_list.html:10
+msgid "Create club"
+msgstr "Клуб құру"
+
+#: .\templates\clubs\club_list.html:15
+msgid "Search clubs..."
+msgstr "Клубтарды іздеу..."
+
+#: .\templates\clubs\club_list.html:17
+msgid "All categories"
+msgstr "Барлық санаттар"
+
+#: .\templates\clubs\club_list.html:22
+msgid "Search"
+msgstr "Іздеу"
+
+#: .\templates\clubs\club_list.html:24
+msgid "Clear"
+msgstr "Тазарту"
+
+#: .\templates\clubs\club_list.html:43
+msgid "No clubs found."
+msgstr "Клубтар табылмады."
+
+#: .\views.py:152
+#, python-format
+msgid "Your request was rejected. You can apply again after %(date)s."
+msgstr "Өтініміңіз қабылданбады. %(date)s күнінен кейін қайта өтінім бере аласыз."
+
+#: .\views.py:156
+msgid "You have already requested or joined this club."
+msgstr "Сіз бұл клубқа өтінім беріп қойғансыз немесе мүшесісіз."
+
+#: .\views.py:198
+msgid "You must transfer club presidency before leaving."
+msgstr "Клубтан шықпас бұрын президенттік өкілеттікті тапсыруыңыз керек."
+
+#: .\views.py:240
+msgid "This user is already the club president."
+msgstr "Бұл пайдаланушы қазірдің өзінде клуб президенті."
+
+#: .\views.py:254
+msgid "Presidency can only be transferred to an approved club member."
+msgstr "Президенттік өкілеттікті тек клубтың мақұлданған мүшесіне тапсыруға болады."
+
+#: .\views.py:345
+msgid "The club president cannot be kicked. Transfer presidency first."
+msgstr "Клуб президентін шығарып жіберуге болмайды. Алдымен президенттікті тапсырыңыз."
+
+#: .\views.py:358 .\views.py:376
+msgid "This request was already handled."
+msgstr "Бұл өтінім бұрын өңделген."
+
+#: .\views.py:391
+msgid "Only approved members can have their role changed."
+msgstr "Тек мақұлданған мүшелердің рөлін өзгертуге болады."
+
+#: .\views.py:398
+msgid "Use transfer_presidency to change the club president."
+msgstr "Клуб президентін ауыстыру үшін transfer_presidency әрекетін пайдаланыңыз."
+
+#: .\views.py:467
+msgid "Permission denied"
+msgstr "Рұқсат жоқ"

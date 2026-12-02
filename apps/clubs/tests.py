@@ -2,7 +2,7 @@ from datetime import timedelta
 
 from django.core import mail
 from django.urls import reverse
-from django.utils import timezone
+from django.utils import timezone, translation
 from redis.exceptions import RedisError
 from rest_framework import status
 from rest_framework.response import Response
@@ -391,3 +391,24 @@ class CeleryTaskTests(ClubsAPITestCase):
                 kind=Notification.Kind.CLUBS,
             ).exists()
         )
+
+
+class ClubsLocalizationTests(ClubsAPITestCase):
+    def test_permission_errors_and_notifications_translated(self) -> None:
+        url = reverse("clubs:club-detail", args=[self.club.pk])
+        for language in ("en", "ru", "kk"):
+            with translation.override(language):
+                response = self.api.patch(url, {"name": "Hacked"}, format="json")
+                self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+                if language != "en":
+                    self.assertNotIn("Only the club president", str(response.data))
+
+        self.president.preferred_language = "kk"
+        self.president.save(update_fields=["preferred_language"])
+        self.join()
+        mail.outbox.clear()
+
+        notify_president_new_request(self.membership().pk)
+
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertIn("мүшелікке жаңа өтінім", mail.outbox[0].subject)
