@@ -160,7 +160,7 @@ class BookmarkViewSet(
             Bookmark.objects.active()
             .filter(
                 user=self.request.user,
-                resource__deleted_at__isnull=True,
+                resource__in=Resource.objects.active(),
             )
             .select_related("resource", "resource__subject", "resource__uploader")
             .order_by("-created_at")
