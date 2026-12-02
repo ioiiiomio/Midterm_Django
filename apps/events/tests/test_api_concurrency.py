@@ -29,7 +29,7 @@ class APIRegistrationConcurrencyTests(TransactionTestCase):
         )
         barrier = Barrier(2)
 
-        def book(student: User) -> int:
+        def book(student: User) -> tuple[int, str]:
             close_old_connections()
             client = APIClient()
             client.force_authenticate(student)
@@ -46,7 +46,7 @@ class APIRegistrationConcurrencyTests(TransactionTestCase):
                     if "busy" in str(response.data).lower():
                         time.sleep(0.02)
                         continue
-                    return response.status_code
+                    return response.status_code, str(response.data)
                 raise AssertionError("Registration stayed busy")
             finally:
                 close_old_connections()
@@ -57,5 +57,5 @@ class APIRegistrationConcurrencyTests(TransactionTestCase):
         ):
             with ThreadPoolExecutor(max_workers=2) as pool:
                 results = list(pool.map(book, students))
-        self.assertEqual(sorted(results), [201, 400])
+        self.assertEqual(sorted(code for code, _ in results), [201, 400], results)
         self.assertEqual(event.registrations.active().count(), 1)
