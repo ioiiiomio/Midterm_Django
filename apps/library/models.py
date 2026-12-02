@@ -46,6 +46,8 @@ class Resource(AbstractBaseModel):
 
     class Meta:
         ordering = ("-created_at",)
+        verbose_name = ("Resource")
+        verbose_name_plural = _("Resources")
 
     def __str__(self) -> str:
         return self.title
