@@ -226,16 +226,17 @@ CELERY_RESULT_EXPIRES = 24 * 60 * 60
 #     "schedule": crontab(minute="*/15"),  # reminders go out 24 h before start
 # },
 CELERY_BEAT_SCHEDULE = {
+    "library-recompute-popular-resources": {
+        "task": "apps.library.tasks.recompute_popular_resources",
+        "schedule": crontab(hour=2, minute=0),
+    },
+    "library-purge-deleted-resource-files": {
+        "task": "apps.library.tasks.purge_deleted_resource_files",
+        "schedule": crontab(hour=3, minute=30),
+    },
     "clubs-expire-stale-join-requests": {
         "task": "apps.clubs.tasks.expire_stale_join_requests",
         "schedule": crontab(hour=3, minute=30),
-    "tutoring-send-session-reminders": {
-        "task": "apps.tutoring.tasks.send_session_reminders",
-        "schedule": crontab(minute="*/10"),
-    },
-    "tutoring-request-reviews": {
-        "task": "apps.tutoring.tasks.request_reviews",
-        "schedule": crontab(minute=0),
     },
 }
 
