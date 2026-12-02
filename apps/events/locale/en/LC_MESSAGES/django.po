@@ -1,8 +1,15 @@
 #
 msgid ""
 msgstr ""
+"Project-Id-Version: CampusHub Events Sprint 3\n"
+"PO-Revision-Date: 2026-12-02 17:20+0000\n"
+"Last-Translator: CampusHub Events team\n"
+"Language-Team: en\n"
 "Language: en\n"
+"MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
 msgid "Volunteering"
 msgstr "Volunteering"
@@ -99,3 +106,93 @@ msgstr "New date"
 
 msgid "New location"
 msgstr "New location"
+
+msgid "Enter a valid date."
+msgstr "Enter a valid date."
+
+msgid "Registration is busy. Please try again."
+msgstr "Registration is busy. Please try again."
+
+msgid "title"
+msgstr "title"
+
+msgid "description"
+msgstr "description"
+
+msgid "date"
+msgstr "date"
+
+msgid "location"
+msgstr "location"
+
+msgid "category"
+msgstr "category"
+
+msgid "capacity"
+msgstr "capacity"
+
+msgid "organizer"
+msgstr "organizer"
+
+msgid "student"
+msgstr "student"
+
+msgid "event"
+msgstr "event"
+
+msgid "registered at"
+msgstr "registered at"
+
+msgid "available spots"
+msgstr "available spots"
+
+msgid "Event"
+msgstr "Event"
+
+msgid "Events"
+msgstr "Events"
+
+msgid "Event registration"
+msgstr "Event registration"
+
+msgid "Event registrations"
+msgstr "Event registrations"
+
+msgid "All categories"
+msgstr "All categories"
+
+msgid "Enter local campus time (Asia/Almaty)."
+msgstr "Enter local campus time (Asia/Almaty)."
+
+msgid "This field is required."
+msgstr "This field is required."
+
+msgid "This field may not be blank."
+msgstr "This field may not be blank."
+
+msgid "This field may not be null."
+msgstr "This field may not be null."
+
+msgid "Enter valid text."
+msgstr "Enter valid text."
+
+msgid "Ensure this field has no more than {max_length} characters."
+msgstr "Ensure this field has no more than {max_length} characters."
+
+msgid "Enter a valid date and time."
+msgstr "Enter a valid date and time."
+
+msgid "Enter a whole number."
+msgstr "Enter a whole number."
+
+msgid "Capacity must be at least one."
+msgstr "Capacity must be at least one."
+
+msgid "Select a valid event category."
+msgstr "Select a valid event category."
+
+msgid "Select an active hosting club."
+msgstr "Select an active hosting club."
+
+msgid "You do not have permission to perform this action."
+msgstr "You do not have permission to perform this action."

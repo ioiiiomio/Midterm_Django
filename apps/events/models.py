@@ -18,17 +18,18 @@ class Event(AbstractBaseModel):
         ACADEMIC = "academic", _("Academic Events")
         CAMPUS = "campus", _("Campus Activities")
 
-    title = models.CharField(max_length=200)
-    description = models.TextField()
-    date = models.DateTimeField(db_index=True)
-    location = models.CharField(max_length=200)
-    category = models.CharField(max_length=20, choices=Category.choices)
+    title = models.CharField(_("title"), max_length=200)
+    description = models.TextField(_("description"))
+    date = models.DateTimeField(_("date"), db_index=True)
+    location = models.CharField(_("location"), max_length=200)
+    category = models.CharField(_("category"), max_length=20, choices=Category.choices)
     organizer = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
         related_name="organized_events",
+        verbose_name=_("organizer"),
     )
-    capacity = models.PositiveIntegerField(validators=[MinValueValidator(1)])
+    capacity = models.PositiveIntegerField(_("capacity"), validators=[MinValueValidator(1)])
     # Optional: the event is hosted by a student club
     club = models.ForeignKey(
         "clubs.Club",
@@ -48,6 +49,8 @@ class Event(AbstractBaseModel):
 
     class Meta:
         ordering = ("date", "pk")
+        verbose_name = _("Event")
+        verbose_name_plural = _("Events")
         constraints = [
             models.CheckConstraint(
                 condition=models.Q(capacity__gte=1), name="events_capacity_gte_1"
@@ -91,13 +94,16 @@ class Event(AbstractBaseModel):
 class EventRegistration(AbstractBaseModel):
     """One student's place; cancellation uses the shared soft-delete flag."""
 
-    event = models.ForeignKey(Event, on_delete=models.CASCADE, related_name="registrations")
+    event = models.ForeignKey(
+        Event, on_delete=models.CASCADE, related_name="registrations", verbose_name=_("event")
+    )
     student = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
         related_name="event_registrations",
+        verbose_name=_("student"),
     )
-    registered_at = models.DateTimeField(auto_now_add=True)
+    registered_at = models.DateTimeField(_("registered at"), auto_now_add=True)
     # Marked by the organizer at the event (check-in)
     confirmation_sent_at = models.DateTimeField(null=True, blank=True, editable=False)
     reminder_sent_at = models.DateTimeField(null=True, blank=True, editable=False)
@@ -105,6 +111,8 @@ class EventRegistration(AbstractBaseModel):
 
     class Meta:
         ordering = ("registered_at", "pk")
+        verbose_name = _("Event registration")
+        verbose_name_plural = _("Event registrations")
         constraints = [
             models.UniqueConstraint(fields=("event", "student"), name="events_unique_student"),
         ]
@@ -116,11 +124,14 @@ class EventRegistration(AbstractBaseModel):
 class EventWaitlistEntry(AbstractBaseModel):
     """A student waiting for a seat at a full event. Lowest position is promoted first."""
 
-    event = models.ForeignKey(Event, on_delete=models.CASCADE, related_name="waitlist")
+    event = models.ForeignKey(
+        Event, on_delete=models.CASCADE, related_name="waitlist", verbose_name=_("event")
+    )
     student = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
         related_name="event_waitlist_entries",
+        verbose_name=_("student"),
     )
     position = models.PositiveIntegerField(_("position"))
 

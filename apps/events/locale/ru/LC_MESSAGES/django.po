@@ -1,8 +1,15 @@
 #
 msgid ""
 msgstr ""
+"Project-Id-Version: CampusHub Events Sprint 3\n"
+"PO-Revision-Date: 2026-12-02 17:20+0000\n"
+"Last-Translator: CampusHub Events team\n"
+"Language-Team: ru\n"
 "Language: ru\n"
+"MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);\n"
 
 msgid "Volunteering"
 msgstr "Волонтёрство"
@@ -99,3 +106,93 @@ msgstr "Новая дата"
 
 msgid "New location"
 msgstr "Новое место"
+
+msgid "Enter a valid date."
+msgstr "Введите корректную дату."
+
+msgid "Registration is busy. Please try again."
+msgstr "Регистрация занята. Попробуйте ещё раз."
+
+msgid "title"
+msgstr "название"
+
+msgid "description"
+msgstr "описание"
+
+msgid "date"
+msgstr "дата"
+
+msgid "location"
+msgstr "место проведения"
+
+msgid "category"
+msgstr "категория"
+
+msgid "capacity"
+msgstr "вместимость"
+
+msgid "organizer"
+msgstr "организатор"
+
+msgid "student"
+msgstr "студент"
+
+msgid "event"
+msgstr "мероприятие"
+
+msgid "registered at"
+msgstr "время регистрации"
+
+msgid "available spots"
+msgstr "свободные места"
+
+msgid "Event"
+msgstr "Мероприятие"
+
+msgid "Events"
+msgstr "Мероприятия"
+
+msgid "Event registration"
+msgstr "Регистрация на мероприятие"
+
+msgid "Event registrations"
+msgstr "Регистрации на мероприятия"
+
+msgid "All categories"
+msgstr "Все категории"
+
+msgid "Enter local campus time (Asia/Almaty)."
+msgstr "Укажите местное время кампуса (Asia/Almaty)."
+
+msgid "This field is required."
+msgstr "Это поле обязательно."
+
+msgid "This field may not be blank."
+msgstr "Это поле не может быть пустым."
+
+msgid "This field may not be null."
+msgstr "Это поле не может иметь значение null."
+
+msgid "Enter valid text."
+msgstr "Введите корректный текст."
+
+msgid "Ensure this field has no more than {max_length} characters."
+msgstr "Убедитесь, что поле содержит не более {max_length} символов."
+
+msgid "Enter a valid date and time."
+msgstr "Введите корректные дату и время."
+
+msgid "Enter a whole number."
+msgstr "Введите целое число."
+
+msgid "Capacity must be at least one."
+msgstr "Вместимость должна быть не меньше одного."
+
+msgid "Select a valid event category."
+msgstr "Выберите допустимую категорию мероприятия."
+
+msgid "Select an active hosting club."
+msgstr "Выберите действующий клуб-организатор."
+
+msgid "You do not have permission to perform this action."
+msgstr "У вас нет прав для выполнения этого действия."
