@@ -490,3 +490,23 @@ Swagger generated with zero errors; two pre-existing Library warnings remain.
 Shared dependencies are reviewable in PR #26; Events PRs remain #24 and #25.
 CI validates the dependency stack (#26 -> #24 -> #25). The existing Tutoring
 translation test now selects request language explicitly with ?lang=, matching middleware 0.9.
+
+## Events Sprint 3 (2.6, 2.7)
+
+Completed EN/RU/KK model labels, category labels, serializer/filter/permission errors
+and the four localized email templates. Added a metadata-only verbose-name migration.
+The 32 Midterm scenarios now have API equivalents, including concurrent last-seat
+registration; frozen HTML tests remain as compatibility regressions. Additional tests
+cover every action's authentication, ownership, check-in cutoff/cancellation races,
+waitlist rejoin/FIFO, reminder windows, translations and email/in-app content.
+See apps/events/TEST_COVERAGE.md for the scenario-by-scenario mapping.
+
+Check-in re-reads the active registration after acquiring the parent lock. Invalid
+category/date filters return localized 400 errors. SQLite lock contention returns the
+existing localized busy message; PostgreSQL row-lock behavior is retained.
+CI includes PRs targeting the Sprint 2 dependency branch. Merge Sprint 2 (#25) first.
+
+Sprint 3 validation: 285 repository tests passed on Docker/Python 3.12 with PostgreSQL
+and Redis, no skips (89.956s). Ruff, Django check and makemigrations --check passed.
+All 49 source-marked Events messages have non-empty EN/RU/KK catalog entries;
+API and email tests verify the compiled translations.
