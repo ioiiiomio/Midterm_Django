@@ -124,7 +124,7 @@ It prints demo account emails and their shared password (`--password` to choose 
 
 ## API (endterm)
 
-### Tutoring Sprint 1 (EPIC 5.2 / 5.3)
+### Tutoring (EPIC 5.2–5.7)
 
 The tutoring API is registered at `/api/v1/tutoring/`:
 
@@ -154,8 +154,16 @@ existing project mount compatible. The only shared routing change preserves `/tu
 
 Tutoring validation and permission messages have EN, RU and KK `.po` / `.mo` catalogs.
 Automatic selection of a JWT user's language depends on the team lead's task 0.9.
-Redis caching, the shared `@rate_limit` integration (book/cancel 5/m, review create 3/m),
-and notification tasks belong to Sprint 2 tasks 5.4 / 5.5; `tasks.py` reserves that module.
+Tutor directory results are cached by filter for 5 minutes, and average ratings are cached
+per tutor for 5 minutes. Profile/subject changes invalidate the directory; review changes
+invalidate the tutor rating. Redis rate limits are 5 requests/minute for both booking paths
+and booking cancellation, and 3 requests/minute for review creation.
+
+Celery sends booking confirmations to both the student and tutor, cancellation notices
+to affected students, reminders for sessions starting within one hour (every 10 minutes),
+and review requests for completed sessions (hourly). Emails and in-app notifications use
+each user's preferred language. Run the Celery worker and beat process for delivery;
+locally, emails use the configured console backend.
 
 Tests: `python manage.py test apps.tutoring`. Real concurrency tests run on PostgreSQL;
 SQLite skips them because it does not support `select_for_update`. Run the full suite with

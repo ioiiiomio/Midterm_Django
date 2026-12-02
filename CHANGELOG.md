@@ -237,4 +237,3 @@ Integration of all apps after merging events, clubs, library and tutoring.
 - README and CHANGELOG
 - project structure from HW1
 - ruff linting
-
