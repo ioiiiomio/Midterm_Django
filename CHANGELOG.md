@@ -1,5 +1,15 @@
 # CHANGELOG
 
+## 1.15.0 - 02.12.2026 - Sprint 1: library fixes
+### Changed
+- library: every permission class has both `has_permission` and `has_object_permission`
+- library: bookmarks hide deleted resources with `.active()` instead of a raw `deleted_at` filter
+- library: validator messages ("Unsupported file type", "File is too large") are translatable
+- library: docstrings for serializers; `Resource` has translated verbose names
+
+### Removed
+- library: unused `mixins.py`
+
 ## 1.14.0 - 30.11.2026 - Sprint 1: tutoring API (5.2 / 5.3)
 ### Added
 - Tutoring profile, session, booking and review ViewSets, serializers and DefaultRouter
@@ -214,3 +224,4 @@ Integration of all apps after merging events, clubs, library and tutoring.
 - README and CHANGELOG
 - project structure from HW1
 - ruff linting
+
