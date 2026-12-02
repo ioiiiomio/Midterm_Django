@@ -1,4 +1,6 @@
-from apps.tutoring.urls import router
+from rest_framework.routers import DefaultRouter
 
+
+router = DefaultRouter()
 
 urlpatterns = router.urls

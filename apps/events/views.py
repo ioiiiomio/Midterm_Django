@@ -1,148 +1,180 @@
-from django.contrib import messages
-from django.contrib.auth.decorators import login_required
-from django.core.exceptions import PermissionDenied, ValidationError
-from django.db import OperationalError, connection, transaction
-from django.db.models import Count, Q
-from django.http import HttpRequest, HttpResponse
-from django.shortcuts import get_object_or_404, redirect, render
-from django.views.decorators.http import require_POST
+from datetime import timedelta
+from typing import Any
 
-from .forms import EventFilterForm, EventForm
-from .models import Event
+from django.db import transaction
+from django.db.models import Q
+from django.utils import timezone
+from django.utils.translation import gettext as _
+from drf_spectacular.utils import OpenApiParameter, extend_schema
+from rest_framework import mixins
+from rest_framework.decorators import action
+from rest_framework.exceptions import PermissionDenied, ValidationError
+from rest_framework.response import Response
+from rest_framework.viewsets import GenericViewSet
+
+from apps.abstracts.viewsets import SoftDeleteModelViewSet
+
+from .models import Event, EventRegistration, EventWaitlistEntry
+from .permissions import IsOrganizerOrAdmin, IsRegistrantOrOrganizer, admin
+from .serializers import EventSerializer, RegistrationSerializer, WaitlistSerializer
 from .services import cancel_registration, lock_event, register_student
 
 
-def can_manage(request: HttpRequest, event: Event) -> bool:
-    user = request.user
-    return user.is_authenticated and (
-        event.organizer_id == user.pk or user.is_superuser or user.role == "admin"
-    )
+class EventViewSet(SoftDeleteModelViewSet):
+    queryset = Event.objects.all()
+    serializer_class = EventSerializer
+    permission_classes = (IsOrganizerOrAdmin,)
 
+    @extend_schema(parameters=[OpenApiParameter("date", str), OpenApiParameter("category", str)])
+    def list(self, request: Any, *args: Any, **kwargs: Any) -> Response:
+        return super().list(request, *args, **kwargs)
 
-def event_list(request: HttpRequest) -> HttpResponse:
-    events = (
-        Event.objects.filter(deleted_at__isnull=True)
-        .select_related("organizer")
-        .annotate(
-            participant_count=Count(
-                "registrations", filter=Q(registrations__deleted_at__isnull=True)
-            ),
-        )
-    )
-    form = EventFilterForm(request.GET)
-    if form.is_valid():
-        if form.cleaned_data["date"]:
-            events = events.filter(date__date=form.cleaned_data["date"])
-        if form.cleaned_data["category"]:
-            events = events.filter(category=form.cleaned_data["category"])
-    else:
-        events = events.none()
-    return render(request, "events/event_list.html", {"events": events, "filter_form": form})
+    def get_queryset(self) -> Any:
+        qs = super().get_queryset()
+        if self.request.query_params.get("date"):
+            from django.core.exceptions import ValidationError as DjangoValidationError
+            from django.forms import DateField
 
+            try:
+                date = DateField().clean(self.request.query_params["date"])
+            except DjangoValidationError as error:
+                raise ValidationError({"date": error.messages}) from error
+            qs = qs.filter(date__date=date)
+        if self.request.query_params.get("category"):
+            qs = qs.filter(category=self.request.query_params["category"])
+        return qs
 
-def event_detail(request: HttpRequest, pk: int) -> HttpResponse:
-    event = get_object_or_404(
-        Event.objects.select_related("organizer"), pk=pk, deleted_at__isnull=True
-    )
-    participants = event.registrations.filter(deleted_at__isnull=True).select_related("student")
-    registered = (
-        request.user.is_authenticated and participants.filter(student=request.user).exists()
-    )
-    return render(
-        request,
-        "events/event_detail.html",
-        {
-            "event": event,
-            "participants": participants,
-            "is_registered": registered,
-            "can_manage": can_manage(request, event),
-        },
-    )
+    def perform_create(self, serializer: Any) -> Any:
+        serializer.save(organizer=self.request.user)
 
+    @transaction.atomic
+    def update(self, request: Any, *args: Any, **kwargs: Any) -> Any:
+        lock_event(kwargs["pk"])
+        return super().update(request, *args, **kwargs)
 
-@login_required
-def event_create(request: HttpRequest) -> HttpResponse:
-    form = EventForm(request.POST if request.method == "POST" else None)
-    if request.method == "POST" and form.is_valid():
-        event = form.save(commit=False)
-        event.organizer = request.user
-        event.save()
-        messages.success(request, "Event created.")
-        return redirect(event)
-    return render(request, "events/event_form.html", {"form": form, "page_title": "Create event"})
+    @transaction.atomic
+    def destroy(self, request: Any, *args: Any, **kwargs: Any) -> Any:
+        lock_event(kwargs["pk"])
+        return super().destroy(request, *args, **kwargs)
 
+    def require_student(self) -> Any:
+        if self.request.user.role != "student":
+            raise PermissionDenied(_("Only students may register for events."))
 
-@login_required
-def event_update(request: HttpRequest, pk: int) -> HttpResponse:
-    with transaction.atomic():
-        event = (
-            lock_event(pk)
-            if request.method == "POST"
-            else get_object_or_404(
-                Event,
-                pk=pk,
-                deleted_at__isnull=True,
-            )
-        )
-        if not can_manage(request, event):
-            raise PermissionDenied
-        form = EventForm(request.POST if request.method == "POST" else None, instance=event)
-        if request.method == "POST" and form.is_valid():
-            form.save()
-            messages.success(request, "Event updated.")
-            return redirect(event)
-    return render(request, "events/event_form.html", {"form": form, "page_title": "Edit event"})
+    @action(detail=True, methods=["post"])
+    def register(self, request: Any, pk: Any = None) -> Any:
+        self.get_object()
+        self.require_student()
+        from django.core.exceptions import ValidationError as DjangoValidationError
 
+        try:
+            registration = register_student(pk, request.user.pk)
+        except DjangoValidationError as error:
+            raise ValidationError(
+                {
+                    "detail": error.messages,
+                    "waitlist_available": self.get_object().available_spots == 0,
+                }
+            ) from error
+        return Response(RegistrationSerializer(registration).data, status=201)
 
-@login_required
-def event_delete(request: HttpRequest, pk: int) -> HttpResponse:
-    with transaction.atomic():
-        event = (
-            lock_event(pk)
-            if request.method == "POST"
-            else get_object_or_404(
-                Event,
-                pk=pk,
-                deleted_at__isnull=True,
-            )
-        )
-        if not can_manage(request, event):
-            raise PermissionDenied
-        if request.method == "POST":
-            event.soft_delete()
-            messages.success(request, "Event deleted.")
-            return redirect("events:list")
-    return render(request, "events/event_confirm_delete.html", {"event": event})
+    @action(detail=True, methods=["post"])
+    def cancel_registration(self, request: Any, pk: Any = None) -> Any:
+        self.get_object()
+        cancel_registration(pk, request.user.pk)
+        return Response(status=204)
 
-
-@login_required
-@require_POST
-def event_register(request: HttpRequest, pk: int) -> HttpResponse:
-    try:
-        register_student(pk, request.user.pk)
-    except ValidationError as error:
-        messages.error(request, " ".join(error.messages))
-    except OperationalError as error:
-        if connection.vendor != "sqlite" or "locked" not in str(error).lower():
-            raise
-        messages.error(request, "Registration is busy. Please try again.")
-    else:
-        messages.success(request, "You are registered for this event.")
-    return redirect("events:detail", pk=pk)
-
-
-@login_required
-@require_POST
-def event_cancel(request: HttpRequest, pk: int) -> HttpResponse:
-    try:
-        cancelled = cancel_registration(pk, request.user.pk)
-    except OperationalError as error:
-        if connection.vendor != "sqlite" or "locked" not in str(error).lower():
-            raise
-        messages.error(request, "Registration is busy. Please try again.")
-    else:
-        if cancelled:
-            messages.success(request, "Your registration has been cancelled.")
+    @action(detail=True, methods=["post"])
+    @transaction.atomic
+    def join_waitlist(self, request: Any, pk: Any = None) -> Any:
+        self.get_object()
+        self.require_student()
+        event = lock_event(pk)
+        if event.has_started or event.available_spots:
+            raise ValidationError(_("Waitlist requires a full upcoming event."))
+        if event.registrations.active().filter(student=request.user).exists():
+            raise ValidationError(_("You are already registered for this event."))
+        entry = event.waitlist.filter(student=request.user).first()
+        if entry and entry.deleted_at is None:
+            raise ValidationError(_("You are already on the waitlist."))
+        if entry:
+            entry.position = EventWaitlistEntry.next_position(event)
+            entry.deleted_at = None
+            entry.save()
         else:
-            messages.info(request, "You are not registered for this event.")
-    return redirect("events:detail", pk=pk)
+            entry = event.waitlist.create(
+                student=request.user, position=EventWaitlistEntry.next_position(event)
+            )
+        return Response(WaitlistSerializer(entry).data, status=201)
+
+    @action(detail=True)
+    def participants(self, request: Any, pk: Any = None) -> Any:
+        event = self.get_object()
+        return Response(RegistrationSerializer(event.registrations.active(), many=True).data)
+
+    @action(detail=False)
+    def upcoming(self, request: Any) -> Any:
+        now = timezone.now()
+        qs = self.get_queryset().filter(date__gt=now, date__lte=now + timedelta(days=7))
+        return self.event_page(qs)
+
+    def event_page(self, qs: Any) -> Any:
+        page = self.paginate_queryset(qs)
+        return self.get_paginated_response(self.get_serializer(page, many=True).data)
+
+    @action(detail=False)
+    def organized(self, request: Any) -> Any:
+        return self.event_page(self.get_queryset().filter(organizer=request.user))
+
+    @action(detail=False)
+    def my_registrations(self, request: Any) -> Any:
+        qs = EventRegistration.objects.active().filter(
+            student=request.user, event__in=Event.objects.active()
+        )
+        return Response(RegistrationSerializer(qs, many=True).data)
+
+
+class EventRegistrationViewSet(
+    mixins.ListModelMixin, mixins.RetrieveModelMixin, mixins.DestroyModelMixin, GenericViewSet
+):
+    serializer_class = RegistrationSerializer
+    permission_classes = (IsRegistrantOrOrganizer,)
+
+    def get_queryset(self) -> Any:
+        qs = EventRegistration.objects.active().filter(event__in=Event.objects.active())
+        user = self.request.user
+        if not user.is_authenticated:
+            return qs.none()
+        return qs if admin(user) else qs.filter(Q(student=user) | Q(event__organizer=user))
+
+    def perform_destroy(self, instance: Any) -> Any:
+        cancel_registration(instance.event_id, instance.student_id)
+
+    @action(detail=True, methods=["post"])
+    @transaction.atomic
+    def check_in(self, request: Any, pk: Any = None) -> Any:
+        registration = self.get_object()
+        event = lock_event(registration.event_id)
+        if not event.has_started:
+            raise ValidationError(_("Check-in is available only after the event starts."))
+        registration.attended = True
+        registration.save(update_fields=["attended", "updated_at"])
+        return Response(self.get_serializer(registration).data)
+
+
+class EventWaitlistViewSet(mixins.ListModelMixin, mixins.DestroyModelMixin, GenericViewSet):
+    queryset = EventWaitlistEntry.objects.none()
+    serializer_class = WaitlistSerializer
+    permission_classes = (IsRegistrantOrOrganizer,)
+
+    def get_queryset(self) -> Any:
+        if not self.request.user.is_authenticated:
+            return self.queryset
+        return EventWaitlistEntry.objects.active().filter(
+            student=self.request.user, event__in=Event.objects.active()
+        )
+
+    @transaction.atomic
+    def perform_destroy(self, instance: Any) -> Any:
+        lock_event(instance.event_id)
+        instance.soft_delete()

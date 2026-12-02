@@ -1,0 +1,62 @@
+#
+msgid ""
+msgstr ""
+"Language: kk\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "Volunteering"
+msgstr "Еріктілік"
+
+msgid "Holidays"
+msgstr "Мерекелер"
+
+msgid "Academic Events"
+msgstr "Оқу іс-шаралары"
+
+msgid "Campus Activities"
+msgstr "Кампус іс-шаралары"
+
+msgid "Choose a future date and time."
+msgstr "Болашақ күн мен уақытты таңдаңыз."
+
+msgid "Capacity cannot be below the participant count."
+msgstr "Сыйымдылық қатысушылар санынан аз болмауы керек."
+
+msgid "You are already registered for this event."
+msgstr "Сіз бұл іс-шараға тіркелгенсіз."
+
+msgid "Registration is closed because this event has started."
+msgstr "Тіркелу жабық: іс-шара басталды."
+
+msgid "This event is full."
+msgstr "Бос орындар жоқ."
+
+msgid "Only students may register for events."
+msgstr "Іс-шараларға тек студенттер тіркеле алады."
+
+msgid "Waitlist requires a full upcoming event."
+msgstr "Күту тізімі тек бос орны жоқ болашақ іс-шараға қолжетімді."
+
+msgid "You are already on the waitlist."
+msgstr "Сіз күту тізіміндесіз."
+
+msgid "Check-in is available only after the event starts."
+msgstr "Қатысуды белгілеу іс-шара басталғаннан кейін қолжетімді."
+
+msgid "hosting club"
+msgstr "ұйымдастырушы клуб"
+
+msgid "reminder sent at"
+msgstr "еске салу жіберілген уақыт"
+
+msgid "attended"
+msgstr "қатысты"
+
+msgid "position"
+msgstr "орын"
+
+msgid "Waitlist entry"
+msgstr "Күту тізімінің жазбасы"
+
+msgid "Waitlist entries"
+msgstr "Күту тізімінің жазбалары"

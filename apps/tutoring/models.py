@@ -60,7 +60,7 @@ class TutorProfile(AbstractBaseModel):
     def clean(self) -> None:
         if self.user_id and self.user.role != "tutor":
             raise ValidationError(
-                {"user": _("Only users with the tutor role can have a tutor profile.")}
+                {"user": "Only users with the tutor role can have a tutor profile."}
             )
 
     def __str__(self) -> str:
@@ -106,25 +106,24 @@ class TutoringSession(AbstractBaseModel):
     def clean(self) -> None:
         errors: dict[str, str] = {}
         if self.starts_at and self.starts_at <= timezone.now() and not self.is_cancelled:
-            errors["starts_at"] = _("A tutoring session must start in the future.")
+            errors["starts_at"] = "A tutoring session must start in the future."
         if self.starts_at and self.ends_at and self.ends_at <= self.starts_at:
-            errors["ends_at"] = _("The end time must be after the start time.")
+            errors["ends_at"] = "The end time must be after the start time."
         if self.tutor_id and self.subject_id:
             if not self.tutor.subjects.filter(pk=self.subject_id).exists():
-                errors["subject"] = _("Choose a subject taught by this tutor.")
+                errors["subject"] = "Choose a subject taught by this tutor."
         if self.tutor_id and self.starts_at and self.ends_at:
-            conflicts = TutoringSession.objects.active().filter(
+            conflicts = TutoringSession.objects.filter(
                 tutor_id=self.tutor_id,
                 is_cancelled=False,
+                deleted_at__isnull=True,
                 starts_at__lt=self.ends_at,
                 ends_at__gt=self.starts_at,
             )
             if self.pk:
                 conflicts = conflicts.exclude(pk=self.pk)
             if conflicts.exists():
-                errors["starts_at"] = _(
-                    "This time overlaps another session on the tutor's schedule."
-                )
+                errors["starts_at"] = "This time overlaps another session on the tutor's schedule."
         if errors:
             raise ValidationError(errors)
 
@@ -134,8 +133,8 @@ class TutoringSession(AbstractBaseModel):
 
 class Booking(AbstractBaseModel):
     class Status(TextChoices):
-        CONFIRMED = "confirmed", _("Confirmed")
-        CANCELLED = "cancelled", _("Cancelled")
+        CONFIRMED = "confirmed", "Confirmed"
+        CANCELLED = "cancelled", "Cancelled"
 
     student = ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -165,41 +164,37 @@ class Booking(AbstractBaseModel):
         errors: dict[str, str] = {}
         session = self.session
         if self.student.role != "student":
-            errors["student"] = _("Only students can book tutoring sessions.")
+            errors["student"] = "Only students can book tutoring sessions."
         if session.tutor.user_id == self.student_id:
-            errors["student"] = _("Tutors cannot book their own sessions.")
+            errors["student"] = "Tutors cannot book their own sessions."
         if session.is_cancelled or session.deleted_at is not None:
-            errors["session"] = _("This tutoring session is no longer available.")
+            errors["session"] = "This tutoring session is no longer available."
         if not session.tutor.is_available:
-            errors["session"] = _("This tutor is not accepting bookings right now.")
+            errors["session"] = "This tutor is not accepting bookings right now."
         if session.starts_at <= timezone.now():
-            errors["session"] = _("Only future tutoring sessions can be booked.")
+            errors["session"] = "Only future tutoring sessions can be booked."
 
-        overlapping = (
-            Booking.objects.active()
-            .filter(
-                student_id=self.student_id,
-                status=self.Status.CONFIRMED,
-                session__starts_at__lt=session.ends_at,
-                session__ends_at__gt=session.starts_at,
-                session__is_cancelled=False,
-                session__in=TutoringSession.objects.active(),
-            )
-            .exclude(session_id=session.pk)
-        )
+        overlapping = Booking.objects.filter(
+            student_id=self.student_id,
+            status=self.Status.CONFIRMED,
+            session__starts_at__lt=session.ends_at,
+            session__ends_at__gt=session.starts_at,
+            session__is_cancelled=False,
+            session__deleted_at__isnull=True,
+        ).exclude(session_id=session.pk)
         if self.pk:
             overlapping = overlapping.exclude(pk=self.pk)
         if overlapping.exists():
-            errors["session"] = _("You already have a booking that overlaps this time.")
+            errors["session"] = "You already have a booking that overlaps this time."
 
-        seats_taken = Booking.objects.active().filter(
+        seats_taken = Booking.objects.filter(
             session_id=session.pk,
             status=self.Status.CONFIRMED,
         )
         if self.pk:
             seats_taken = seats_taken.exclude(pk=self.pk)
         if seats_taken.count() >= session.capacity:
-            errors["session"] = _("This tutoring session is full.")
+            errors["session"] = "This tutoring session is full."
 
         if errors:
             raise ValidationError(errors)
@@ -229,14 +224,12 @@ class Review(AbstractBaseModel):
             return
         if self.booking.status != Booking.Status.CONFIRMED:
             raise ValidationError(
-                {"booking": _("Only completed, confirmed sessions can be reviewed.")}
+                {"booking": "Only completed, confirmed sessions can be reviewed."}
             )
         if self.booking.session.ends_at > timezone.now():
-            raise ValidationError(
-                {"booking": _("A review can be submitted after the session ends.")}
-            )
+            raise ValidationError({"booking": "A review can be submitted after the session ends."})
         if self.booking.student.role != "student":
-            raise ValidationError({"booking": _("Only students can review tutoring sessions.")})
+            raise ValidationError({"booking": "Only students can review tutoring sessions."})
 
     def __str__(self) -> str:
         return f"{self.rating}/5 for {self.booking.session.tutor}"
