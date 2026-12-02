@@ -1,8 +1,9 @@
 from datetime import timedelta
 from typing import Any
 
-from django.db import transaction
+from django.db import OperationalError, connection, transaction
 from django.db.models import Q
+from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from django.utils.translation import gettext as _
 from drf_spectacular.utils import OpenApiParameter, extend_schema
@@ -37,10 +38,13 @@ class EventViewSet(SoftDeleteModelViewSet):
             try:
                 date = DateField().clean(self.request.query_params["date"])
             except DjangoValidationError as error:
-                raise ValidationError({"date": error.messages}) from error
+                raise ValidationError({"date": _("Enter a valid date.")}) from error
             qs = qs.filter(date__date=date)
         if self.request.query_params.get("category"):
-            qs = qs.filter(category=self.request.query_params["category"])
+            category = self.request.query_params["category"]
+            if category not in Event.Category.values:
+                raise ValidationError({"category": _("Select a valid event category.")})
+            qs = qs.filter(category=category)
         return qs
 
     @extend_schema(parameters=[OpenApiParameter("date", str), OpenApiParameter("category", str)])
@@ -88,6 +92,10 @@ class EventViewSet(SoftDeleteModelViewSet):
                     "waitlist_available": self.get_object().available_spots == 0,
                 }
             ) from error
+        except OperationalError as error:
+            if connection.vendor != "sqlite" or "locked" not in str(error).lower():
+                raise
+            raise ValidationError(_("Registration is busy. Please try again.")) from error
         return Response(RegistrationSerializer(registration).data, status=201)
 
     @action(detail=True, methods=["post"])
@@ -169,6 +177,11 @@ class EventRegistrationViewSet(
     def check_in(self, request: Any, pk: Any = None) -> Any:
         registration = self.get_object()
         event = lock_event(registration.event_id)
+        # Re-read after acquiring the event lock: cancellation may have won the race.
+        registration = get_object_or_404(
+            self.get_queryset().select_for_update(), pk=registration.pk
+        )
+        self.check_object_permissions(request, registration)
         if not event.has_started:
             raise ValidationError(_("Check-in is available only after the event starts."))
         registration.attended = True
