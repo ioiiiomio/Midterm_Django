@@ -43,10 +43,13 @@ class Resource(AbstractBaseModel):
     )
     # Updated from Redis counters by a periodic task (Sprint 2), not on every download
     download_count = PositiveIntegerField(_("download count"), default=0, editable=False)
+    # Filled by the process_uploaded_file task after the real file type is checked
+    file_size = PositiveIntegerField(_("file size"), null=True, blank=True, editable=False)
+    page_count = PositiveIntegerField(_("Page count"), null=True, blank=True, editable=False)
 
     class Meta:
         ordering = ("-created_at",)
-        verbose_name = ("Resource")
+        verbose_name = _("Resource")
         verbose_name_plural = _("Resources")
 
     def __str__(self) -> str:

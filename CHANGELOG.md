@@ -1,17 +1,17 @@
 # CHANGELOG
 
-## 1.16.0 - 02.12.2026 - Tutoring sprint completion (5.4–5.7)
+## 1.16.0 - 02.12.2026 - Sprint 2: library Redis and Celery
 ### Added
-- Tutor directory and rating caches (5-minute TTL) with profile, subject and review invalidation
-- Redis rate limits for booking, booking cancellation and review creation
-- Celery booking confirmations, cancellation notices, session reminders and review requests
-- 10-minute reminder and hourly review-request Beat schedules
-- Localized tutoring email templates and RU/KK translations
-- Tutoring cache, rate-limit, task-delivery and idempotency tests
+- library: Redis cache for the subject list (1 h) and the popular list (25 h)
+- library: download counter in Redis (`INCR`), saved to the DB nightly
+- library: rate limits, upload 10/m and download 20/m per user
+- library: Celery tasks `process_uploaded_file`, `notify_subject_bookmarkers`, `send_library_email`
+- library: periodic tasks `recompute_popular_resources` (02:00) and `purge_deleted_resource_files` (03:30)
+- library: `file_size` and `page_count` on `Resource`
+- requirements: `pypdf` for PDF page counting
 
-### Changed
-- Booking and session cancellation enqueue notifications after the database transaction commits
-- Tutoring defense guide and README describe cache, rate-limit and task behavior
+### Fixed
+- library: `Resource` verbose name is translatable
 
 ## 1.15.0 - 02.12.2026 - Sprint 1: library fixes
 ### Changed

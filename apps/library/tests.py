@@ -1,19 +1,35 @@
+import io
 import shutil
 import tempfile
+from datetime import timedelta
+from pathlib import Path
+from unittest.mock import MagicMock, patch
 
 from django.contrib.auth import get_user_model
+from django.core.cache import cache
 from django.core.exceptions import ValidationError
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.db import IntegrityError
 from django.test import TestCase, override_settings
 from django.urls import reverse
+from django.utils import timezone
+from pypdf import PdfWriter
 from rest_framework import status
 from rest_framework.test import APITestCase
 
+from apps.abstracts.cache import invalidate_prefix
+from apps.abstracts.testing import RedisTestMixin
 from apps.tutoring.models import Subject
-from apps.users.models import User
+from apps.users.models import Notification, User
 
+from .cache import flush_downloads, pending_downloads, popular_key
 from .models import Bookmark, Resource
+from .tasks import (
+    notify_subject_bookmarkers,
+    process_uploaded_file,
+    purge_deleted_resource_files,
+    recompute_popular_resources,
+)
 from .validators import (
     MAX_FILE_SIZE,
     validate_file_extension,
@@ -264,10 +280,12 @@ class BookmarkTests(LibraryTestCase):
 
 
 @override_settings(MEDIA_ROOT=TEMP_MEDIA)
-class LibraryAPITests(APITestCase):
-    """Sprint 1 DRF API tests for resources, bookmarks, subjects, and permissions."""
+class LibraryAPITests(RedisTestMixin, APITestCase):
+    """DRF API tests for resources, bookmarks, subjects, permissions and Redis."""
 
     def setUp(self) -> None:
+        super().setUp()  # skips the test if Redis is off, clears rate-limit counters
+        invalidate_prefix("library:")  # start every test with an empty library cache
         user_model = get_user_model()
         self.student = user_model.objects.create_user(
             email="student_api@kbtu.kz",
@@ -368,8 +386,10 @@ class LibraryAPITests(APITestCase):
         response = self.client.get(url)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertEqual(b"".join(response.streaming_content), b"some file content")
+        # counted in Redis, not written to the database yet
+        self.assertEqual(pending_downloads(self.resource.pk), 1)
         self.resource.refresh_from_db()
-        self.assertEqual(self.resource.download_count, 1)
+        self.assertEqual(self.resource.download_count, 0)
 
     def test_bookmark_and_unbookmark_flow(self) -> None:
         self.client.force_authenticate(user=self.student)
@@ -405,3 +425,168 @@ class LibraryAPITests(APITestCase):
         self.client.force_authenticate(user=self.admin)
         res_admin = self.client.post(url, {"name": "Calculus"}, format="json")
         self.assertEqual(res_admin.status_code, status.HTTP_201_CREATED)
+
+    # Redis (4.4)
+    def test_downloads_reach_database_only_after_flush(self) -> None:
+        self.client.force_authenticate(user=self.student)
+        url = reverse("library_api:resource-download", kwargs={"pk": self.resource.pk})
+        for _ in range(5):
+            self.client.get(url)
+        self.resource.refresh_from_db()
+        self.assertEqual(self.resource.download_count, 0)
+
+        flush_downloads()
+
+        self.resource.refresh_from_db()
+        self.assertEqual(self.resource.download_count, 5)
+        self.assertEqual(pending_downloads(self.resource.pk), 0)
+
+    def test_download_rate_limit(self) -> None:
+        self.client.force_authenticate(user=self.student)
+        url = reverse("library_api:resource-download", kwargs={"pk": self.resource.pk})
+        # freeze the clock: all 21 requests fall into the same one-minute window
+        with patch("apps.abstracts.ratelimit._now", return_value=1_000_020.0):
+            for _ in range(20):
+                self.assertEqual(self.client.get(url).status_code, status.HTTP_200_OK)
+            response = self.client.get(url)
+        self.assertEqual(response.status_code, status.HTTP_429_TOO_MANY_REQUESTS)
+        self.assertIn("Retry-After", response)
+
+    def test_subject_list_is_cached_and_cleared_on_change(self) -> None:
+        self.client.force_authenticate(user=self.student)
+        url = reverse("library_api:subject-list")
+        self.client.get(url)  # fills the cache
+        with self.assertNumQueries(0):
+            response = self.client.get(url)
+        self.assertEqual(response.data["count"], 1)
+
+        with self.captureOnCommitCallbacks(execute=True):
+            Subject.objects.create(name="Databases")
+        response = self.client.get(url)
+        self.assertEqual(response.data["count"], 2)
+
+    def test_popular_reads_ids_from_redis(self) -> None:
+        self.client.force_authenticate(user=self.student)
+        url = reverse("library_api:resource-popular")
+        response = self.client.get(url)
+        self.assertEqual([item["id"] for item in response.data], [self.resource.pk])
+        self.assertEqual(cache.get(popular_key(None)), [self.resource.pk])
+
+
+def make_pdf(name: str = "real.pdf", pages: int = 2) -> SimpleUploadedFile:
+    """A real, valid PDF file with the given number of empty pages."""
+    writer = PdfWriter()
+    for _ in range(pages):
+        writer.add_blank_page(width=200, height=200)
+    buffer = io.BytesIO()
+    writer.write(buffer)
+    return SimpleUploadedFile(name, buffer.getvalue())
+
+
+@override_settings(MEDIA_ROOT=TEMP_MEDIA)
+class LibraryTaskTests(RedisTestMixin, TestCase):
+    """Celery tasks (4.5). Tasks are called directly; .delay() calls are mocked."""
+
+    def setUp(self) -> None:
+        super().setUp()
+        invalidate_prefix("library:")
+        user_model = get_user_model()
+        self.tutor = user_model.objects.create_user(
+            email="tutor_task@kbtu.kz",
+            password=PASSWORD,
+            first_name="Dana",
+            last_name="Tutor",
+            role=User.Role.TUTOR,
+        )
+        self.student = user_model.objects.create_user(
+            email="student_task@kbtu.kz",
+            password=PASSWORD,
+            first_name="Ali",
+            last_name="Student",
+            role=User.Role.STUDENT,
+        )
+        self.subject = Subject.objects.create(name="Physics")
+
+    def make_resource(self, file: SimpleUploadedFile) -> Resource:
+        return Resource.objects.create(
+            title="Mechanics",
+            file=file,
+            resource_type=Resource.ResourceType.LECTURE_NOTES,
+            subject=self.subject,
+            uploader=self.tutor,
+        )
+
+    @patch("apps.library.tasks.send_library_email.delay")
+    def test_fake_pdf_is_rejected(self, send_email: MagicMock) -> None:
+        # an .exe renamed to .pdf: starts with "MZ", not with "%PDF-"
+        resource = self.make_resource(SimpleUploadedFile("virus.pdf", b"MZ\x90\x00fake"))
+
+        process_uploaded_file(resource.pk)
+
+        resource.refresh_from_db()
+        self.assertIsNotNone(resource.deleted_at)
+        self.assertTrue(Notification.objects.filter(user=self.tutor).exists())
+        send_email.assert_called_once()
+
+    @patch("apps.library.tasks.notify_subject_bookmarkers.delay")
+    def test_real_pdf_gets_size_and_pages(self, notify_bookmarkers: MagicMock) -> None:
+        resource = self.make_resource(make_pdf(pages=3))
+
+        process_uploaded_file(resource.pk)
+
+        resource.refresh_from_db()
+        self.assertIsNone(resource.deleted_at)
+        self.assertEqual(resource.page_count, 3)
+        self.assertGreater(resource.file_size, 0)
+        notify_bookmarkers.assert_called_once_with(resource.pk)
+
+    @patch("apps.library.tasks.notify_subject_bookmarkers.delay")
+    def test_processing_twice_runs_once(self, notify_bookmarkers: MagicMock) -> None:
+        resource = self.make_resource(make_pdf())
+        process_uploaded_file(resource.pk)
+        process_uploaded_file(resource.pk)
+        notify_bookmarkers.assert_called_once()
+
+    @patch("apps.library.tasks.send_library_email.delay")
+    def test_bookmarkers_of_the_subject_are_notified(self, send_email: MagicMock) -> None:
+        old = self.make_resource(make_pdf("old.pdf"))
+        Bookmark.objects.create(user=self.student, resource=old)
+        Bookmark.objects.create(user=self.tutor, resource=old)  # the uploader himself
+        new = self.make_resource(make_pdf("new.pdf"))
+
+        notify_subject_bookmarkers(new.pk)
+
+        self.assertTrue(Notification.objects.filter(user=self.student).exists())
+        self.assertFalse(Notification.objects.filter(user=self.tutor).exists())
+        send_email.assert_called_once()
+
+    def test_purge_removes_only_old_deleted_files(self) -> None:
+        old = self.make_resource(make_pdf("old.pdf"))
+        recent = self.make_resource(make_pdf("recent.pdf"))
+        Resource.objects.filter(pk=old.pk).update(
+            deleted_at=timezone.now() - timedelta(days=31)
+        )
+        Resource.objects.filter(pk=recent.pk).update(
+            deleted_at=timezone.now() - timedelta(days=10)
+        )
+        old_path = old.file.path
+
+        purged = purge_deleted_resource_files()
+
+        self.assertEqual(purged, 1)
+        old.refresh_from_db()
+        recent.refresh_from_db()
+        self.assertEqual(old.file.name, "")
+        self.assertFalse(Path(old_path).exists())
+        self.assertTrue(Path(recent.file.path).exists())
+
+    def test_recompute_saves_downloads_and_rebuilds_popular(self) -> None:
+        resource = self.make_resource(make_pdf())
+        cache.set(f"library:downloads:{resource.pk}", 7, timeout=None)
+
+        recompute_popular_resources()
+
+        resource.refresh_from_db()
+        self.assertEqual(resource.download_count, 7)
+        self.assertEqual(cache.get(popular_key(None)), [resource.pk])
+        self.assertEqual(cache.get(popular_key(self.subject.pk)), [resource.pk])
