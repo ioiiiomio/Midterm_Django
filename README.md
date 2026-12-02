@@ -124,44 +124,6 @@ It prints demo account emails and their shared password (`--password` to choose 
 
 ## API (endterm)
 
-### Tutoring Sprint 1 (EPIC 5.2 / 5.3)
-
-The tutoring API is registered at `/api/v1/tutoring/`:
-
-| Resource | Endpoints and actions |
-|---|---|
-| `tutors/` | CRUD; `?subject=<id>&q=<text>`; `me/` (GET, PATCH); `<id>/reviews/`, `<id>/available_sessions/`, `<id>/stats/` (GET) |
-| `sessions/` | CRUD; `<id>/book/`, `<id>/cancel/` (POST); `<id>/students/`, `my_schedule/` (GET) |
-| `bookings/` | list, retrieve, create; `<id>/cancel/` (POST), `my_bookings/` (GET) |
-| `reviews/` | CRUD; a confirmed completed booking is required; only the author edits within 7 days or deletes |
-
-All endpoints require a JWT. Tutors manage only their own profiles and sessions. Students
-see only their own bookings; the session's tutor can see its confirmed bookings through
-`students/`. The directory shows available tutors. Reviews and session information can be
-read by authenticated users. Ownership and task flags are read-only request fields.
-
-Booking creation and `sessions/<id>/book/` share a transaction that locks the student and
-session, calls `full_clean()`, and restores an existing cancelled booking instead of creating
-a duplicate. Cancellation is allowed only before the start. Session cancellation or deletion
-cancels confirmed bookings. DELETE on profiles, sessions and reviews uses soft deletion.
-The API hides deleted rows and deleted related records; validation ignores deleted bookings.
-
-Sprint 0 task 5.1 is already merged: shared `tutoring.Subject` is used by library, and
-`reminder_sent_at` / `review_requested_at` are nullable fields. No new migration is required.
-Legacy HTML pages remain frozen in `legacy_views.py` / `legacy_urls.py`, as agreed above.
-`views.py` contains ViewSets and `urls.py` contains the API router; `api_urls.py` keeps the
-existing project mount compatible. The only shared routing change preserves `/tutoring/`.
-
-Tutoring validation and permission messages have EN, RU and KK `.po` / `.mo` catalogs.
-Automatic selection of a JWT user's language depends on the team lead's task 0.9.
-Redis caching, the shared `@rate_limit` integration (book/cancel 5/m, review create 3/m),
-and notification tasks belong to Sprint 2 tasks 5.4 / 5.5; `tasks.py` reserves that module.
-
-Tests: `python manage.py test apps.tutoring`. Real concurrency tests run on PostgreSQL;
-SQLite skips them because it does not support `select_for_update`. Run the full suite with
-PostgreSQL and Redis to exercise both concurrency and the shared cache tests.
-Russian defense guide: [apps/tutoring/DEFENSE.md](apps/tutoring/DEFENSE.md).
-
 All new endpoints are **DRF ViewSets only**, mounted at `/api/v1/<app>/`.
 
 | URL | What |
@@ -464,6 +426,18 @@ Changed translatable strings? `makemessages` + fill + `compilemessages`, commit 
 - make migrations only for your app, and `git pull` / `git merge origin/main` before `makemigrations`
 - type hints + PEP8
 - run ruff from the project root, not from inside your app folder
+## Events Sprint 1 (2.2, 2.3)
+
+Events API: `/api/v1/events/events/`, `registrations/`, `waitlist/`; Swagger: `/api/docs/`.
+CRUD, date/category filters, register/cancel/rejoin, full-event waitlist, participants,
+upcoming (7 days), own registrations and organized events. Check-in requires the
+organizer/admin and an event that has started. Registration is student-only;
+organizers may cancel participant registrations. HTML routes remain frozen for compatibility.
+Sprint 0 Events models are already merged. Parent-row locks and service rules are preserved.
+
+Correction: PR #18 was merged as 46ad929. Its own changes are reverted in this branch,
+without rewriting main or removing teammates' later commits. Original work is preserved
+in backup/tutoring-sprint1-4548f38. Review the revert before merging this PR.
 
 ## Shared notifications and language (0.9, 0.10)
 

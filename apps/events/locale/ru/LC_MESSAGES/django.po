@@ -1,0 +1,62 @@
+#
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "Volunteering"
+msgstr "Волонтёрство"
+
+msgid "Holidays"
+msgstr "Праздники"
+
+msgid "Academic Events"
+msgstr "Учебные мероприятия"
+
+msgid "Campus Activities"
+msgstr "Мероприятия кампуса"
+
+msgid "Choose a future date and time."
+msgstr "Выберите будущую дату и время."
+
+msgid "Capacity cannot be below the participant count."
+msgstr "Вместимость не может быть меньше числа участников."
+
+msgid "You are already registered for this event."
+msgstr "Вы уже зарегистрированы на это мероприятие."
+
+msgid "Registration is closed because this event has started."
+msgstr "Регистрация закрыта: мероприятие уже началось."
+
+msgid "This event is full."
+msgstr "Свободных мест нет."
+
+msgid "Only students may register for events."
+msgstr "Только студенты могут регистрироваться на мероприятия."
+
+msgid "Waitlist requires a full upcoming event."
+msgstr "Очередь доступна только для будущего мероприятия без свободных мест."
+
+msgid "You are already on the waitlist."
+msgstr "Вы уже в очереди ожидания."
+
+msgid "Check-in is available only after the event starts."
+msgstr "Отметка посещения доступна после начала мероприятия."
+
+msgid "hosting club"
+msgstr "клуб-организатор"
+
+msgid "reminder sent at"
+msgstr "время отправки напоминания"
+
+msgid "attended"
+msgstr "посетил"
+
+msgid "position"
+msgstr "позиция"
+
+msgid "Waitlist entry"
+msgstr "Запись очереди"
+
+msgid "Waitlist entries"
+msgstr "Записи очереди"

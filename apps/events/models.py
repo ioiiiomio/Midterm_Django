@@ -13,10 +13,10 @@ class Event(AbstractBaseModel):
     """A campus activity owned by its organizer."""
 
     class Category(models.TextChoices):
-        VOLUNTEERING = "volunteering", "Volunteering"
-        HOLIDAYS = "holidays", "Holidays"
-        ACADEMIC = "academic", "Academic Events"
-        CAMPUS = "campus", "Campus Activities"
+        VOLUNTEERING = "volunteering", _("Volunteering")
+        HOLIDAYS = "holidays", _("Holidays")
+        ACADEMIC = "academic", _("Academic Events")
+        CAMPUS = "campus", _("Campus Activities")
 
     title = models.CharField(max_length=200)
     description = models.TextField()
@@ -69,13 +69,15 @@ class Event(AbstractBaseModel):
         previous = Event.objects.filter(pk=self.pk).first() if self.pk else None
         if self.date and (previous is None or self.date != previous.date):
             if self.date <= timezone.now():
-                raise ValidationError({"date": "Choose a future date and time."})
+                raise ValidationError({"date": _("Choose a future date and time.")})
         if self.pk and self.capacity is not None and self.capacity < self.registration_count:
-            raise ValidationError({"capacity": "Capacity cannot be below the participant count."})
+            raise ValidationError(
+                {"capacity": _("Capacity cannot be below the participant count.")}
+            )
 
     @property
     def registration_count(self) -> int:
-        return self.registrations.filter(deleted_at__isnull=True).count()
+        return self.registrations.active().count()
 
     @property
     def available_spots(self) -> int:
