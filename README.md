@@ -121,6 +121,7 @@ Demo data for tutoring (local only):
 python manage.py seed_tutoring
 ```
 It prints demo account emails and their shared password (`--password` to choose another one). You get an admin, three tutors, two students, open / nearly full / cancelled sessions and a finished session with a review.
+The accounts are email-verified, so they can log in to the API right away (`POST /api/v1/users/auth/login/` with the email and the password) and use Swagger's Authorize button.
 
 ## API (endterm)
 
@@ -156,6 +157,13 @@ Tutoring validation and permission messages have EN, RU and KK `.po` / `.mo` cat
 Automatic selection of a JWT user's language depends on the team lead's task 0.9.
 Redis caching, the shared `@rate_limit` integration (book/cancel 5/m, review create 3/m),
 and notification tasks belong to Sprint 2 tasks 5.4 / 5.5; `tasks.py` reserves that module.
+
+Translations (EPIC 5.6): `apps/tutoring/tests/test_translations.py` scans the app code for every
+`gettext` message and fails if one is missing from, or untranslated in, the compiled EN / RU / KK
+catalogs (so a forgotten `compilemessages` is caught), and checks that booking, session, review
+and permission errors come back in the active language. Email templates wait for task 5.5.
+All ten midterm HTML test scenarios have an API equivalent in `tests/test_api.py`; the old HTML
+tests stay in `tests/test_legacy.py` because the legacy pages are still served.
 
 Tests: `python manage.py test apps.tutoring`. Real concurrency tests run on PostgreSQL;
 SQLite skips them because it does not support `select_for_update`. Run the full suite with
