@@ -10,6 +10,7 @@ from .validators import validate_file_extension, validate_file_size
 
 
 class SubjectSerializer(serializers.ModelSerializer):
+    """Shared study subject (used by library and tutoring)."""
     class Meta:
         model = Subject
         fields = ("id", "name", "description", "created_at", "updated_at")
@@ -17,6 +18,7 @@ class SubjectSerializer(serializers.ModelSerializer):
 
 
 class ResourceSerializer(serializers.ModelSerializer):
+    """Study resource. The file is write-only, so no public file link is ever returned."""
     file = serializers.FileField(
         write_only=True,
         validators=[validate_file_extension, validate_file_size],
@@ -77,6 +79,7 @@ class ResourceSerializer(serializers.ModelSerializer):
 
 
 class BookmarkSerializer(serializers.ModelSerializer):
+    """A bookmark of the current user, with the full resource inside."""
     resource_detail = ResourceSerializer(source="resource", read_only=True)
 
     class Meta:
