@@ -1,5 +1,6 @@
 from typing import Any
 
+from django.db import transaction
 from django.db.models import Exists, F, OuterRef, QuerySet
 from django.http import FileResponse, Http404
 from django.utils.translation import gettext_lazy as _
@@ -21,6 +22,7 @@ from .cache import count_download, get_popular_ids, get_subjects
 from .models import Bookmark, Resource
 from .permissions import CanUploadResource, IsBookmarkOwner, IsUploaderOrAdmin
 from .serializers import BookmarkSerializer, ResourceSerializer, SubjectSerializer
+from .tasks import process_uploaded_file
 
 
 class ResourceViewSet(SoftDeleteModelViewSet):
@@ -70,7 +72,17 @@ class ResourceViewSet(SoftDeleteModelViewSet):
         return super().create(request, *args, **kwargs)
 
     def perform_create(self, serializer: ResourceSerializer) -> None:
-        serializer.save(uploader=self.request.user)
+        resource = serializer.save(uploader=self.request.user)
+        # check the real file type in the background, after the row is saved
+        transaction.on_commit(lambda: process_uploaded_file.delay(resource.pk))
+
+    def perform_update(self, serializer: ResourceSerializer) -> None:
+        if "file" not in serializer.validated_data:
+            serializer.save()
+            return
+        # a new file must be checked again, like a new upload
+        resource = serializer.save(file_size=None, page_count=None)
+        transaction.on_commit(lambda: process_uploaded_file.delay(resource.pk))
 
     @extend_schema(
         parameters=[
@@ -159,7 +171,7 @@ class ResourceViewSet(SoftDeleteModelViewSet):
         subject_id = request.query_params.get("subject", "").strip()
         ids = get_popular_ids(int(subject_id) if subject_id.isdigit() else None)
         resources = {resource.pk: resource for resource in self.get_queryset().filter(pk__in=ids)}
-        # keep the popularity order; resources deleted since the list was built are skipped
+        # Keep the popularity order; resources deleted since the list was built are skipped
         ordered = [resources[pk] for pk in ids if pk in resources]
         serializer = self.get_serializer(ordered, many=True)
         return Response(serializer.data)
