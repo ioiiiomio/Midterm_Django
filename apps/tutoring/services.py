@@ -47,23 +47,38 @@ def book_session(student: User, session_id: int) -> Booking:
     booking.status = Booking.Status.CONFIRMED
     booking.deleted_at = None
     clean_and_save(booking)
+    from apps.tutoring.tasks import send_booking_confirmation
+
+    transaction.on_commit(lambda: send_booking_confirmation.delay(booking.pk))
     return booking
 
 
 @transaction.atomic
 def cancel_session(session_id: int, *, delete: bool = False) -> TutoringSession:
     session = TutoringSession.objects.select_for_update().get(pk=session_id)
+    booking_ids = list(
+        session.bookings.active()
+        .filter(status=Booking.Status.CONFIRMED)
+        .values_list("pk", flat=True)
+    )
     if session.starts_at <= timezone.now():
         if delete:
             session.soft_delete()
             return session
         raise ValidationError(_("Sessions that have already started cannot be cancelled."))
+    was_cancelled = session.is_cancelled
     session.is_cancelled = True
     clean_and_save(session)
     session.bookings.active().filter(status=Booking.Status.CONFIRMED).update(
         status=Booking.Status.CANCELLED,
         updated_at=timezone.now(),
     )
+    if booking_ids and not was_cancelled:
+        from apps.tutoring.tasks import notify_students_session_cancelled
+
+        transaction.on_commit(
+            lambda: notify_students_session_cancelled.delay(session.pk, booking_ids)
+        )
     if delete:
         session.soft_delete()
     return session

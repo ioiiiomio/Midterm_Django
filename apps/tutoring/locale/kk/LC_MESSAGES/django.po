@@ -87,3 +87,27 @@ msgstr "Сабақ басталғаннан кейін жазылудан бас
 
 msgid "A review's booking cannot be changed."
 msgstr "Пікірге қатысты сабаққа жазылуды өзгертуге болмайды."
+
+msgid "Tutoring booking confirmed"
+msgstr "Сабаққа жазылу расталды"
+
+msgid "Hello, %(name)s!\n\nYour tutoring session \"%(title)s\" is confirmed for %(starts_at)s."
+msgstr "Сәлеметсіз бе, %(name)s!\n\n«%(title)s» сабағына жазылуыңыз %(starts_at)s уақытына расталды."
+
+msgid "Tutoring session cancelled"
+msgstr "Сабақтан бас тартылды"
+
+msgid "Hello, %(name)s!\n\nThe tutoring session \"%(title)s\" scheduled for %(starts_at)s has been cancelled."
+msgstr "Сәлеметсіз бе, %(name)s!\n\n%(starts_at)s уақытына жоспарланған «%(title)s» сабағы тоқтатылды."
+
+msgid "Tutoring session reminder"
+msgstr "Сабақ туралы еске салу"
+
+msgid "Hello, %(name)s!\n\nReminder: your tutoring session \"%(title)s\" starts at %(starts_at)s."
+msgstr "Сәлеметсіз бе, %(name)s!\n\nЕске саламыз: «%(title)s» сабағы %(starts_at)s басталады."
+
+msgid "Share your tutoring review"
+msgstr "Сабақ туралы пікір қалдырыңыз"
+
+msgid "Hello, %(name)s!\n\nYour tutoring session \"%(title)s\" has ended. Please leave a review."
+msgstr "Сәлеметсіз бе, %(name)s!\n\n«%(title)s» сабағы аяқталды. Пікір қалдыруыңызды сұраймыз."

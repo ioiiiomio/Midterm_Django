@@ -229,6 +229,13 @@ CELERY_BEAT_SCHEDULE = {
     "clubs-expire-stale-join-requests": {
         "task": "apps.clubs.tasks.expire_stale_join_requests",
         "schedule": crontab(hour=3, minute=30),
+    "tutoring-send-session-reminders": {
+        "task": "apps.tutoring.tasks.send_session_reminders",
+        "schedule": crontab(minute="*/10"),
+    },
+    "tutoring-request-reviews": {
+        "task": "apps.tutoring.tasks.request_reviews",
+        "schedule": crontab(minute=0),
     },
 }
 

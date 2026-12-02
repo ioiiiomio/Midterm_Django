@@ -1,12 +1,25 @@
 # CHANGELOG
 
-## 1.16.0 - 02.12.2026 - Sprint 2: clubs Redis caching, rate limits, and Celery tasks (3.4 / 3.5)
+## 1.17.0 - 02.12.2026 - Sprint 2: clubs Redis caching, rate limits, and Celery tasks (3.4 / 3.5)
 ### Added
 - clubs: Redis caching in `apps/clubs/cache.py` for club lists (`clubs:list:<params>`, 5 min TTL) and member counts (`clubs:members_count:<id>`, 5 min TTL) with immediate invalidation on create, update, delete, approve, kick, leave, and presidency transfer
 - clubs: `@rate_limit` decorators on club join (`5/m`), club leave (`5/m`), club creation (`10/m`), and announcement creation (`10/m`)
 - clubs: Celery tasks in `apps/clubs/tasks.py` (`notify_president_new_request`, `notify_applicant_decision`, `broadcast_announcement`, and daily `expire_stale_join_requests` for 14-day-old pending requests) triggered via `transaction.on_commit`
 - clubs: daily `clubs-expire-stale-join-requests` schedule entry in `CELERY_BEAT_SCHEDULE`
 - clubs: unit tests for Redis caching/invalidation, `429` rate limits, and all four Celery tasks
+
+## 1.16.0 - 02.12.2026 - Sprint 2: library Redis and Celery
+### Added
+- library: Redis cache for the subject list (1 h) and the popular list (25 h)
+- library: download counter in Redis (`INCR`), saved to the DB nightly
+- library: rate limits, upload 10/m and download 20/m per user
+- library: Celery tasks `process_uploaded_file`, `notify_subject_bookmarkers`, `send_library_email`
+- library: periodic tasks `recompute_popular_resources` (02:00) and `purge_deleted_resource_files` (03:30)
+- library: `file_size` and `page_count` on `Resource`
+- requirements: `pypdf` for PDF page counting
+
+### Fixed
+- library: `Resource` verbose name is translatable
 
 ## 1.15.0 - 02.12.2026 - Sprint 1: library fixes
 ### Changed
@@ -232,4 +245,3 @@ Integration of all apps after merging events, clubs, library and tutoring.
 - README and CHANGELOG
 - project structure from HW1
 - ruff linting
-
