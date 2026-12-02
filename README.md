@@ -187,6 +187,33 @@ In Swagger: call `auth/login/`, copy `access`, click **Authorize**, paste the to
 
 Every endpoint needs a login by default (`IsAuthenticated`). To open one, set `permission_classes` on the ViewSet or action.
 
+### Clubs Sprint 1 & 2 (EPIC 3.2 – 3.5)
+
+The clubs API is registered at `/api/v1/clubs/`:
+
+| Resource | Endpoints and actions |
+|---|---|
+| `clubs/` | CRUD (`SoftDeleteModelViewSet`); `?q=<text>&category=<cat>`; `<id>/join/`, `<id>/leave/`, `<id>/transfer_presidency/` (POST); `<id>/members/`, `<id>/pending_requests/`, `my_clubs/` (GET) |
+| `memberships/` | list, retrieve, destroy (kick, president/admin only); `<id>/approve/`, `<id>/reject/`, `<id>/change_role/` (POST) |
+| `announcements/` | CRUD (`SoftDeleteModelViewSet`), filtered by `?club=<id>`; only approved members read, only officers/president/admin post |
+
+**Redis keys, TTLs, and rate limits:**
+
+| Key / Decorator | TTL / Rate | Why |
+|---|---|---|
+| `clubs:list:<params>` | 300 s (5 min) | Caches filtered/paginated club directory responses; invalidated via `invalidate_prefix("clubs:list")` on club create, update, delete, membership changes, or presidency transfer |
+| `clubs:members_count:<id>` | 300 s (5 min) | Caches approved member count per club; invalidated immediately on `approve`, `kick` (`destroy`), `leave`, club creation, and deletion |
+| `@rate_limit("user", "5/m")` on `join` & `leave` | 5 req / min | Prevents join/leave spam against a club president |
+| `@rate_limit("user", "10/m")` on `clubs` create & `announcements` create | 10 req / min | Caps club creation and announcement broadcasts per user |
+
+**Celery tasks (`apps/clubs/tasks.py`):**
+- `notify_president_new_request(membership_id)`: notifies the club president when a student submits or re-submits a join request.
+- `notify_applicant_decision(membership_id)`: notifies the applicant when their join request is approved or rejected.
+- `broadcast_announcement(announcement_id)`: notifies all approved members when a new announcement is posted.
+- `expire_stale_join_requests()`: daily periodic task (`CELERY_BEAT_SCHEDULE`, 03:30 Asia/Almaty) that marks `PENDING` requests older than 14 days as `EXPIRED` and notifies each applicant.
+
+Tests: `python manage.py test apps.clubs`.
+
 ### Adding your ViewSets
 
 Every app has the same files:

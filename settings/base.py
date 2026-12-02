@@ -9,9 +9,11 @@ https://docs.djangoproject.com/en/4.2/topics/settings/
 For the full list of settings and their values, see
 https://docs.djangoproject.com/en/4.2/ref/settings/
 """
+
 from datetime import timedelta
 from pathlib import Path
 
+from celery.schedules import crontab
 from django.utils.translation import gettext_lazy as _
 
 from settings.conf import *
@@ -156,9 +158,7 @@ REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": (
         "rest_framework_simplejwt.authentication.JWTAuthentication",
     ),
-    "DEFAULT_PERMISSION_CLASSES": (
-        "rest_framework.permissions.IsAuthenticated",
-    ),
+    "DEFAULT_PERMISSION_CLASSES": ("rest_framework.permissions.IsAuthenticated",),
     "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
     "PAGE_SIZE": 20,
     "DEFAULT_FILTER_BACKENDS": (
@@ -225,7 +225,12 @@ CELERY_RESULT_EXPIRES = 24 * 60 * 60
 #     "task": "apps.events.tasks.send_event_reminders",
 #     "schedule": crontab(minute="*/15"),  # reminders go out 24 h before start
 # },
-CELERY_BEAT_SCHEDULE = {}
+CELERY_BEAT_SCHEDULE = {
+    "clubs-expire-stale-join-requests": {
+        "task": "apps.clubs.tasks.expire_stale_join_requests",
+        "schedule": crontab(hour=3, minute=30),
+    },
+}
 
 
 # Email

@@ -13,8 +13,16 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.viewsets import GenericViewSet
 
+from apps.abstracts.cache import make_key, params_part
 from apps.abstracts.permissions import is_admin
+from apps.abstracts.ratelimit import rate_limit
 from apps.abstracts.viewsets import SoftDeleteModelViewSet
+from apps.clubs.cache import (
+    CLUB_LIST_TTL,
+    invalidate_club_lists,
+    invalidate_members_count,
+    safe_cache_get_or_set,
+)
 from apps.clubs.models import Club, ClubAnnouncement, Membership
 from apps.clubs.permissions import (
     IsClubMember,
@@ -27,6 +35,11 @@ from apps.clubs.serializers import (
     ClubSerializer,
     MembershipSerializer,
     TransferPresidencySerializer,
+)
+from apps.clubs.tasks import (
+    broadcast_announcement,
+    notify_applicant_decision,
+    notify_president_new_request,
 )
 
 
@@ -81,10 +94,26 @@ class ClubViewSet(SoftDeleteModelViewSet):
 
     @extend_schema(parameters=[OpenApiParameter("q", str), OpenApiParameter("category", str)])
     def list(self, request: Request, *args: object, **kwargs: object) -> Response:
-        return super().list(request, *args, **kwargs)
+        params = {
+            "q": request.query_params.get("q", "").strip(),
+            "category": request.query_params.get("category", "").strip(),
+            "page": request.query_params.get("page", "1").strip() or "1",
+        }
+        key = make_key("clubs", "list", params_part(params))
+        payload = safe_cache_get_or_set(
+            key,
+            lambda: super(ClubViewSet, self).list(request, *args, **kwargs).data,
+            CLUB_LIST_TTL,
+        )
+        return Response(payload)
+
+    @rate_limit("user", "10/m")
+    def create(self, request: Request, *args: object, **kwargs: object) -> Response:
+        return super().create(request, *args, **kwargs)
 
     @extend_schema(request=None, responses={200: MembershipSerializer, 201: MembershipSerializer})
     @action(detail=True, methods=["post"])
+    @rate_limit("user", "5/m")
     @transaction.atomic
     def join(self, request: Request, pk: int | None = None) -> Response:
         club = self.get_object()
@@ -94,6 +123,8 @@ class ClubViewSet(SoftDeleteModelViewSet):
 
         if membership is None:
             membership = Membership.objects.create(club=club, user=request.user)
+            membership_id = membership.pk
+            transaction.on_commit(lambda: notify_president_new_request.delay(membership_id))
             return Response(MembershipSerializer(membership).data, status=status.HTTP_201_CREATED)
 
         if membership.deleted_at is not None:
@@ -104,10 +135,14 @@ class ClubViewSet(SoftDeleteModelViewSet):
             membership.save(
                 update_fields=["deleted_at", "status", "role", "joined_at", "updated_at"]
             )
+            membership_id = membership.pk
+            transaction.on_commit(lambda: notify_president_new_request.delay(membership_id))
             return Response(MembershipSerializer(membership).data, status=status.HTTP_200_OK)
 
         if membership.can_reapply():
             membership.reapply()
+            membership_id = membership.pk
+            transaction.on_commit(lambda: notify_president_new_request.delay(membership_id))
             return Response(MembershipSerializer(membership).data, status=status.HTTP_200_OK)
 
         if membership.status == Membership.Status.REJECTED:
@@ -129,15 +164,26 @@ class ClubViewSet(SoftDeleteModelViewSet):
             status=Membership.Status.APPROVED,
             role=Membership.Role.PRESIDENT,
         )
+        invalidate_club_lists()
+        invalidate_members_count(club.pk)
+
+    @transaction.atomic
+    def perform_update(self, serializer: ClubSerializer) -> None:
+        super().perform_update(serializer)
+        invalidate_club_lists()
 
     @transaction.atomic
     def perform_destroy(self, instance: Club) -> None:
+        club_id = instance.pk
         instance.soft_delete()
         instance.memberships.active().update(deleted_at=timezone.now())
         instance.announcements.active().update(deleted_at=timezone.now())
+        invalidate_club_lists()
+        invalidate_members_count(club_id)
 
     @extend_schema(request=None, responses={200: MembershipSerializer})
     @action(detail=True, methods=["post"])
+    @rate_limit("user", "5/m")
     @transaction.atomic
     def leave(self, request: Request, pk: int | None = None) -> Response:
         club = self.get_object()
@@ -155,6 +201,8 @@ class ClubViewSet(SoftDeleteModelViewSet):
         membership.status = Membership.Status.LEFT
         membership.role = Membership.Role.MEMBER
         membership.save(update_fields=["status", "role", "updated_at"])
+        invalidate_members_count(club.pk)
+        invalidate_club_lists()
         return Response(MembershipSerializer(membership).data)
 
     @extend_schema(responses=MembershipSerializer(many=True))
@@ -221,12 +269,13 @@ class ClubViewSet(SoftDeleteModelViewSet):
 
         club.president_id = new_president_id
         club.save(update_fields=["president", "updated_at"])
+        invalidate_club_lists()
 
         return Response(ClubSerializer(self.get_queryset().get(pk=club.pk)).data)
 
     @action(detail=False, methods=["get"])
     def my_clubs(self, request: Request) -> Response:
-        return self.list(request)
+        return super().list(request)
 
     def _paginated(self, queryset: QuerySet, serializer_class: type) -> Response:
         page = self.paginate_queryset(queryset)
@@ -295,7 +344,10 @@ class MembershipViewSet(
             raise ValidationError(
                 {"detail": _("The club president cannot be kicked. Transfer presidency first.")},
             )
+        club_id = instance.club_id
         instance.soft_delete()
+        invalidate_members_count(club_id)
+        invalidate_club_lists()
 
     @extend_schema(request=None, responses=MembershipSerializer)
     @action(detail=True, methods=["post"])
@@ -309,6 +361,10 @@ class MembershipViewSet(
         membership.role = Membership.Role.MEMBER
         membership.joined_at = timezone.now()
         membership.save(update_fields=["status", "role", "joined_at", "updated_at"])
+        invalidate_members_count(membership.club_id)
+        invalidate_club_lists()
+        membership_id = membership.pk
+        transaction.on_commit(lambda: notify_applicant_decision.delay(membership_id))
         return Response(MembershipSerializer(membership).data)
 
     @extend_schema(request=None, responses=MembershipSerializer)
@@ -321,6 +377,8 @@ class MembershipViewSet(
 
         membership.status = Membership.Status.REJECTED
         membership.save(update_fields=["status", "updated_at"])
+        membership_id = membership.pk
+        transaction.on_commit(lambda: notify_applicant_decision.delay(membership_id))
         return Response(MembershipSerializer(membership).data)
 
     @extend_schema(request=ChangeRoleSerializer, responses=MembershipSerializer)
@@ -387,6 +445,10 @@ class ClubAnnouncementViewSet(SoftDeleteModelViewSet):
     def list(self, request: Request, *args: object, **kwargs: object) -> Response:
         return super().list(request, *args, **kwargs)
 
+    @rate_limit("user", "10/m")
+    def create(self, request: Request, *args: object, **kwargs: object) -> Response:
+        return super().create(request, *args, **kwargs)
+
     @transaction.atomic
     def perform_create(self, serializer: ClubAnnouncementSerializer) -> None:
         club = serializer.validated_data["club"]
@@ -403,4 +465,6 @@ class ClubAnnouncementViewSet(SoftDeleteModelViewSet):
         )
         if not is_leader:
             raise PermissionDenied(_("Permission denied"))
-        serializer.save(author=self.request.user)
+        announcement = serializer.save(author=self.request.user)
+        announcement_id = announcement.pk
+        transaction.on_commit(lambda: broadcast_announcement.delay(announcement_id))

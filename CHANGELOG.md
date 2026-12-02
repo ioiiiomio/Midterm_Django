@@ -1,5 +1,13 @@
 # CHANGELOG
 
+## 1.16.0 - 02.12.2026 - Sprint 2: clubs Redis caching, rate limits, and Celery tasks (3.4 / 3.5)
+### Added
+- clubs: Redis caching in `apps/clubs/cache.py` for club lists (`clubs:list:<params>`, 5 min TTL) and member counts (`clubs:members_count:<id>`, 5 min TTL) with immediate invalidation on create, update, delete, approve, kick, leave, and presidency transfer
+- clubs: `@rate_limit` decorators on club join (`5/m`), club leave (`5/m`), club creation (`10/m`), and announcement creation (`10/m`)
+- clubs: Celery tasks in `apps/clubs/tasks.py` (`notify_president_new_request`, `notify_applicant_decision`, `broadcast_announcement`, and daily `expire_stale_join_requests` for 14-day-old pending requests) triggered via `transaction.on_commit`
+- clubs: daily `clubs-expire-stale-join-requests` schedule entry in `CELERY_BEAT_SCHEDULE`
+- clubs: unit tests for Redis caching/invalidation, `429` rate limits, and all four Celery tasks
+
 ## 1.15.0 - 02.12.2026 - Sprint 1: library fixes
 ### Changed
 - library: every permission class has both `has_permission` and `has_object_permission`

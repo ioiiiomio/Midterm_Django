@@ -1,13 +1,24 @@
 from datetime import timedelta
 
+from django.core import mail
 from django.urls import reverse
 from django.utils import timezone
+from redis.exceptions import RedisError
 from rest_framework import status
 from rest_framework.response import Response
 from rest_framework.test import APIClient, APITestCase
 
+from apps.abstracts.cache import invalidate_prefix, make_key
+from apps.abstracts.testing import ClearRateLimitsMixin, RedisTestMixin
+from apps.clubs.cache import get_cached_members_count
 from apps.clubs.models import Club, ClubAnnouncement, Membership
-from apps.users.models import User
+from apps.clubs.tasks import (
+    broadcast_announcement,
+    expire_stale_join_requests,
+    notify_applicant_decision,
+    notify_president_new_request,
+)
+from apps.users.models import Notification, User
 
 
 PASSWORD = "Campus-Hub-2026!"
@@ -23,10 +34,16 @@ def make_user(email: str, **kwargs: object) -> User:
     )
 
 
-class ClubsAPITestCase(APITestCase):
+class ClubsAPITestCase(ClearRateLimitsMixin, APITestCase):
     """A club created through the DRF API by its president, and one more student."""
 
     def setUp(self) -> None:
+        super().setUp()
+        try:
+            invalidate_prefix("clubs:")
+        except RedisError:
+            pass
+
         self.president = make_user("president@kbtu.kz")
         self.student = make_user("student@kbtu.kz")
         self.api = APIClient()
@@ -214,3 +231,163 @@ class AnnouncementTests(ClubsAPITestCase):
             format="json",
         )
         self.assertEqual(response.status_code, status.HTTP_405_METHOD_NOT_ALLOWED)
+
+
+class RedisCacheAndRateLimitTests(RedisTestMixin, ClubsAPITestCase):
+    def test_club_list_cached_and_invalidated_on_create(self) -> None:
+        url = reverse("clubs:club-list")
+        first = self.api.get(url)
+        self.assertEqual(first.status_code, status.HTTP_200_OK)
+
+        with self.assertNumQueries(0):
+            second = self.api.get(url)
+        self.assertEqual(second.data, first.data)
+
+        self.api.force_authenticate(user=self.president)
+        create_res = self.api.post(
+            url,
+            {"name": "Robotics Club", "description": "Robots", "category": "science"},
+            format="json",
+        )
+        self.assertEqual(create_res.status_code, status.HTTP_201_CREATED)
+
+        third = self.api.get(url)
+        results = third.data.get("results", third.data)
+        self.assertEqual(len(results), 2)
+
+    def test_members_count_cache_updates_on_approve_kick_and_leave(self) -> None:
+        self.assertEqual(get_cached_members_count(self.club.pk), 1)
+        with self.assertNumQueries(0):
+            self.assertEqual(get_cached_members_count(self.club.pk), 1)
+
+        self.join()
+        self.decide("approve")
+        self.assertEqual(get_cached_members_count(self.club.pk), 2)
+
+        self.api.post(reverse("clubs:club-leave", args=[self.club.pk]))
+        self.assertEqual(get_cached_members_count(self.club.pk), 1)
+
+        self.join()
+        self.decide("approve")
+        self.assertEqual(get_cached_members_count(self.club.pk), 2)
+
+        self.api.force_authenticate(user=self.president)
+        kick_res = self.api.delete(
+            reverse("clubs:membership-detail", args=[self.membership().pk]),
+        )
+        self.assertEqual(kick_res.status_code, status.HTTP_204_NO_CONTENT)
+        self.assertEqual(get_cached_members_count(self.club.pk), 1)
+        self.assertEqual(
+            make_key("clubs", "members_count", self.club.pk),
+            f"clubs:members_count:{self.club.pk}",
+        )
+
+    def test_join_rate_limit_returns_429_on_sixth_request(self) -> None:
+        for _ in range(5):
+            self.join()
+        sixth = self.join()
+        self.assertEqual(sixth.status_code, status.HTTP_429_TOO_MANY_REQUESTS)
+        self.assertIn("Retry-After", sixth.headers)
+
+    def test_create_club_rate_limit_returns_429_on_eleventh_request(self) -> None:
+        self.api.force_authenticate(user=self.president)
+        url = reverse("clubs:club-list")
+        for idx in range(9):
+            res = self.api.post(
+                url,
+                {"name": f"Club {idx}", "description": "Desc", "category": "social"},
+                format="json",
+            )
+            self.assertEqual(res.status_code, status.HTTP_201_CREATED)
+
+        eleventh = self.api.post(
+            url,
+            {"name": "Club Overflow", "description": "Desc", "category": "social"},
+            format="json",
+        )
+        self.assertEqual(eleventh.status_code, status.HTTP_429_TOO_MANY_REQUESTS)
+
+
+class CeleryTaskTests(ClubsAPITestCase):
+    def test_notify_president_new_request(self) -> None:
+        self.join()
+        mail.outbox.clear()
+
+        notify_president_new_request(self.membership().pk)
+
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(mail.outbox[0].to, [self.president.email])
+        self.assertTrue(
+            Notification.objects.filter(
+                user=self.president,
+                kind=Notification.Kind.CLUBS,
+            ).exists()
+        )
+
+    def test_notify_applicant_decision_for_approve_and_reject(self) -> None:
+        self.join()
+        self.decide("approve")
+        mail.outbox.clear()
+
+        notify_applicant_decision(self.membership().pk)
+
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(mail.outbox[0].to, [self.student.email])
+        self.assertIn("approved", mail.outbox[0].subject.lower())
+
+    def test_broadcast_announcement_notifies_approved_members_only(self) -> None:
+        other_student = make_user("pending@kbtu.kz")
+        Membership.objects.create(
+            club=self.club,
+            user=other_student,
+            status=Membership.Status.PENDING,
+        )
+        self.join()
+        self.decide("approve")
+
+        announcement = ClubAnnouncement.objects.create(
+            club=self.club,
+            author=self.president,
+            title="Tournament",
+            body="Friday at 18:00",
+        )
+        mail.outbox.clear()
+
+        broadcast_announcement(announcement.pk)
+
+        recipients = {email for msg in mail.outbox for email in msg.to}
+        self.assertEqual(recipients, {self.president.email, self.student.email})
+        self.assertNotIn(other_student.email, recipients)
+
+    def test_expire_stale_join_requests_expires_15_day_old_only(self) -> None:
+        fresh_student = make_user("fresh@kbtu.kz")
+        stale_membership = Membership.objects.create(
+            club=self.club,
+            user=self.student,
+            status=Membership.Status.PENDING,
+        )
+        fresh_membership = Membership.objects.create(
+            club=self.club,
+            user=fresh_student,
+            status=Membership.Status.PENDING,
+        )
+        Membership.objects.filter(pk=stale_membership.pk).update(
+            updated_at=timezone.now() - timedelta(days=15)
+        )
+        mail.outbox.clear()
+
+        expired_count = expire_stale_join_requests()
+
+        self.assertEqual(expired_count, 1)
+        stale_membership.refresh_from_db()
+        fresh_membership.refresh_from_db()
+        self.assertEqual(stale_membership.status, Membership.Status.EXPIRED)
+        self.assertEqual(fresh_membership.status, Membership.Status.PENDING)
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(mail.outbox[0].to, [self.student.email])
+        self.assertTrue(
+            Notification.objects.filter(
+                user=self.student,
+                kind=Notification.Kind.CLUBS,
+            ).exists()
+        )
