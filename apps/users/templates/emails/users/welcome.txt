@@ -1,0 +1,4 @@
+{% load i18n %}{% translate "Welcome to KBTU CampusHub" %}
+{% blocktranslate trimmed with name=user.first_name %}Hello, {{ name }}!{% endblocktranslate %}
+
+{% blocktranslate trimmed %}Your email is confirmed. You can now join events and clubs, find tutors and use the library.{% endblocktranslate %}

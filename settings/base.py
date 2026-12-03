@@ -58,6 +58,8 @@ INSTALLED_APPS = DJANGO_DEFAULT_APPS + THIRD_PARTY_APPS + PROJECT_APPS
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
+    # ?lang= > user's preferred_language (JWT or session) > Accept-Language > en
+    "apps.abstracts.middleware.UserLanguageMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
@@ -167,6 +169,8 @@ REST_FRAMEWORK = {
         "rest_framework.filters.OrderingFilter",
     ),
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+    # every error is {"detail": ..., "code": ...}; 400s add "errors" per field
+    "EXCEPTION_HANDLER": "apps.abstracts.exceptions.campus_exception_handler",
 }
 
 SIMPLE_JWT = {
@@ -226,6 +230,21 @@ CELERY_RESULT_EXPIRES = 24 * 60 * 60
 #     "schedule": crontab(minute="*/15"),  # reminders go out 24 h before start
 # },
 CELERY_BEAT_SCHEDULE = {
+    # abstracts: heartbeat; no abstracts:ping:last key in Redis = beat or worker is down
+    "abstracts-ping": {
+        "task": "abstracts.ping",
+        "schedule": crontab(minute="*/10"),
+    },
+    # users: an account is unconfirmed for 72 h at most; once a day at night is enough
+    "users-purge-unverified": {
+        "task": "apps.users.tasks.purge_unverified_users",
+        "schedule": crontab(hour=3, minute=0),
+    },
+    # users: old read notifications are only history; weekly keeps the table small
+    "users-purge-old-read-notifications": {
+        "task": "apps.users.tasks.purge_old_read_notifications",
+        "schedule": crontab(hour=4, minute=0, day_of_week="sunday"),
+    },
     "library-recompute-popular-resources": {
         "task": "apps.library.tasks.recompute_popular_resources",
         "schedule": crontab(hour=2, minute=0),

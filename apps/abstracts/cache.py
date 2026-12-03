@@ -36,6 +36,10 @@ def get_or_set(key: str, producer: Callable[[], Any], timeout: int) -> Any:
     return cache.get_or_set(key, producer, timeout)
 
 
+# the name used in the endterm task list (0.5)
+cache_get_or_set = get_or_set
+
+
 def invalidate(key: str) -> None:
     cache.delete(key)
 

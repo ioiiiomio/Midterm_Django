@@ -1,6 +1,7 @@
 # Register your models here.
 from django.contrib.admin import ModelAdmin, register
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
+from django.utils.translation import gettext_lazy as _
 
 from apps.users.models import Notification, StudentProfile, User
 
@@ -49,7 +50,7 @@ class UserAdmin(BaseUserAdmin):
     )
     fieldsets = (
         (
-            "General information",
+            _("General information"),
             {
                 "fields": (
                     "email",
@@ -62,11 +63,11 @@ class UserAdmin(BaseUserAdmin):
             },
         ),
         (
-            "Permissions",
+            _("Permissions"),
             {"fields": (("is_staff", "is_active", "is_superuser"), "groups", "user_permissions")},
         ),
         (
-            "Date and time information",
+            _("Date and time information"),
             {"fields": ("last_login", "created_at", "updated_at")},
         ),
     )
