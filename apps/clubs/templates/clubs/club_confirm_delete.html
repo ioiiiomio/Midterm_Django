@@ -1,15 +1,15 @@
 {% extends "base.html" %}
+{% load i18n %}
 
-{% block title %}Delete {{ club.name }}{% endblock %}
+{% block title %}{% blocktrans with name=club.name %}Delete {{ name }}{% endblocktrans %}{% endblock %}
 
 {% block content %}
-    <h2>Delete club</h2>
-    <p>Are you sure you want to delete <strong>{{ club.name }}</strong>?
-       All memberships will be deleted too. This can't be undone.</p>
+    <h2>{% trans "Delete club" %}</h2>
+    <p>{% blocktrans with name=club.name %}Are you sure you want to delete <strong>{{ name }}</strong>? All memberships will be deleted too. This can't be undone.{% endblocktrans %}</p>
 
     <form method="post">
         {% csrf_token %}
-        <button type="submit">Yes, delete</button>
-        <a href="{% url 'clubs:detail' club.pk %}">Cancel</a>
+        <button type="submit">{% trans "Yes, delete" %}</button>
+        <a href="{% url 'clubs:detail' club.pk %}">{% trans "Cancel" %}</a>
     </form>
 {% endblock %}
