@@ -245,17 +245,40 @@ CELERY_BEAT_SCHEDULE = {
         "task": "apps.users.tasks.purge_old_read_notifications",
         "schedule": crontab(hour=4, minute=0, day_of_week="sunday"),
     },
+    # library: moves Redis download counters to the DB and rebuilds the "popular"
+    # lists; nightly is enough because popularity doesn't need to be live
     "library-recompute-popular-resources": {
         "task": "apps.library.tasks.recompute_popular_resources",
         "schedule": crontab(hour=2, minute=0),
     },
+    # library: soft delete keeps a 30-day restore window; checking once a day is
+    # precise enough for a 30-day limit
     "library-purge-deleted-resource-files": {
         "task": "apps.library.tasks.purge_deleted_resource_files",
         "schedule": crontab(hour=3, minute=30),
     },
+    # clubs: requests expire after 14 days; a daily run is precise enough for that
     "clubs-expire-stale-join-requests": {
         "task": "apps.clubs.tasks.expire_stale_join_requests",
         "schedule": crontab(hour=3, minute=30),
+    },
+    # events: reminders go out ~24 h before start; every 15 min keeps them close
+    # to that, and reminder_sent_at makes repeated runs safe
+    "events-send-reminders": {
+        "task": "apps.events.tasks.send_event_reminders",
+        "schedule": crontab(minute="*/15"),
+    },
+    # tutoring: reminders for sessions starting within 1 h; every 10 min keeps the
+    # reminder close to "1 hour before", reminder_sent_at prevents duplicates
+    "tutoring-send-session-reminders": {
+        "task": "apps.tutoring.tasks.send_session_reminders",
+        "schedule": crontab(minute="*/10"),
+    },
+    # tutoring: ask for a review after a session ends; hourly is soon enough and
+    # review_requested_at makes sure each booking is asked once
+    "tutoring-request-reviews": {
+        "task": "apps.tutoring.tasks.request_reviews",
+        "schedule": crontab(minute=0),
     },
 }
 

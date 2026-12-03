@@ -31,6 +31,6 @@
         </div>
     {% else %}
         <h2>Welcome</h2>
-        <p><a href="{% url 'login' %}">Log in</a> or <a href="{% url 'users:register' %}">sign up</a> to continue.</p>
+        <p><a href="{% url 'users:login' %}">Log in</a> or <a href="{% url 'users:register' %}">sign up</a> to continue.</p>
     {% endif %}
 {% endblock %}
