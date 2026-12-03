@@ -89,14 +89,14 @@ class UploadTests(LibraryAPITestCase):
         payload = self.upload_payload(make_file("script.exe"))
         response = self.client.post(reverse(LIST_URL), payload, format="multipart")
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
-        self.assertIn("file", response.data)
+        self.assertIn("file", response.data["errors"])
 
     def test_deleted_subject_rejected(self) -> None:
         self.client.force_authenticate(user=self.tutor)
         self.subject.soft_delete()
         response = self.client.post(reverse(LIST_URL), self.upload_payload(), format="multipart")
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
-        self.assertIn("subject", response.data)
+        self.assertIn("subject", response.data["errors"])
 
 
 class EditDeleteTests(LibraryAPITestCase):

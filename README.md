@@ -83,6 +83,12 @@ docker compose down          # stop
 docker compose down -v       # stop and delete the database
 ```
 
+Is Celery alive? Beat runs `abstracts.ping` every 10 min, it writes the time to Redis:
+```bash
+docker compose exec web python manage.py shell -c "from django.core.cache import cache; print(cache.get('abstracts:ping:last'))"
+```
+`None` for more than 30 min = beat or the worker is down.
+
 ### Option B: local venv (SQLite)
 
 Make venv and install packages:
@@ -123,6 +129,66 @@ python manage.py seed_tutoring
 It prints demo account emails and their shared password (`--password` to choose another one). You get an admin, three tutors, two students, open / nearly full / cancelled sessions and a finished session with a review.
 
 ## API (endterm)
+
+Swagger: http://localhost:8000/api/docs/ (press **Authorize**, paste the `access` token from login).
+
+### Error format (every app)
+
+Every error answer has the same shape (`apps/abstracts/exceptions.py`):
+```json
+{"detail": "Only administrators can do this.", "code": "permission_denied"}
+```
+400 validation errors add the messages per field under `errors`. With one problem `detail` is that message, with several it's "Some fields are not valid.":
+```json
+{"detail": "A user with this email already exists.", "code": "invalid", "errors": {"email": ["A user with this email already exists."]}}
+```
+`Model.full_clean()` errors raised in a view become this 400 too (not a 500). In tests check fields with `response.data["errors"]["email"]` and codes with `response.data["code"]`.
+
+### Language of the answer
+
+`UserLanguageMiddleware` (`apps/abstracts/middleware.py`) picks one language per request, first match wins:
+
+1. `?lang=ru` (`kz` works too, it means `kk`) - use it in Swagger demos
+2. the logged-in user's `preferred_language` - read from Redis `users:lang:<id>` (24 h), DB only on a miss
+3. `Accept-Language` header
+4. `en`
+
+The middleware decodes the Bearer token itself: DRF authenticates JWT inside the view, after middleware, so `request.user` is still anonymous there. Every response has a `Content-Language` header.
+Before login (login, verify-otp, password reset) only 1, 3 and 4 apply - using the account's language there would tell a stranger that the email is registered. `register` answers in the `preferred_language` sent in its own body.
+
+In tests: send `?lang=ru` or `HTTP_ACCEPT_LANGUAGE="ru"`; `translation.override()` around `self.client` no longer works (the middleware picks the language per request).
+
+### Users (EPIC 1)
+
+Base URL `/api/v1/users/`.
+
+| Endpoint | Who | Rate limit | What |
+|---|---|---|---|
+| `POST auth/register/` | anyone | ip 5/m | student or tutor account, emails a 6-digit code |
+| `POST auth/verify-otp/` | anyone | ip 5/m | confirms the email; sends a welcome notification |
+| `POST auth/resend-otp/` | anyone | ip 3/m + 60 s per email | new code; same answer for unknown emails |
+| `POST auth/login/` | anyone | ip 10/m | `access` + `refresh` + user (role, language); unverified -> 403 |
+| `POST auth/refresh/` | anyone | - | new pair (rotation); old and logged-out tokens are rejected |
+| `POST auth/logout/` | anyone | - | blacklists the refresh token in Redis |
+| `POST auth/password-reset-request/` | anyone | ip 3/m | emails a one-time token (15 min) |
+| `POST auth/password-reset-confirm/` | anyone | ip 5/m | token + new password twice |
+| `GET/PATCH me/` | logged in | - | own profile; email and role read-only |
+| `POST set-language/` | logged in | - | `en` / `ru` / `kk`; clears the Redis language key |
+| `POST change-password/` | logged in | user 5/m | old password required |
+| `POST deactivate/` | logged in | user 5/m | closes own account (password to confirm) |
+| `GET/POST/PUT/PATCH/DELETE /` , `/<id>/` | admin | - | all users; DELETE = soft delete + deactivate |
+| `student-profiles/` | student: own, admin: all | - | CRUD |
+| `notifications/` | owner | - | list (`?unread=true`), retrieve, delete; `mark-read`, `mark-all-read`, `unread-count` |
+
+Celery tasks (`apps/users/tasks.py`):
+
+| Task | When | Why |
+|---|---|---|
+| `send_otp_email(user_id)` | register, resend-otp | email takes 1-3 s and can fail; retried 3 times on SMTP errors |
+| `send_password_reset_email(user_id, token)` | password-reset-request | same |
+| `send_welcome_notification(user_id)` | email confirmed | first in-app notification, via `notify()` |
+| `purge_unverified_users` | daily 03:00 | accounts unconfirmed for 72 h are deleted: bots can't park fake accounts, a mistyped email can register again. Never deletes staff or anyone who has logged in |
+| `purge_old_read_notifications` | weekly, Sunday 04:00 | read notifications older than 90 days are history; unread are kept |
 
 ### Tutoring (EPIC 5.2–5.7)
 
@@ -256,6 +322,20 @@ Extra endpoints = `@action(detail=True / False, methods=[...])` on the ViewSet.
   Rows are **not** hidden by default (admin and "restore a cancelled registration" need them), so always call `.active()` in API querysets.
 - **`SoftDeleteModelViewSet`** (`apps/abstracts/viewsets.py`): hides deleted rows, `DELETE` calls `soft_delete()`. If you override `get_queryset()`, start from `super().get_queryset()`.
 - **`IsAdminRole`** (`apps/abstracts/permissions.py`): role `admin` or superuser. Use it for admin-only writes.
+- **`notify(user_id, kind, context)`** (`apps/users/notifications.py`): in-app `Notification` + email, both in the recipient's language. Call it from your Celery task:
+  ```python
+  from apps.users.notifications import notify
+
+  notify(registration.student_id, "events/reminder", {"event": event.title, "starts": starts})
+  ```
+  Template: `apps/<app>/templates/emails/<app>/<name>.txt` (here `apps/events/templates/emails/events/reminder.txt`). First line = subject, the rest = body, `{{ user }}` is always there:
+  ```
+  {% load i18n %}{% translate "Event reminder" %}
+  {% blocktranslate trimmed with name=user.first_name %}Hello, {{ name }}!{% endblocktranslate %}
+
+  {% blocktranslate trimmed %}{{ event }} starts at {{ starts }}.{% endblocktranslate %}
+  ```
+  The folder name sets `Notification.kind` (`events/...` -> `events`). The row and the email are saved in one transaction, so an SMTP error rolls the row back and a Celery retry doesn't make a duplicate. Deleted / deactivated users get nothing (`None`). `email=False` for in-app only.
 - **Cache helpers** (`apps/abstracts/cache.py`):
   ```python
   from apps.abstracts.cache import get_or_set, invalidate_prefix, make_localized_key, params_part
@@ -265,7 +345,23 @@ Extra endpoints = `@action(detail=True / False, methods=[...])` on the ViewSet.
   invalidate_prefix("events:list")                    # after create / update / delete
   ```
   Use `make_localized_key` for responses with translated text, otherwise a Russian user can get a cached English answer.
-  Write every key and its TTL (and why) into your app's part of the defense notes.
+  `cache_get_or_set` is the same function as `get_or_set` (the name from the task list).
+
+### Redis keys and TTLs
+
+Django adds the `campus:1:` prefix itself, so `users:lang:5` is `campus:1:users:lang:5` in `redis-cli`.
+Each owner adds their app's rows here.
+
+| Key | TTL | Why |
+|---|---|---|
+| `users:lang:<user_id>` | 24 h | language middleware reads it on every request; cleared by `set-language` |
+| `users:otp:<email>` | 5 min | email verification code, deleted when used |
+| `users:otp_attempts:<email>` | 5 min | wrong tries; the 6th wrong try deletes the code |
+| `users:otp_cooldown:<email>` | 60 s | one "send me a code" email per minute |
+| `users:jwt_bl:<jti>` | until the refresh token expires | logout / rotation blacklist; after expiry the token is dead anyway |
+| `users:pwreset:<token>` | 15 min | password reset token -> user id, single use |
+| `abstracts:ping:last` | 30 min | Celery heartbeat, written every 10 min |
+| `rl:<scope>:<ident>:<view>.<action>:<window>s:<window_start>` | one window | rate-limit counter (`INCR` + `EXPIRE` on the first hit) |
 
 ## Celery
 
@@ -275,6 +371,10 @@ Tasks go into `apps/<app>/tasks.py` with `@shared_task`, they are found automati
 - start them after the data is saved: `transaction.on_commit(lambda: send_confirmation.delay(registration.pk))`
 - tasks must be safe to run twice (use a flag like `reminder_sent_at`)
 - no dummy tasks - every task needs a business reason (the professor will ask)
+
+Email tasks: `autoretry_for=(SMTPException,)` with `retry_backoff=True` (see `EMAIL_TASK_OPTIONS` in `apps/users/tasks.py`). For "tell the user something" use `notify()` (above) instead of `send_mail` + `Notification.objects.create`.
+
+`abstracts.ping` (`apps/abstracts/tasks.py`) is the example task: beat runs it every 10 min, it proves that beat and the worker work.
 
 Periodic tasks go into `CELERY_BEAT_SCHEDULE` in `settings/base.py`, with a comment saying why that interval:
 ```python
@@ -308,9 +408,13 @@ python manage.py compilemessages --ignore ".venv/*"
 ```
 Commit both `.po` and `.mo`. Kazakh is `kk` (Django's code), not `kz`.
 
+Every app has `en`, `ru` and `kk` catalogs. `en` msgstr = msgid; fill it with `msgen -o locale/en/LC_MESSAGES/django.po locale/en/LC_MESSAGES/django.po` after `makemessages -l en`.
+
+Library messages (simplejwt, DRF) are translated too: Django merges all catalogs by msgid, so adding the English text to your app's `.po` translates the library's message. `apps/users/jwt_messages.py` does that for simplejwt (it has no Kazakh catalog, and its `ru_RU` one isn't used for `ru`).
+
 In a `.po` file only change the `msgstr ""` lines. Never touch the first `msgid ""` / `msgstr ""` block - it's the file header.
 
-Each user has `preferred_language` (en / ru / kk); the API answers in it (language middleware comes in Sprint 1).
+Each user has `preferred_language` (en / ru / kk); the API answers in it - see "Language of the answer" above.
 
 ## Pages (midterm, template views)
 

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 12:21+0500\n"
+"POT-Creation-Date: 2026-12-03 12:18+0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -16,252 +16,375 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: apps/users/models.py:105
+#: admin.py:53
+msgid "General information"
+msgstr "Негізгі ақпарат"
+
+#: admin.py:66
+msgid "Permissions"
+msgstr "Қол жеткізу құқықтары"
+
+#: admin.py:70
+msgid "Date and time information"
+msgstr "Күні мен уақыты"
+
+#: jwt_messages.py:13
+msgid "No active account found with the given credentials"
+msgstr "Мұндай деректермен белсенді аккаунт табылмады."
+
+#: jwt_messages.py:14
+msgid "No active account found for the given token."
+msgstr "Бұл токенге сәйкес белсенді аккаунт табылмады."
+
+#: jwt_messages.py:15
+msgid "Token is invalid or expired"
+msgstr "Токен жарамсыз немесе мерзімі өткен."
+
+#: jwt_messages.py:16
+msgid "Token is invalid"
+msgstr "Токен жарамсыз."
+
+#: jwt_messages.py:17
+msgid "Token is expired"
+msgstr "Токеннің мерзімі өтті."
+
+#: jwt_messages.py:18
+msgid "Token is blacklisted"
+msgstr "Токен кері қайтарылған."
+
+#: jwt_messages.py:19
+msgid "Token has wrong type"
+msgstr "Токен түрі қате."
+
+#: jwt_messages.py:20
+msgid "Token has no id"
+msgstr "Токенде идентификатор жоқ."
+
+#: jwt_messages.py:21
+msgid "Token has no type"
+msgstr "Токенде түрі көрсетілмеген."
+
+#: jwt_messages.py:22
+msgid "Given token not valid for any token type"
+msgstr "Бұл токен ешбір токен түріне жарамайды."
+
+#: jwt_messages.py:23
+msgid "Authorization header must contain two space-delimited values"
+msgstr "Authorization тақырыбында бос орынмен бөлінген екі мән болуы керек."
+
+#: jwt_messages.py:24
+msgid "Token contained no recognizable user identification"
+msgstr "Токенде пайдаланушыны анықтайтын дерек жоқ."
+
+#: jwt_messages.py:25
+msgid "User not found"
+msgstr "Пайдаланушы табылмады."
+
+#: jwt_messages.py:26
+msgid "User is inactive"
+msgstr "Пайдаланушы белсенді емес."
+
+#: jwt_messages.py:27
+msgid "The user's password has been changed."
+msgstr "Пайдаланушының құпиясөзі өзгертілді."
+
+#: models.py:35
+msgid "Email field is required."
+msgstr "Email өрісі міндетті."
+
+#: models.py:105
 msgid "Student"
 msgstr "Студент"
 
-#: apps/users/models.py:106
+#: models.py:106
 msgid "Tutor"
 msgstr "Оқытушы"
 
-#: apps/users/models.py:107
+#: models.py:107
 msgid "Admin"
 msgstr "Әкімші"
 
-#: apps/users/models.py:112
+#: models.py:112
 msgid "English"
 msgstr "Ағылшын"
 
-#: apps/users/models.py:113
+#: models.py:113
 msgid "Russian"
 msgstr "Орыс"
 
-#: apps/users/models.py:114
+#: models.py:114
 msgid "Kazakh"
 msgstr "Қазақ"
 
-#: apps/users/models.py:161
+#: models.py:117
+msgid "email"
+msgstr "email"
+
+#: models.py:121
+msgid "first name"
+msgstr "аты"
+
+#: models.py:125
+msgid "last name"
+msgstr "тегі"
+
+#: models.py:129
+msgid "role"
+msgstr "рөлі"
+
+#: models.py:136
+msgid "active"
+msgstr "белсенді"
+
+#: models.py:141
+msgid "staff status"
+msgstr "қызметкер мәртебесі"
+
+#: models.py:146
+msgid "preferred language"
+msgstr "қалаулы тіл"
+
+#: models.py:153
+msgid "email verified"
+msgstr "email расталған"
+
+#: models.py:169
 msgid "User"
 msgstr "Пайдаланушы"
 
-#: apps/users/models.py:162
+#: models.py:170
 msgid "Users"
 msgstr "Пайдаланушылар"
 
-#: apps/users/models.py:186
+#: models.py:192 models.py:244
+msgid "user"
+msgstr "пайдаланушы"
+
+#: models.py:195
 msgid "student ID"
 msgstr "студенттік ID"
 
-#: apps/users/models.py:191
+#: models.py:200
 msgid "faculty"
 msgstr "факультет"
 
-#: apps/users/models.py:195
+#: models.py:204
 msgid "year of study"
 msgstr "оқу курсы"
 
-#: apps/users/models.py:202
+#: models.py:211
 msgid "Student profile"
 msgstr "Студент профилі"
 
-#: apps/users/models.py:203
+#: models.py:212
 msgid "Student profiles"
 msgstr "Студент профильдері"
 
-#: apps/users/models.py:209 apps/users/serializers.py:302
+#: models.py:218 serializers.py:302
 msgid "Only users with the student role can have a student profile."
 msgstr "Студент профилі тек «Студент» рөлі бар пайдаланушыда болады."
 
-#: apps/users/models.py:225
+#: models.py:234
 msgid "System"
 msgstr "Жүйе"
 
-#: apps/users/models.py:226
+#: models.py:235
 msgid "Events"
 msgstr "Іс-шаралар"
 
-#: apps/users/models.py:227
+#: models.py:236
 msgid "Clubs"
 msgstr "Клубтар"
 
-#: apps/users/models.py:228
+#: models.py:237
 msgid "Library"
 msgstr "Кітапхана"
 
-#: apps/users/models.py:229
+#: models.py:238
 msgid "Tutoring"
 msgstr "Репетиторлық"
 
-#: apps/users/models.py:237
+#: models.py:247
 msgid "kind"
 msgstr "түрі"
 
-#: apps/users/models.py:243
+#: models.py:253
 msgid "title"
 msgstr "тақырып"
 
-#: apps/users/models.py:247
+#: models.py:257
 msgid "body"
 msgstr "мәтін"
 
-#: apps/users/models.py:252
+#: models.py:262
 msgid "read at"
 msgstr "оқылған уақыты"
 
-#: apps/users/models.py:262
+#: models.py:272
 msgid "Notification"
 msgstr "Хабарландыру"
 
-#: apps/users/models.py:263
+#: models.py:273
 msgid "Notifications"
 msgstr "Хабарландырулар"
 
-#: apps/users/permissions.py:19
+#: permissions.py:19
 msgid "You can only access your own account."
 msgstr "Сіз тек өз аккаунтыңызға қол жеткізе аласыз."
 
-#: apps/users/permissions.py:30
+#: permissions.py:30
 msgid "You can only access your own student profile."
 msgstr "Сіз тек өз студенттік профиліңізге қол жеткізе аласыз."
 
-#: apps/users/permissions.py:47
+#: permissions.py:47
 msgid "You can only access your own notifications."
 msgstr "Сіз тек өз хабарландыруларыңызға қол жеткізе аласыз."
 
-#: apps/users/serializers.py:33 apps/users/serializers.py:189
+#: serializers.py:33 serializers.py:189
 msgid "The two passwords do not match."
 msgstr "Құпиясөздер сәйкес келмейді."
 
-#: apps/users/serializers.py:93 apps/users/serializers.py:183
+#: serializers.py:93 serializers.py:183
 msgid "A user with this email already exists."
 msgstr "Бұл email-мен пайдаланушы бұрыннан бар."
 
-#: apps/users/serializers.py:98 apps/users/serializers.py:299
+#: serializers.py:98 serializers.py:299
 msgid "This field is required."
 msgstr "Міндетті өріс."
 
-#: apps/users/serializers.py:138
+#: serializers.py:138
 msgid "The current password is wrong."
 msgstr "Ағымдағы құпиясөз қате."
 
-#: apps/users/serializers.py:147
+#: serializers.py:147
 msgid "Your password, to confirm."
 msgstr "Растау үшін құпиясөзіңіз."
 
-#: apps/users/serializers.py:151
+#: serializers.py:151
 msgid "The password is wrong."
 msgstr "Құпиясөз қате."
 
-#: apps/users/serializers.py:206
+#: serializers.py:206
 msgid "Confirm your email first: enter the code we sent you."
 msgstr "Алдымен email-ді растаңыз: біз жіберген кодты енгізіңіз."
 
-#: apps/users/serializers.py:232
+#: serializers.py:232
 msgid "The code is 6 digits."
 msgstr "Код 6 саннан тұрады."
 
-#: apps/users/serializers.py:269
+#: serializers.py:269
 msgid "Admins only. A student always gets their own profile."
 msgstr "Тек әкімшілер үшін. Студент әрқашан өз профилін алады."
 
-#: apps/users/serializers.py:306
+#: serializers.py:306
 msgid "This student already has a profile."
 msgstr "Бұл студенттің профилі бұрыннан бар."
 
-#: apps/users/serializers.py:318
+#: serializers.py:318
 msgid "A profile with this student ID already exists."
 msgstr "Осындай студенттік ID-мен профиль бұрыннан бар."
 
-#: apps/users/tasks.py:27
+#: templates/emails/users/otp.txt:1
 msgid "Your KBTU CampusHub verification code"
 msgstr "KBTU CampusHub растау кодыңыз"
 
-#: apps/users/tasks.py:29
+#: templates/emails/users/otp.txt:2 templates/emails/users/password_reset.txt:2
+#: templates/emails/users/welcome.txt:2
+#, python-format
+msgid "Hello, %(name)s!"
+msgstr "Сәлеметсіз бе, %(name)s!"
+
+#: templates/emails/users/otp.txt:4
 #, python-format
 msgid ""
-"Hello, %(name)s!\n"
-"\n"
-"Your verification code is %(code)s. It is valid for %(minutes)d minutes.\n"
-"\n"
-"If you did not sign up for KBTU CampusHub, ignore this email."
-msgstr ""
-"Сәлеметсіз бе, %(name)s!\n"
-"\n"
-"Сіздің растау кодыңыз: %(code)s. Ол %(minutes)d минут жарамды.\n"
-"\n"
-"Егер сіз KBTU CampusHub-та тіркелмеген болсаңыз, бұл хатты елемеңіз."
+"Your verification code is %(code)s. It is valid for %(minutes)s minutes."
+msgstr "Растау кодыңыз: %(code)s. Ол %(minutes)s минут жарамды."
 
-#: apps/users/tasks.py:42
+#: templates/emails/users/otp.txt:6
+msgid "If you did not sign up for KBTU CampusHub, ignore this email."
+msgstr "Егер сіз KBTU CampusHub-та тіркелмеген болсаңыз, бұл хатты елемеңіз."
+
+#: templates/emails/users/password_reset.txt:1
 msgid "KBTU CampusHub password reset"
 msgstr "KBTU CampusHub құпиясөзін қалпына келтіру"
 
-#: apps/users/tasks.py:44
+#: templates/emails/users/password_reset.txt:4
+msgid ""
+"To set a new password, send this token to POST /api/v1/users/auth/password-"
+"reset-confirm/:"
+msgstr ""
+"Жаңа құпиясөз орнату үшін осы токенді POST /api/v1/users/auth/password-reset-"
+"confirm/ мекенжайына жіберіңіз:"
+
+#: templates/emails/users/password_reset.txt:8
 #, python-format
 msgid ""
-"Hello, %(name)s!\n"
-"\n"
-"To set a new password, send this token to POST /api/v1/users/auth/password-reset-confirm/:\n"
-"\n"
-"%(token)s\n"
-"\n"
-"It works once and expires in %(minutes)d minutes. If you did not ask for a reset, ignore this email."
+"It works once and expires in %(minutes)s minutes. If you did not ask for a "
+"reset, ignore this email."
 msgstr ""
-"Сәлеметсіз бе, %(name)s!\n"
-"\n"
-"Жаңа құпиясөз орнату үшін осы токенді POST /api/v1/users/auth/password-reset-confirm/ мекенжайына жіберіңіз:\n"
-"\n"
-"%(token)s\n"
-"\n"
-"Токен бір рет қана жұмыс істейді және %(minutes)d минуттан кейін жарамсыз болады. Егер сіз құпиясөзді қалпына келтіруді сұрамаған болсаңыз, бұл хатты елемеңіз."
+"Токен бір рет қолданылады және %(minutes)s минут жарамды. Егер сіз "
+"құпиясөзді қалпына келтіруді сұрамаған болсаңыз, бұл хатты елемеңіз."
 
-#: apps/users/tokens.py:15
+#: templates/emails/users/welcome.txt:1
+msgid "Welcome to KBTU CampusHub"
+msgstr "KBTU CampusHub-қа қош келдіңіз"
+
+#: templates/emails/users/welcome.txt:4
+msgid ""
+"Your email is confirmed. You can now join events and clubs, find tutors and "
+"use the library."
+msgstr ""
+"Email расталды. Енді іс-шаралар мен клубтарға қосылып, тьютор тауып, "
+"кітапхананы пайдалана аласыз."
+
+#: tokens.py:15
 msgid "This token has been revoked. Log in again."
 msgstr "Бұл токеннің күші жойылды. Қайта кіріңіз."
 
-#: apps/users/views.py:111
+#: views.py:112
 msgid "Wrong code. Check the email and try again."
 msgstr "Код қате. Хатты тексеріп, қайталап көріңіз."
 
-#: apps/users/views.py:113
+#: views.py:114
 msgid "The code has expired or was never sent. Request a new one."
 msgstr "Кодтың мерзімі өтті немесе ол жіберілмеген. Жаңасын сұраңыз."
 
-#: apps/users/views.py:116
+#: views.py:117
 msgid "Too many wrong codes. Request a new one."
 msgstr "Тым көп қате код енгізілді. Жаңасын сұраңыз."
 
-#: apps/users/views.py:234
+#: views.py:258
 msgid "Your email is already confirmed. You can log in."
 msgstr "Email бұрыннан расталған. Жүйеге кіре аласыз."
 
-#: apps/users/views.py:243
+#: views.py:269
 msgid "Your email is confirmed. You can log in now."
 msgstr "Email расталды. Енді жүйеге кіре аласыз."
 
-#: apps/users/views.py:269
+#: views.py:295
 msgid "If this email is registered and not confirmed yet, we sent a new code."
 msgstr ""
 "Егер бұл email тіркелген және әлі расталмаған болса, біз жаңа код жібердік."
 
-#: apps/users/views.py:289
+#: views.py:315
 msgid ""
 "If this email is registered, we sent instructions to reset the password."
 msgstr ""
 "Егер бұл email тіркелген болса, біз құпиясөзді қалпына келтіру нұсқауларын "
 "жібердік."
 
-#: apps/users/views.py:308
+#: views.py:334
 msgid "The reset token is invalid or has expired. Request a new one."
 msgstr "Қалпына келтіру токені жарамсыз немесе мерзімі өткен. Жаңасын сұраңыз."
 
-#: apps/users/views.py:313
+#: views.py:339
 msgid "Your password has been changed. You can log in now."
 msgstr "Құпиясөзіңіз өзгертілді. Енді жүйеге кіре аласыз."
 
-#: apps/users/views.py:365
+#: views.py:391
 msgid "You can't delete your own account here. Use deactivate."
 msgstr "Мұнда өз аккаунтыңызды жоя алмайсыз. Деактивацияны пайдаланыңыз."
 
-#: apps/users/views.py:411
+#: views.py:439
 msgid "Your password has been changed."
 msgstr "Құпиясөзіңіз өзгертілді."

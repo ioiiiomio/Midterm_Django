@@ -1,3 +1,6 @@
+import time
+from unittest import mock
+
 from django.core.cache import cache
 from redis.exceptions import RedisError
 
@@ -34,3 +37,15 @@ class RedisTestMixin(ClearRateLimitsMixin):
         if not redis_available():
             self.skipTest("Redis is not running: docker compose up -d redis")
         super().setUp()
+
+
+class FrozenRateLimitClockMixin:
+    """Rate limits use fixed windows: N calls that straddle a minute boundary land in
+    two windows and the test flakes. Freeze the limiter's clock mid-minute."""
+
+    def setUp(self) -> None:
+        super().setUp()
+        frozen = (int(time.time()) // 3600) * 3600 + 30  # hh:00:30, far from a boundary
+        patcher = mock.patch("apps.abstracts.ratelimit._now", return_value=frozen)
+        patcher.start()
+        self.addCleanup(patcher.stop)

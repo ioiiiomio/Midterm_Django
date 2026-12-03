@@ -498,7 +498,8 @@ class TutoringAPITests(APITestCase):
         for language in ("en", "ru", "kk"):
             with translation.override(language):
                 response = self.client.patch(
-                    self.url("session-detail", self.session.pk), {"title": "Stolen"}
+                    self.url("session-detail", self.session.pk) + f"?lang={language}",
+                    {"title": "Stolen"},
                 )
                 self.assertEqual(response.status_code, 403)
                 if language != "en":
