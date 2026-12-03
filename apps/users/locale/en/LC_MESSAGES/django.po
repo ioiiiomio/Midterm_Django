@@ -1,0 +1,391 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-03 12:18+0500\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: admin.py:53
+msgid "General information"
+msgstr "General information"
+
+#: admin.py:66
+msgid "Permissions"
+msgstr "Permissions"
+
+#: admin.py:70
+msgid "Date and time information"
+msgstr "Date and time information"
+
+#: jwt_messages.py:13
+msgid "No active account found with the given credentials"
+msgstr "No active account found with the given credentials"
+
+#: jwt_messages.py:14
+msgid "No active account found for the given token."
+msgstr "No active account found for the given token."
+
+#: jwt_messages.py:15
+msgid "Token is invalid or expired"
+msgstr "Token is invalid or expired"
+
+#: jwt_messages.py:16
+msgid "Token is invalid"
+msgstr "Token is invalid"
+
+#: jwt_messages.py:17
+msgid "Token is expired"
+msgstr "Token is expired"
+
+#: jwt_messages.py:18
+msgid "Token is blacklisted"
+msgstr "Token is blacklisted"
+
+#: jwt_messages.py:19
+msgid "Token has wrong type"
+msgstr "Token has wrong type"
+
+#: jwt_messages.py:20
+msgid "Token has no id"
+msgstr "Token has no id"
+
+#: jwt_messages.py:21
+msgid "Token has no type"
+msgstr "Token has no type"
+
+#: jwt_messages.py:22
+msgid "Given token not valid for any token type"
+msgstr "Given token not valid for any token type"
+
+#: jwt_messages.py:23
+msgid "Authorization header must contain two space-delimited values"
+msgstr "Authorization header must contain two space-delimited values"
+
+#: jwt_messages.py:24
+msgid "Token contained no recognizable user identification"
+msgstr "Token contained no recognizable user identification"
+
+#: jwt_messages.py:25
+msgid "User not found"
+msgstr "User not found"
+
+#: jwt_messages.py:26
+msgid "User is inactive"
+msgstr "User is inactive"
+
+#: jwt_messages.py:27
+msgid "The user's password has been changed."
+msgstr "The user's password has been changed."
+
+#: models.py:35
+msgid "Email field is required."
+msgstr "Email field is required."
+
+#: models.py:105
+msgid "Student"
+msgstr "Student"
+
+#: models.py:106
+msgid "Tutor"
+msgstr "Tutor"
+
+#: models.py:107
+msgid "Admin"
+msgstr "Admin"
+
+#: models.py:112
+msgid "English"
+msgstr "English"
+
+#: models.py:113
+msgid "Russian"
+msgstr "Russian"
+
+#: models.py:114
+msgid "Kazakh"
+msgstr "Kazakh"
+
+#: models.py:117
+msgid "email"
+msgstr "email"
+
+#: models.py:121
+msgid "first name"
+msgstr "first name"
+
+#: models.py:125
+msgid "last name"
+msgstr "last name"
+
+#: models.py:129
+msgid "role"
+msgstr "role"
+
+#: models.py:136
+msgid "active"
+msgstr "active"
+
+#: models.py:141
+msgid "staff status"
+msgstr "staff status"
+
+#: models.py:146
+msgid "preferred language"
+msgstr "preferred language"
+
+#: models.py:153
+msgid "email verified"
+msgstr "email verified"
+
+#: models.py:169
+msgid "User"
+msgstr "User"
+
+#: models.py:170
+msgid "Users"
+msgstr "Users"
+
+#: models.py:192 models.py:244
+msgid "user"
+msgstr "user"
+
+#: models.py:195
+msgid "student ID"
+msgstr "student ID"
+
+#: models.py:200
+msgid "faculty"
+msgstr "faculty"
+
+#: models.py:204
+msgid "year of study"
+msgstr "year of study"
+
+#: models.py:211
+msgid "Student profile"
+msgstr "Student profile"
+
+#: models.py:212
+msgid "Student profiles"
+msgstr "Student profiles"
+
+#: models.py:218 serializers.py:302
+msgid "Only users with the student role can have a student profile."
+msgstr "Only users with the student role can have a student profile."
+
+#: models.py:234
+msgid "System"
+msgstr "System"
+
+#: models.py:235
+msgid "Events"
+msgstr "Events"
+
+#: models.py:236
+msgid "Clubs"
+msgstr "Clubs"
+
+#: models.py:237
+msgid "Library"
+msgstr "Library"
+
+#: models.py:238
+msgid "Tutoring"
+msgstr "Tutoring"
+
+#: models.py:247
+msgid "kind"
+msgstr "kind"
+
+#: models.py:253
+msgid "title"
+msgstr "title"
+
+#: models.py:257
+msgid "body"
+msgstr "body"
+
+#: models.py:262
+msgid "read at"
+msgstr "read at"
+
+#: models.py:272
+msgid "Notification"
+msgstr "Notification"
+
+#: models.py:273
+msgid "Notifications"
+msgstr "Notifications"
+
+#: permissions.py:19
+msgid "You can only access your own account."
+msgstr "You can only access your own account."
+
+#: permissions.py:30
+msgid "You can only access your own student profile."
+msgstr "You can only access your own student profile."
+
+#: permissions.py:47
+msgid "You can only access your own notifications."
+msgstr "You can only access your own notifications."
+
+#: serializers.py:33 serializers.py:189
+msgid "The two passwords do not match."
+msgstr "The two passwords do not match."
+
+#: serializers.py:93 serializers.py:183
+msgid "A user with this email already exists."
+msgstr "A user with this email already exists."
+
+#: serializers.py:98 serializers.py:299
+msgid "This field is required."
+msgstr "This field is required."
+
+#: serializers.py:138
+msgid "The current password is wrong."
+msgstr "The current password is wrong."
+
+#: serializers.py:147
+msgid "Your password, to confirm."
+msgstr "Your password, to confirm."
+
+#: serializers.py:151
+msgid "The password is wrong."
+msgstr "The password is wrong."
+
+#: serializers.py:206
+msgid "Confirm your email first: enter the code we sent you."
+msgstr "Confirm your email first: enter the code we sent you."
+
+#: serializers.py:232
+msgid "The code is 6 digits."
+msgstr "The code is 6 digits."
+
+#: serializers.py:269
+msgid "Admins only. A student always gets their own profile."
+msgstr "Admins only. A student always gets their own profile."
+
+#: serializers.py:306
+msgid "This student already has a profile."
+msgstr "This student already has a profile."
+
+#: serializers.py:318
+msgid "A profile with this student ID already exists."
+msgstr "A profile with this student ID already exists."
+
+#: templates/emails/users/otp.txt:1
+msgid "Your KBTU CampusHub verification code"
+msgstr "Your KBTU CampusHub verification code"
+
+#: templates/emails/users/otp.txt:2 templates/emails/users/password_reset.txt:2
+#: templates/emails/users/welcome.txt:2
+#, python-format
+msgid "Hello, %(name)s!"
+msgstr "Hello, %(name)s!"
+
+#: templates/emails/users/otp.txt:4
+#, python-format
+msgid ""
+"Your verification code is %(code)s. It is valid for %(minutes)s minutes."
+msgstr ""
+"Your verification code is %(code)s. It is valid for %(minutes)s minutes."
+
+#: templates/emails/users/otp.txt:6
+msgid "If you did not sign up for KBTU CampusHub, ignore this email."
+msgstr "If you did not sign up for KBTU CampusHub, ignore this email."
+
+#: templates/emails/users/password_reset.txt:1
+msgid "KBTU CampusHub password reset"
+msgstr "KBTU CampusHub password reset"
+
+#: templates/emails/users/password_reset.txt:4
+msgid ""
+"To set a new password, send this token to POST /api/v1/users/auth/password-"
+"reset-confirm/:"
+msgstr ""
+"To set a new password, send this token to POST /api/v1/users/auth/password-"
+"reset-confirm/:"
+
+#: templates/emails/users/password_reset.txt:8
+#, python-format
+msgid ""
+"It works once and expires in %(minutes)s minutes. If you did not ask for a "
+"reset, ignore this email."
+msgstr ""
+"It works once and expires in %(minutes)s minutes. If you did not ask for a "
+"reset, ignore this email."
+
+#: templates/emails/users/welcome.txt:1
+msgid "Welcome to KBTU CampusHub"
+msgstr "Welcome to KBTU CampusHub"
+
+#: templates/emails/users/welcome.txt:4
+msgid ""
+"Your email is confirmed. You can now join events and clubs, find tutors and "
+"use the library."
+msgstr ""
+"Your email is confirmed. You can now join events and clubs, find tutors and "
+"use the library."
+
+#: tokens.py:15
+msgid "This token has been revoked. Log in again."
+msgstr "This token has been revoked. Log in again."
+
+#: views.py:112
+msgid "Wrong code. Check the email and try again."
+msgstr "Wrong code. Check the email and try again."
+
+#: views.py:114
+msgid "The code has expired or was never sent. Request a new one."
+msgstr "The code has expired or was never sent. Request a new one."
+
+#: views.py:117
+msgid "Too many wrong codes. Request a new one."
+msgstr "Too many wrong codes. Request a new one."
+
+#: views.py:258
+msgid "Your email is already confirmed. You can log in."
+msgstr "Your email is already confirmed. You can log in."
+
+#: views.py:269
+msgid "Your email is confirmed. You can log in now."
+msgstr "Your email is confirmed. You can log in now."
+
+#: views.py:295
+msgid "If this email is registered and not confirmed yet, we sent a new code."
+msgstr "If this email is registered and not confirmed yet, we sent a new code."
+
+#: views.py:315
+msgid ""
+"If this email is registered, we sent instructions to reset the password."
+msgstr ""
+"If this email is registered, we sent instructions to reset the password."
+
+#: views.py:334
+msgid "The reset token is invalid or has expired. Request a new one."
+msgstr "The reset token is invalid or has expired. Request a new one."
+
+#: views.py:339
+msgid "Your password has been changed. You can log in now."
+msgstr "Your password has been changed. You can log in now."
+
+#: views.py:391
+msgid "You can't delete your own account here. Use deactivate."
+msgstr "You can't delete your own account here. Use deactivate."
+
+#: views.py:439
+msgid "Your password has been changed."
+msgstr "Your password has been changed."

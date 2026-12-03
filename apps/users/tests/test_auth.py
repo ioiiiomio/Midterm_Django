@@ -7,7 +7,12 @@ from rest_framework import status
 from rest_framework.test import APITestCase
 
 from apps.abstracts.cache import make_key
-from apps.abstracts.testing import ClearRateLimitsMixin, RedisTestMixin, clear_rate_limits
+from apps.abstracts.testing import (
+    ClearRateLimitsMixin,
+    FrozenRateLimitClockMixin,
+    RedisTestMixin,
+    clear_rate_limits,
+)
 from apps.users.cache import issue_otp, issue_password_reset_token
 from apps.users.models import User
 from apps.users.tests.helpers import PASSWORD, CeleryEagerMixin, make_user
@@ -46,7 +51,7 @@ class RegisterApiTests(ClearRateLimitsMixin, APITestCase):
         response = self.client.post(self.url, self.payload(role="admin"), format="json")
 
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
-        self.assertIn("role", response.data)
+        self.assertIn("role", response.data["errors"])
 
     def test_register_rejects_mismatched_passwords(self) -> None:
         response = self.client.post(
@@ -54,7 +59,7 @@ class RegisterApiTests(ClearRateLimitsMixin, APITestCase):
         )
 
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
-        self.assertIn("password_confirm", response.data)
+        self.assertIn("password_confirm", response.data["errors"])
 
     def test_register_rejects_existing_email_in_any_case(self) -> None:
         make_user(email="new.student@kbtu.kz")
@@ -62,7 +67,7 @@ class RegisterApiTests(ClearRateLimitsMixin, APITestCase):
         response = self.client.post(self.url, self.payload(), format="json")
 
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
-        self.assertIn("email", response.data)
+        self.assertIn("email", response.data["errors"])
 
     def test_register_rejects_weak_password(self) -> None:
         response = self.client.post(
@@ -261,32 +266,32 @@ class VerifyOtpTests(RedisTestMixin, APITestCase):
         response = self.verify(self.wrong_code())
 
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
-        self.assertEqual(response.data["code"][0].code, "otp_wrong")
+        self.assertEqual(response.data["code"], "otp_wrong")
 
     def test_expired_code(self) -> None:
         cache.delete(otp_key(self.email))  # what Redis does after 5 min
 
         response = self.verify(self.code)
 
-        self.assertEqual(response.data["code"][0].code, "otp_expired")
+        self.assertEqual(response.data["code"], "otp_expired")
         self.user.refresh_from_db()
         self.assertFalse(self.user.is_email_verified)
 
     def test_sixth_wrong_try_deletes_the_code(self) -> None:
         for _ in range(5):
-            self.assertEqual(self.verify(self.wrong_code()).data["code"][0].code, "otp_wrong")
+            self.assertEqual(self.verify(self.wrong_code()).data["code"], "otp_wrong")
             clear_rate_limits()  # 5 calls/min per IP; here we test the code tries
 
         response = self.verify(self.wrong_code())
 
-        self.assertEqual(response.data["code"][0].code, "otp_locked")
+        self.assertEqual(response.data["code"], "otp_locked")
         clear_rate_limits()  # 5 calls/min per IP; here we test the code tries
-        self.assertEqual(self.verify(self.code).data["code"][0].code, "otp_expired")
+        self.assertEqual(self.verify(self.code).data["code"], "otp_expired")
 
     def test_unknown_email_looks_like_expired(self) -> None:
         response = self.verify(self.code, email="nobody@kbtu.kz")
 
-        self.assertEqual(response.data["code"][0].code, "otp_expired")
+        self.assertEqual(response.data["code"], "otp_expired")
 
     def test_code_format(self) -> None:
         self.assertEqual(self.verify("12ab").status_code, status.HTTP_400_BAD_REQUEST)
@@ -377,7 +382,7 @@ class PasswordResetTests(CeleryEagerMixin, RedisTestMixin, APITestCase):
 
         response = self.confirm(token)
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
-        self.assertEqual(response.data["token"][0].code, "reset_token_invalid")
+        self.assertEqual(response.data["code"], "reset_token_invalid")
 
     def test_unknown_email_gets_the_same_answer_and_no_email(self) -> None:
         with self.captureOnCommitCallbacks(execute=True):
@@ -398,10 +403,10 @@ class PasswordResetTests(CeleryEagerMixin, RedisTestMixin, APITestCase):
         )
 
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
-        self.assertIn("new_password", response.data)
+        self.assertIn("new_password", response.data["errors"])
 
 
-class AuthRateLimitTests(RedisTestMixin, APITestCase):
+class AuthRateLimitTests(FrozenRateLimitClockMixin, RedisTestMixin, APITestCase):
     def test_login_10_per_minute_per_ip(self) -> None:
         url = reverse("users_api:auth-login")
         body = {"email": "nobody@kbtu.kz", "password": "wrong"}

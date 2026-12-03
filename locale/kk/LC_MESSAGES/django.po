@@ -17,14 +17,15 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n!=1);\n"
+
 #: settings/base.py:123
 msgid "English"
-msgstr ""
+msgstr "Ағылшын тілі"
 
 #: settings/base.py:124
 msgid "Russian"
-msgstr ""
+msgstr "Орыс тілі"
 
 #: settings/base.py:125
 msgid "Kazakh"
-msgstr ""
+msgstr "Қазақ тілі"

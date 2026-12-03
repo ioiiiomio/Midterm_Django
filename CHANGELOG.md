@@ -1,5 +1,38 @@
 # CHANGELOG
 
+## 1.19.0 - 03.12.2026 - Sprint 3: library translations and tests (4.6 / 4.7)
+### Added
+- library: RU and KK translations in `apps/library/locale/` (resource types, field names, permission and validator errors, notifications)
+- library: translatable field names (migration 0009)
+- library: tests split into `apps/library/tests/` (87 tests): API ports of the old view tests, bookmarks, role rules, Redis, Celery tasks, translations
+
+### Fixed
+- library: "File is too large" message is translatable
+## 1.18.0 - 03.12.2026 - Shared platform (EPIC 0) and users Sprints 1-3
+### Added
+- abstracts: one error format for the API, `{"detail": ..., "code": ...}`; 400s add per-field `errors`; `Model.full_clean()` errors become 400 instead of 500 (0.3)
+- abstracts: `UserLanguageMiddleware` - language per request: `?lang=` > user's `preferred_language` (JWT or session, cached in Redis 24 h) > `Accept-Language` > `en`; `kz` = `kk`; `Content-Language` header (0.9)
+- users: `notify(user_id, kind, context)` - `Notification` row + email in the recipient's language, rendered from `emails/<kind>.txt`; one transaction, so a Celery retry after an SMTP error doesn't duplicate it (0.10)
+- abstracts: `abstracts.ping` Celery heartbeat every 10 min (Redis key `abstracts:ping:last`) (0.7)
+- abstracts: `cache_get_or_set` (same as `get_or_set`) (0.5)
+- users: `purge_unverified_users` (daily 03:00, accounts unconfirmed for 72 h; never staff or anyone who has logged in) and `purge_old_read_notifications` (weekly, read more than 90 days ago) (1.6)
+- users: welcome notification after the email is confirmed
+- users: email templates for OTP, password reset and welcome in EN / RU / KK (1.7)
+- users / abstracts: `en` catalogs; simplejwt login and token errors translated to RU / KK (`apps/users/jwt_messages.py`)
+- users: translated verbose names for `User` fields and admin sections (migration `0005`)
+- tests: language middleware, error format, notify, purge tasks, ping, full register -> verify -> login -> me -> logout flow, translated auth errors, resend-otp rate limit (332 tests)
+- README: error format, language order, users endpoints and tasks, `notify()` how-to, Redis keys / TTL table
+- `.env.example`: `CAMPUS_EMAIL_HOST`, `CAMPUS_EMAIL_PORT`
+
+### Changed
+- `register` answers in the `preferred_language` sent in its body; `set-language` answers in the new language
+- OTP and password reset emails are rendered from templates instead of strings in `tasks.py`
+- tests: field errors are read from `response.data["errors"]` (users, one library test); the tutoring translation test sends `?lang=`, because the middleware now picks the language per request
+
+### Fixed
+- rate-limit tests could fail when their calls crossed a minute boundary (fixed windows); `FrozenRateLimitClockMixin` pins the limiter's clock
+- root `locale/` had the language names (English / Russian / Kazakh) untranslated
+
 ## 1.17.0 - 02.12.2026 - Sprint 2: clubs Redis caching, rate limits, and Celery tasks (3.4 / 3.5)
 ### Added
 - clubs: Redis caching in `apps/clubs/cache.py` for club lists (`clubs:list:<params>`, 5 min TTL) and member counts (`clubs:members_count:<id>`, 5 min TTL) with immediate invalidation on create, update, delete, approve, kick, leave, and presidency transfer
