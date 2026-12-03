@@ -26,26 +26,33 @@ class Resource(AbstractBaseModel):
         PRESENTATION = "presentation", _("Presentation")
         STUDY_GUIDE = "study_guide", _("Study guide")
 
-    title = CharField(max_length=200)
-    description = TextField(blank=True)
+    title = CharField(_("title"), max_length=200)
+    description = TextField(_("description"), blank=True)
     file = FileField(
+        _("file"),
         upload_to="resources/",
         validators=[validate_file_extension, validate_file_size],
     )
-    resource_type = CharField(max_length=20, choices=ResourceType.choices)
+    resource_type = CharField(_("resource type"), max_length=20, choices=ResourceType.choices)
     # Shared with tutoring: one Subject table for the whole project.
     # PROTECT: a subject that still has resources can't be deleted by accident.
-    subject = ForeignKey("tutoring.Subject", on_delete=PROTECT, related_name="resources")
+    subject = ForeignKey(
+        "tutoring.Subject",
+        on_delete=PROTECT,
+        related_name="resources",
+        verbose_name=_("subject"),
+    )
     uploader = ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=CASCADE,
         related_name="resources",
+        verbose_name=_("uploader"),
     )
     # Updated from Redis counters by a periodic task (Sprint 2), not on every download
     download_count = PositiveIntegerField(_("download count"), default=0, editable=False)
     # Filled by the process_uploaded_file task after the real file type is checked
     file_size = PositiveIntegerField(_("file size"), null=True, blank=True, editable=False)
-    page_count = PositiveIntegerField(_("Page count"), null=True, blank=True, editable=False)
+    page_count = PositiveIntegerField(_("page count"), null=True, blank=True, editable=False)
 
     class Meta:
         ordering = ("-created_at",)
@@ -63,8 +70,14 @@ class Bookmark(AbstractBaseModel):
         settings.AUTH_USER_MODEL,
         on_delete=CASCADE,
         related_name="library_bookmarks",
+        verbose_name=_("user"),
     )
-    resource = ForeignKey(Resource, on_delete=CASCADE, related_name="bookmarks")
+    resource = ForeignKey(
+        Resource,
+        on_delete=CASCADE,
+        related_name="bookmarks",
+        verbose_name=_("resource"),
+    )
 
     class Meta:
         ordering = ("-created_at",)
