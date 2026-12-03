@@ -1,6 +1,7 @@
 from datetime import timedelta
 from io import StringIO
 
+from django.core.cache import cache
 from django.core.management import call_command
 from django.test import override_settings
 from django.urls import reverse
@@ -14,6 +15,10 @@ from apps.users.models import User
 
 @override_settings(PASSWORD_HASHERS=["django.contrib.auth.hashers.MD5PasswordHasher"])
 class TutoringAPITests(APITestCase):
+    def setUp(self) -> None:
+        super().setUp()
+        cache.clear()
+
     @classmethod
     def setUpTestData(cls) -> None:
         cls.student = cls.user("student")
@@ -423,6 +428,7 @@ class TutoringAPITests(APITestCase):
         self.login()
         for booking in (future, cancelled, foreign, review.booking):
             with self.subTest(booking=booking.pk):
+                cache.clear()
                 response = self.client.post(
                     self.url("review-list"), {"booking": booking.pk, "rating": 5}
                 )

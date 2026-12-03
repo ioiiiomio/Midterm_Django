@@ -1,6 +1,7 @@
 from django.utils.translation import gettext_lazy as _
 from rest_framework import serializers
 
+from apps.clubs.cache import get_cached_members_count
 from apps.clubs.models import Club, ClubAnnouncement, Membership
 
 
@@ -30,6 +31,12 @@ class ClubSerializer(serializers.ModelSerializer):
             "created_at",
             "updated_at",
         )
+
+    def get_member_count(self, obj: Club) -> int:
+        annotated = getattr(obj, "members_count", None)
+        if annotated is not None:
+            return int(annotated)
+        return get_cached_members_count(obj.pk)
 
     def validate_name(self, value: str) -> str:
         qs = Club.objects.active().filter(name__iexact=value.strip())

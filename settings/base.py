@@ -9,6 +9,7 @@ https://docs.djangoproject.com/en/4.2/topics/settings/
 For the full list of settings and their values, see
 https://docs.djangoproject.com/en/4.2/ref/settings/
 """
+
 from datetime import timedelta
 from pathlib import Path
 
@@ -157,9 +158,7 @@ REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": (
         "rest_framework_simplejwt.authentication.JWTAuthentication",
     ),
-    "DEFAULT_PERMISSION_CLASSES": (
-        "rest_framework.permissions.IsAuthenticated",
-    ),
+    "DEFAULT_PERMISSION_CLASSES": ("rest_framework.permissions.IsAuthenticated",),
     "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
     "PAGE_SIZE": 20,
     "DEFAULT_FILTER_BACKENDS": (
@@ -227,13 +226,17 @@ CELERY_RESULT_EXPIRES = 24 * 60 * 60
 #     "schedule": crontab(minute="*/15"),  # reminders go out 24 h before start
 # },
 CELERY_BEAT_SCHEDULE = {
-    "tutoring-send-session-reminders": {
-        "task": "apps.tutoring.tasks.send_session_reminders",
-        "schedule": crontab(minute="*/10"),
+    "library-recompute-popular-resources": {
+        "task": "apps.library.tasks.recompute_popular_resources",
+        "schedule": crontab(hour=2, minute=0),
     },
-    "tutoring-request-reviews": {
-        "task": "apps.tutoring.tasks.request_reviews",
-        "schedule": crontab(minute=0),
+    "library-purge-deleted-resource-files": {
+        "task": "apps.library.tasks.purge_deleted_resource_files",
+        "schedule": crontab(hour=3, minute=30),
+    },
+    "clubs-expire-stale-join-requests": {
+        "task": "apps.clubs.tasks.expire_stale_join_requests",
+        "schedule": crontab(hour=3, minute=30),
     },
 }
 
