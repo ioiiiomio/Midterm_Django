@@ -21,4 +21,4 @@ def validate_file_extension(file: File) -> None:
 def validate_file_size(file: File) -> None:
     """Reject files bigger than MAX_FILE_SIZE."""
     if file.size > MAX_FILE_SIZE:
-        raise ValidationError("File is too large. Maximum size is 10 MB.")
+        raise ValidationError(_("File is too large. Maximum size is 10 MB."))
