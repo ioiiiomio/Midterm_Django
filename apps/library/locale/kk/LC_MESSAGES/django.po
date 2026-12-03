@@ -1,0 +1,106 @@
+# Library app translations.
+msgid ""
+msgstr ""
+"Project-Id-Version: CampusHub Library\n"
+"Language: kk\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Textbook"
+msgstr "Оқулық"
+
+msgid "Lecture notes"
+msgstr "Дәріс конспектісі"
+
+msgid "Presentation"
+msgstr "Презентация"
+
+msgid "Study guide"
+msgstr "Оқу құралы"
+
+msgid "title"
+msgstr "атауы"
+
+msgid "description"
+msgstr "сипаттамасы"
+
+msgid "file"
+msgstr "файл"
+
+msgid "resource type"
+msgstr "материал түрі"
+
+msgid "subject"
+msgstr "пән"
+
+msgid "uploader"
+msgstr "жүктеген"
+
+msgid "download count"
+msgstr "жүктеп алу саны"
+
+msgid "file size"
+msgstr "файл өлшемі"
+
+msgid "page count"
+msgstr "бет саны"
+
+msgid "Resource"
+msgstr "Материал"
+
+msgid "Resources"
+msgstr "Материалдар"
+
+msgid "user"
+msgstr "пайдаланушы"
+
+msgid "resource"
+msgstr "материал"
+
+msgid "Bookmark"
+msgstr "Бетбелгі"
+
+msgid "Bookmarks"
+msgstr "Бетбелгілер"
+
+msgid "Only tutors and administrators can upload resources."
+msgstr "Материалдарды тек репетиторлар мен әкімшілер жүктей алады."
+
+msgid "Only the uploader or an administrator can modify this resource."
+msgstr "Бұл материалды тек оны жүктеген адам немесе әкімші өзгерте алады."
+
+msgid "You do not have permission to access this bookmark."
+msgstr "Сізде бұл бетбелгіге қол жеткізу құқығы жоқ."
+
+msgid "Selected subject does not exist."
+msgstr "Таңдалған пән жоқ."
+
+msgid "Your file was rejected"
+msgstr "Сіздің файлыңыз қабылданбады"
+
+#, python-format
+msgid "The file of \"%(title)s\" is not a real %(type)s file, so it was removed from the library."
+msgstr "«%(title)s» материалының файлы нақты %(type)s файлы емес, сондықтан ол кітапханадан жойылды."
+
+#, python-format
+msgid "New material in %(subject)s"
+msgstr "«%(subject)s» пәні бойынша жаңа материал"
+
+#, python-format
+msgid "\"%(title)s\" was added to %(subject)s in the library."
+msgstr "«%(title)s» материалы кітапханаға «%(subject)s» пәні бойынша қосылды."
+
+#, python-format
+msgid "Unsupported file type. Allowed types: %(allowed)s"
+msgstr "Қолдау көрсетілмейтін файл түрі. Рұқсат етілген түрлер: %(allowed)s"
+
+msgid "File is too large. Maximum size is 10 MB."
+msgstr "Файл тым үлкен. Ең үлкен өлшемі — 10 МБ."
+
+msgid "File not found."
+msgstr "Файл табылмады."
+
+msgid "Bookmark not found."
+msgstr "Бетбелгі табылмады."

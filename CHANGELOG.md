@@ -1,5 +1,13 @@
 # CHANGELOG
 
+## 1.19.0 - 03.12.2026 - Sprint 3: library translations and tests (4.6 / 4.7)
+### Added
+- library: RU and KK translations in `apps/library/locale/` (resource types, field names, permission and validator errors, notifications)
+- library: translatable field names (migration 0009)
+- library: tests split into `apps/library/tests/` (87 tests): API ports of the old view tests, bookmarks, role rules, Redis, Celery tasks, translations
+
+### Fixed
+- library: "File is too large" message is translatable
 ## 1.18.0 - 03.12.2026 - Shared platform (EPIC 0) and users Sprints 1-3
 ### Added
 - abstracts: one error format for the API, `{"detail": ..., "code": ...}`; 400s add per-field `errors`; `Model.full_clean()` errors become 400 instead of 500 (0.3)
