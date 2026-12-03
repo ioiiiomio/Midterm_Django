@@ -1,0 +1,6 @@
+{% load i18n %}{% translate "Your KBTU CampusHub verification code" %}
+{% blocktranslate trimmed with name=user.first_name %}Hello, {{ name }}!{% endblocktranslate %}
+
+{% blocktranslate trimmed %}Your verification code is {{ code }}. It is valid for {{ minutes }} minutes.{% endblocktranslate %}
+
+{% blocktranslate trimmed %}If you did not sign up for KBTU CampusHub, ignore this email.{% endblocktranslate %}

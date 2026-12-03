@@ -61,7 +61,7 @@ class UserViewSetAdminTests(APITestCase):
         )
 
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
-        self.assertIn("password", response.data)
+        self.assertIn("password", response.data["errors"])
 
     def test_update_role(self) -> None:
         response = self.client.patch(
@@ -159,7 +159,7 @@ class UserViewSetRegularUserTests(ClearRateLimitsMixin, APITestCase):
         )
 
         self.assertEqual(wrong.status_code, status.HTTP_400_BAD_REQUEST)
-        self.assertIn("old_password", wrong.data)
+        self.assertIn("old_password", wrong.data["errors"])
         self.assertEqual(right.status_code, status.HTTP_200_OK)
         self.user.refresh_from_db()
         self.assertTrue(self.user.check_password(new))
@@ -247,8 +247,8 @@ class StudentProfileViewSetTests(APITestCase):
         tutor = make_user(email="t@kbtu.kz", role=User.Role.TUTOR)
         not_student = self.client.post(self.list_url, self.payload(user=tutor.pk), format="json")
 
-        self.assertIn("user", missing.data)
-        self.assertIn("user", not_student.data)
+        self.assertIn("user", missing.data["errors"])
+        self.assertIn("user", not_student.data["errors"])
 
     def test_one_profile_per_student(self) -> None:
         self.client.force_authenticate(self.other)
@@ -264,14 +264,14 @@ class StudentProfileViewSetTests(APITestCase):
             self.list_url, self.payload(student_id="23B000002"), format="json"
         )
 
-        self.assertIn("student_id", response.data)
+        self.assertIn("student_id", response.data["errors"])
 
     def test_year_of_study_range(self) -> None:
         self.client.force_authenticate(self.student)
 
         response = self.client.post(self.list_url, self.payload(year_of_study=5), format="json")
 
-        self.assertIn("year_of_study", response.data)
+        self.assertIn("year_of_study", response.data["errors"])
 
     def test_delete_then_create_again_with_the_same_student_id(self) -> None:
         self.client.force_authenticate(self.other)

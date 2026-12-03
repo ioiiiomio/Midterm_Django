@@ -367,7 +367,7 @@ class LibraryAPITests(RedisTestMixin, APITestCase):
         }
         response = self.client.post(url, payload, format="multipart")
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
-        self.assertIn("file", response.data)
+        self.assertIn("file", response.data["errors"])
 
     def test_only_uploader_or_admin_can_edit_or_delete(self) -> None:
         url = reverse("library_api:resource-detail", kwargs={"pk": self.resource.pk})

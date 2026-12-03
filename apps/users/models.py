@@ -32,7 +32,7 @@ class UserManager(BaseUserManager.from_queryset(ActiveQuerySet)):
     Also has .active() / .deleted() from ActiveQuerySet.
     """
 
-    EMAIL_REQUIRED_MESSAGE = "Email field is required."
+    EMAIL_REQUIRED_MESSAGE = _("Email field is required.")
 
     def __obtain_user_instance(
         self,
@@ -114,35 +114,43 @@ class User(AbstractBaseUser, PermissionsMixin, AbstractBaseModel):
         KK = "kk", _("Kazakh")
 
     email = EmailField(
+        verbose_name=_("email"),
         unique=True,
     )
     first_name = CharField(
+        verbose_name=_("first name"),
         max_length=FIRST_NAME_MAX_LEN,
     )
     last_name = CharField(
+        verbose_name=_("last name"),
         max_length=LAST_NAME_MAX_LEN,
     )
     role = CharField(
+        verbose_name=_("role"),
         max_length=ROLE_MAX_LEN,
         choices=Role.choices,
         default=Role.STUDENT,
     )
     # True if the user can log in
     is_active = BooleanField(
+        verbose_name=_("active"),
         default=True,
     )
     # True if the user can open the admin panel
     is_staff = BooleanField(
+        verbose_name=_("staff status"),
         default=False,
     )
     # API responses and emails are sent in this language
     preferred_language = CharField(
+        verbose_name=_("preferred language"),
         max_length=LANGUAGE_MAX_LEN,
         choices=Language.choices,
         default=Language.EN,
     )
     # Set to True after the user confirms the OTP sent to the email
     is_email_verified = BooleanField(
+        verbose_name=_("email verified"),
         default=False,
     )
 
@@ -181,6 +189,7 @@ class StudentProfile(AbstractBaseModel):
         to=User,
         on_delete=CASCADE,
         related_name="student_profile",
+        verbose_name=_("user"),
     )
     student_id = CharField(
         verbose_name=_("student ID"),
@@ -232,6 +241,7 @@ class Notification(AbstractBaseModel):
         to=User,
         on_delete=CASCADE,
         related_name="notifications",
+        verbose_name=_("user"),
     )
     kind = CharField(
         verbose_name=_("kind"),

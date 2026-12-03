@@ -5,7 +5,7 @@ from django.db.models import QuerySet
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import render
 from django.urls import reverse_lazy
-from django.utils import timezone
+from django.utils import timezone, translation
 from django.utils.translation import gettext_lazy as _
 from django.views.generic import CreateView, TemplateView, UpdateView
 from drf_spectacular.utils import (
@@ -24,6 +24,7 @@ from rest_framework.serializers import Serializer
 from rest_framework.viewsets import GenericViewSet
 from rest_framework_simplejwt.exceptions import InvalidToken, TokenError
 
+from apps.abstracts.middleware import SOURCE_QUERY, normalize_language
 from apps.abstracts.permissions import IsAdminRole, is_admin
 from apps.abstracts.ratelimit import RateLimitExceeded, rate_limit
 from apps.abstracts.viewsets import SoftDeleteModelViewSet
@@ -59,7 +60,7 @@ from apps.users.serializers import (
     UserSerializer,
     VerifyOtpSerializer,
 )
-from apps.users.tasks import send_otp_email, send_password_reset_email
+from apps.users.tasks import send_otp_email, send_password_reset_email, send_welcome_notification
 from apps.users.tokens import CampusRefreshToken
 
 
@@ -138,6 +139,29 @@ class AuthViewSet(GenericViewSet):
 
     def get_serializer_class(self) -> type[Serializer]:
         return self.serializer_classes.get(self.action, EmailSerializer)
+
+    def initial(self, request: Request, *args: object, **kwargs: object) -> None:
+        """register answers in the language the new user picked in the form.
+
+        The other auth endpoints keep the request language (?lang= or
+        Accept-Language): switching to the account's language there would tell
+        a stranger whether an email is registered.
+        """
+        super().initial(request, *args, **kwargs)
+        if self.action != "register" or getattr(request, "language_source", None) == SOURCE_QUERY:
+            return
+        chosen = request.data.get("preferred_language") if hasattr(request.data, "get") else None
+        language = normalize_language(chosen if isinstance(chosen, str) else None)
+        if language:
+            translation.activate(language)
+            request.LANGUAGE_CODE = language
+
+    def finalize_response(
+        self, request: Request, response: Response, *args: object, **kwargs: object
+    ) -> Response:
+        response = super().finalize_response(request, response, *args, **kwargs)
+        response["Content-Language"] = translation.get_language()
+        return response
 
     @extend_schema(
         responses={status.HTTP_201_CREATED: UserSerializer},
@@ -240,6 +264,8 @@ class AuthViewSet(GenericViewSet):
 
         user.is_email_verified = True
         user.save(update_fields=["is_email_verified", "updated_at"])
+        user_id = user.pk
+        transaction.on_commit(lambda: send_welcome_notification.delay(user_id))
         return detail_response(_("Your email is confirmed. You can log in now."))
 
     @extend_schema(responses={status.HTTP_200_OK: DetailSerializer})
@@ -395,7 +421,9 @@ class UserViewSet(SoftDeleteModelViewSet):
         # post_save (apps/users/signals.py) deletes the cached language in Redis
         user.save(update_fields=["preferred_language", "updated_at"])
 
-        response = Response(MeSerializer(user).data)
+        # answer in the new language right away (labels like role_display)
+        with translation.override(language):
+            response = Response(MeSerializer(user).data)
         response["Content-Language"] = language
         return response
 
