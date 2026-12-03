@@ -1,0 +1,198 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: CampusHub Events Sprint 3\n"
+"PO-Revision-Date: 2026-12-02 17:20+0000\n"
+"Last-Translator: CampusHub Events team\n"
+"Language-Team: kk\n"
+"Language: kk\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Volunteering"
+msgstr "Еріктілік"
+
+msgid "Holidays"
+msgstr "Мерекелер"
+
+msgid "Academic Events"
+msgstr "Оқу іс-шаралары"
+
+msgid "Campus Activities"
+msgstr "Кампус іс-шаралары"
+
+msgid "Choose a future date and time."
+msgstr "Болашақ күн мен уақытты таңдаңыз."
+
+msgid "Capacity cannot be below the participant count."
+msgstr "Сыйымдылық қатысушылар санынан аз болмауы керек."
+
+msgid "You are already registered for this event."
+msgstr "Сіз бұл іс-шараға тіркелгенсіз."
+
+msgid "Registration is closed because this event has started."
+msgstr "Тіркелу жабық: іс-шара басталды."
+
+msgid "This event is full."
+msgstr "Бос орындар жоқ."
+
+msgid "Only students may register for events."
+msgstr "Іс-шараларға тек студенттер тіркеле алады."
+
+msgid "Waitlist requires a full upcoming event."
+msgstr "Күту тізімі тек бос орны жоқ болашақ іс-шараға қолжетімді."
+
+msgid "You are already on the waitlist."
+msgstr "Сіз күту тізіміндесіз."
+
+msgid "Check-in is available only after the event starts."
+msgstr "Қатысуды белгілеу іс-шара басталғаннан кейін қолжетімді."
+
+msgid "hosting club"
+msgstr "ұйымдастырушы клуб"
+
+msgid "reminder sent at"
+msgstr "еске салу жіберілген уақыт"
+
+msgid "attended"
+msgstr "қатысты"
+
+msgid "position"
+msgstr "орын"
+
+msgid "Waitlist entry"
+msgstr "Күту тізімінің жазбасы"
+
+msgid "Waitlist entries"
+msgstr "Күту тізімінің жазбалары"
+
+msgid "Event registration confirmed"
+msgstr "Тіркелу расталды"
+
+msgid "You are registered for the event."
+msgstr "Сіз іс-шараға тіркелдіңіз."
+
+msgid "Event details changed"
+msgstr "Іс-шара туралы өзгерістер"
+
+msgid "The organizer updated your event."
+msgstr "Ұйымдастырушы іс-шараны өзгертті."
+
+msgid "Event cancelled"
+msgstr "Іс-шара тоқтатылды"
+
+msgid "Event reminder"
+msgstr "Іс-шара туралы еске салу"
+
+msgid "Your event starts within 24 hours."
+msgstr "Іс-шараңыз алдағы 24 сағатта басталады."
+
+msgid "A waitlist place is yours"
+msgstr "Күту тізімінен орын алдыңыз"
+
+msgid "You have been automatically registered from the waitlist."
+msgstr "Сіз күту тізімінен автоматты түрде тіркелдіңіз."
+
+msgid "Date"
+msgstr "Күні"
+
+msgid "Location"
+msgstr "Өтетін орны"
+
+msgid "New date"
+msgstr "Жаңа күні"
+
+msgid "New location"
+msgstr "Жаңа өтетін орны"
+
+msgid "Enter a valid date."
+msgstr "Дұрыс күнді енгізіңіз."
+
+msgid "Registration is busy. Please try again."
+msgstr "Тіркелу бос емес. Қайталап көріңіз."
+
+msgid "title"
+msgstr "атауы"
+
+msgid "description"
+msgstr "сипаттамасы"
+
+msgid "date"
+msgstr "күні"
+
+msgid "location"
+msgstr "өтетін орны"
+
+msgid "category"
+msgstr "санат"
+
+msgid "capacity"
+msgstr "сыйымдылық"
+
+msgid "organizer"
+msgstr "ұйымдастырушы"
+
+msgid "student"
+msgstr "студент"
+
+msgid "event"
+msgstr "іс-шара"
+
+msgid "registered at"
+msgstr "тіркелген уақыт"
+
+msgid "available spots"
+msgstr "бос орындар"
+
+msgid "Event"
+msgstr "Іс-шара"
+
+msgid "Events"
+msgstr "Іс-шаралар"
+
+msgid "Event registration"
+msgstr "Іс-шараға тіркелу"
+
+msgid "Event registrations"
+msgstr "Іс-шараларға тіркелулер"
+
+msgid "All categories"
+msgstr "Барлық санаттар"
+
+msgid "Enter local campus time (Asia/Almaty)."
+msgstr "Кампустың жергілікті уақытын енгізіңіз (Asia/Almaty)."
+
+msgid "This field is required."
+msgstr "Бұл өріс міндетті."
+
+msgid "This field may not be blank."
+msgstr "Бұл өріс бос болмауы керек."
+
+msgid "This field may not be null."
+msgstr "Бұл өріс null мәнін қабылдамайды."
+
+msgid "Enter valid text."
+msgstr "Дұрыс мәтін енгізіңіз."
+
+msgid "Ensure this field has no more than {max_length} characters."
+msgstr "Өрісте {max_length} таңбадан артық болмауы керек."
+
+msgid "Enter a valid date and time."
+msgstr "Дұрыс күн мен уақытты енгізіңіз."
+
+msgid "Enter a whole number."
+msgstr "Бүтін сан енгізіңіз."
+
+msgid "Capacity must be at least one."
+msgstr "Сыйымдылық кемінде бір болуы керек."
+
+msgid "Select a valid event category."
+msgstr "Іс-шараның дұрыс санатын таңдаңыз."
+
+msgid "Select an active hosting club."
+msgstr "Белсенді ұйымдастырушы клубты таңдаңыз."
+
+msgid "You do not have permission to perform this action."
+msgstr "Бұл әрекетті орындауға рұқсатыңыз жоқ."
