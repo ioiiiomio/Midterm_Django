@@ -1,5 +1,14 @@
 # CHANGELOG
 
+## 1.18.0 - 03.12.2026 - Sprint 3: library translations and tests (4.6 / 4.7)
+### Added
+- library: RU and KK translations in `apps/library/locale/` (resource types, field names, permission and validator errors, notifications)
+- library: translatable field names (migration 0009)
+- library: tests split into `apps/library/tests/` (87 tests): API ports of the old view tests, bookmarks, role rules, Redis, Celery tasks, translations
+
+### Fixed
+- library: "File is too large" message is translatable
+
 ## 1.17.0 - 02.12.2026 - Sprint 2: clubs Redis caching, rate limits, and Celery tasks (3.4 / 3.5)
 ### Added
 - clubs: Redis caching in `apps/clubs/cache.py` for club lists (`clubs:list:<params>`, 5 min TTL) and member counts (`clubs:members_count:<id>`, 5 min TTL) with immediate invalidation on create, update, delete, approve, kick, leave, and presidency transfer
