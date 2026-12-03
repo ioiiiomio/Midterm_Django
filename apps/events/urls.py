@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import views
+from . import legacy_views as views
 
 
 app_name = "events"

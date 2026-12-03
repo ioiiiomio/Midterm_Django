@@ -1,5 +1,28 @@
 # CHANGELOG
 
+## 1.20.0 - 03.12.2026 - Endterm plan alignment
+### Added
+- events: Sprint 1-3 work (2.2-2.7) brought to main from `sprint1/events-viewsets-permissions`: ViewSets, permissions, Redis cache and rate limits, Celery tasks, EN / RU / KK translations, API tests. Only `apps/events/` was taken; the branch's own notification outbox (`NotificationDelivery`) and its tutoring revert were left out
+- events: email templates moved to `apps/events/templates/emails/events/`, tasks use the shared `notify()`
+- settings: beat entries `events-send-reminders` (every 15 min), `tutoring-send-session-reminders` (every 10 min), `tutoring-request-reviews` (hourly); every entry has a comment explaining its interval
+- clubs: tests for kick, `change_role`, announcement read / post permissions
+- library: `BookmarkViewSet` no longer fails during Swagger schema generation
+
+### Changed
+- clubs: API router moved to `api_urls.py`, served at `/api/v1/clubs/` (it was at `/clubs/`); ViewSets registered as `clubs/`, `memberships/`, `announcements/`
+- clubs: notification emails go out in a per-recipient `send_club_email` task
+- events: `register` on a full event answers in the shared error format plus `waitlist_available`
+
+### Fixed
+- clubs: `memberships/` and `announcements/` lists were unreachable, the club `<pk>/` route took them; the announcement permission test expected that 405
+- tutoring: beat entries lost in the clubs PR (#37) merge are back
+- library: `MEDIA_ROOT` is no longer served at `/media/`; files only go out through `resources/<id>/download/`
+- home page: 500 for anonymous visitors (`{% url 'login' %}` -> `users:login`)
+- `.gitignore`: removed the pasted `cat > .gitignore <<'EOF'` / `EOF` lines
+
+### Removed
+- clubs: unused template views, forms and templates (their URLs no longer existed)
+
 ## 1.19.0 - 03.12.2026 - Sprint 3: library translations and tests (4.6 / 4.7)
 ### Added
 - library: RU and KK translations in `apps/library/locale/` (resource types, field names, permission and validator errors, notifications)

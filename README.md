@@ -190,6 +190,35 @@ Celery tasks (`apps/users/tasks.py`):
 | `purge_unverified_users` | daily 03:00 | accounts unconfirmed for 72 h are deleted: bots can't park fake accounts, a mistyped email can register again. Never deletes staff or anyone who has logged in |
 | `purge_old_read_notifications` | weekly, Sunday 04:00 | read notifications older than 90 days are history; unread are kept |
 
+### Events (EPIC 2.2–2.7)
+
+The events API is registered at `/api/v1/events/`:
+
+| Resource | Endpoints and actions |
+|---|---|
+| `events/` | CRUD (`SoftDeleteModelViewSet`, organizer = `request.user`); `?date=YYYY-MM-DD&category=<cat>`; `<id>/register/`, `<id>/cancel_registration/`, `<id>/join_waitlist/` (POST); `<id>/participants/` (organizer / admin), `upcoming/`, `my_registrations/`, `organized/` (GET) |
+| `registrations/` | list, retrieve, destroy (= cancel); `<id>/check_in/` (POST, organizer, only after the event started) |
+| `waitlist/` | list own entries, destroy (leave the waitlist) |
+
+`register` on a full event answers 400 with `"waitlist_available": true`, so the client can offer `join_waitlist`.
+
+**Redis keys, TTLs, and rate limits:**
+
+| Key / Decorator | TTL / Rate | Why |
+|---|---|---|
+| `events:list:<url>:<params>:lang=<lang>` | 60 s | most-read page, changes rarely; cleared by `invalidate_events()` on any event / registration / waitlist change |
+| `events:spots:<id>` | 60 s | free seats per event; cleared together with the list |
+| `@rate_limit("user", "5/m")` on `register`, `cancel_registration`, `join_waitlist` | 5 req / min | each call locks the event row |
+| `@rate_limit("user", "10/m")` on create / update | 10 req / min | caps event spam per organizer |
+
+**Celery tasks (`apps/events/tasks.py`)**, all through `notify()`, templates in `apps/events/templates/emails/events/`:
+- `send_registration_confirmation(registration_id)`: after `register`; `confirmation_sent_at` makes a second run a no-op.
+- `notify_participants_event_changed(event_id, change)`: organizer changed date / location or deleted the event; fans out one `send_event_notification` per participant, so an SMTP retry resends only that one email.
+- `promote_from_waitlist(event_id)`: after a cancellation the first waitlisted student is registered with the same `register_student` lock and notified (`notify_waitlist_promotion`).
+- `send_event_reminders()`: every 15 min, events starting in the next 24 h; `reminder_sent_at` is set in the same transaction that queues the emails, so running it twice reminds once.
+
+Tests: `python manage.py test apps.events`.
+
 ### Tutoring (EPIC 5.2–5.7)
 
 The tutoring API is registered at `/api/v1/tutoring/`:
@@ -263,7 +292,7 @@ Every endpoint needs a login by default (`IsAuthenticated`). To open one, set `p
 
 ### Clubs Sprint 1 & 2 (EPIC 3.2 – 3.5)
 
-The clubs API is registered at `/api/v1/clubs/`:
+The clubs API is registered at `/api/v1/clubs/` (so the club list is `/api/v1/clubs/clubs/`; each ViewSet has its own prefix, otherwise the club `<id>/` route would swallow `memberships/` and `announcements/`):
 
 | Resource | Endpoints and actions |
 |---|---|
@@ -281,6 +310,7 @@ The clubs API is registered at `/api/v1/clubs/`:
 | `@rate_limit("user", "10/m")` on `clubs` create & `announcements` create | 10 req / min | Caps club creation and announcement broadcasts per user |
 
 **Celery tasks (`apps/clubs/tasks.py`):**
+- every notification is an in-app row plus a per-recipient `send_club_email` task, so an SMTP retry never re-notifies the other members.
 - `notify_president_new_request(membership_id)`: notifies the club president when a student submits or re-submits a join request.
 - `notify_applicant_decision(membership_id)`: notifies the applicant when their join request is approved or rejected.
 - `broadcast_announcement(announcement_id)`: notifies all approved members when a new announcement is posted.
@@ -434,8 +464,6 @@ These still work while we move to the API. Don't add new template pages.
 | `/tutoring/bookings/` | student: my bookings, cancel, leave a review |
 | `/library/` | study resources list (login required, upload for tutors / admins) |
 | `/events/` | campus events, registration |
-| `/clubs/` | clubs list, search and category filter |
-| `/clubs/<id>/` | club page, members, join requests |
 | `/admin/` | admin |
 
 Open the site with **one** host - `localhost:8000` **or** `127.0.0.1:8000`. Cookies don't go between them, so mixing gives CSRF errors.

@@ -21,16 +21,27 @@ EMAIL_TASK_OPTIONS = {
 
 
 def _send_club_notification(user: User, title: str, body: str) -> None:
+    """In-app notification now, email in its own task.
+
+    The email is a separate task so an SMTP retry resends only that one email.
+    If the whole broadcast task retried instead, every member it had already
+    handled would get a second notification and a second email.
+    """
     Notification.objects.create(
         user=user,
         kind=Notification.Kind.CLUBS,
         title=title,
         body=body,
     )
-    send_mail(title, body, None, [user.email])
+    send_club_email.delay(user.email, title, body)
 
 
 @shared_task(**EMAIL_TASK_OPTIONS)
+def send_club_email(email: str, title: str, body: str) -> None:
+    send_mail(title, body, None, [email])
+
+
+@shared_task
 def notify_president_new_request(membership_id: int) -> None:
     membership = (
         Membership.objects.active()
@@ -61,7 +72,7 @@ def notify_president_new_request(membership_id: int) -> None:
         _send_club_notification(president, title, body)
 
 
-@shared_task(**EMAIL_TASK_OPTIONS)
+@shared_task
 def notify_applicant_decision(membership_id: int) -> None:
     membership = (
         Membership.objects.active()
@@ -99,7 +110,7 @@ def notify_applicant_decision(membership_id: int) -> None:
         _send_club_notification(applicant, title, body)
 
 
-@shared_task(**EMAIL_TASK_OPTIONS)
+@shared_task
 def broadcast_announcement(announcement_id: int) -> None:
     announcement = (
         ClubAnnouncement.objects.active()

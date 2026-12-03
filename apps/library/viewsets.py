@@ -188,6 +188,9 @@ class BookmarkViewSet(
     permission_classes = (IsAuthenticated, IsBookmarkOwner)
 
     def get_queryset(self) -> QuerySet[Bookmark]:
+        # drf-spectacular builds the schema with an anonymous user
+        if getattr(self, "swagger_fake_view", False):
+            return Bookmark.objects.none()
         return (
             Bookmark.objects.active()
             .filter(
