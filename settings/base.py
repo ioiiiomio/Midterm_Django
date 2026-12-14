@@ -166,7 +166,8 @@ REST_FRAMEWORK = {
         "rest_framework.filters.SearchFilter",
         "rest_framework.filters.OrderingFilter",
     ),
-    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+    # create / update show the read serializer as the answer (ReadWriteSerializerMixin)
+    "DEFAULT_SCHEMA_CLASS": "apps.abstracts.schema.CampusAutoSchema",
     # every error is {"detail": ..., "code": ...}; 400s add "errors" per field
     "EXCEPTION_HANDLER": "apps.abstracts.exceptions.campus_exception_handler",
 }

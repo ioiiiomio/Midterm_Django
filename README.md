@@ -353,6 +353,41 @@ urlpatterns = router.urls
 ```
 Extra endpoints = `@action(detail=True / False, methods=[...])` on the ViewSet.
 
+### Read and write serializers, filters (final)
+
+The exam forbids one serializer for both GET and POST, and wants filters on every GET list. Both are built into the shared ViewSet:
+
+```python
+# apps/events/filters.py
+from apps.abstracts.filters import CampusFilterSet  # adds ?created_after= / ?created_before=
+
+
+class EventFilterSet(CampusFilterSet):
+    class Meta:
+        model = Event
+        fields = ("category", "organizer", "club")
+
+
+# apps/events/views.py
+class EventViewSet(SoftDeleteModelViewSet):
+    queryset = Event.objects.all()
+    serializer_classes = {
+        "list": EventListSerializer,
+        "retrieve": EventDetailSerializer,
+        "create": EventCreateSerializer,
+        "update": EventUpdateSerializer,
+        "partial_update": EventUpdateSerializer,
+    }
+    filterset_class = EventFilterSet
+    search_fields = ("title", "description")
+    ordering_fields = ("date", "created_at")
+```
+
+- `create` / `update` validate with the write serializer and answer with the `retrieve` one, read back through `get_queryset()` so annotated fields are there. Swagger shows the same.
+- `DjangoFilterBackend`, `SearchFilter` and `OrderingFilter` are on for every ViewSet. Don't set `filter_backends = ()`.
+- Not a `SoftDeleteModelViewSet`? Add `ReadWriteSerializerMixin` before `GenericViewSet`.
+- `apps/abstracts/tests/test_read_write.py` fails when a ViewSet shares a serializer between GET and POST. `PENDING_SPLIT` lists the ones still to split in Epic 2; remove yours from it when you split it.
+
 ## Shared building blocks (`apps/abstracts`)
 
 - **Soft delete.** Every `AbstractBaseModel` has `Model.objects.active()`, `.deleted()` and `.soft_delete()`.
