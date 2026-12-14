@@ -1,6 +1,7 @@
 from datetime import datetime, timedelta
 
 from django.conf import settings
+from django.core.validators import MinLengthValidator
 from django.db import models
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
@@ -19,22 +20,47 @@ class Club(AbstractBaseModel):
         SCIENCE = "science", _("Science")
         SOCIAL = "social", _("Social Activities")
 
-    name = models.CharField(max_length=MAX_LENGTH_NAME)
-    description = models.TextField(max_length=MAX_LENGTH_DESC)
+    name = models.CharField(
+        _("name"),
+        max_length=MAX_LENGTH_NAME,
+        validators=[MinLengthValidator(3)],
+        help_text=_("Unique display name of the student club (3–50 characters)."),
+    )
+    description = models.TextField(
+        _("description"),
+        max_length=MAX_LENGTH_DESC,
+        help_text=_("Overview of the club's mission, activities, and schedule."),
+    )
     category = models.CharField(
+        _("category"),
         max_length=MAX_LENGTH_NAME,
         choices=Category.choices,
         default=Category.SOCIAL,
+        help_text=_("Primary thematic category of the club."),
     )
     president = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
         related_name="managed_clubs",
+        verbose_name=_("president"),
+        help_text=_("Student currently leading and managing the club."),
     )
-    logo = models.ImageField(upload_to="club_logos/", blank=True, null=True)
+    logo = models.ImageField(
+        _("logo"),
+        upload_to="club_logos/",
+        blank=True,
+        null=True,
+        help_text=_("Optional club emblem image."),
+    )
 
     class Meta:
         ordering = ("name",)
+        verbose_name = _("Club")
+        verbose_name_plural = _("Clubs")
+        indexes = [
+            models.Index(fields=("category",), name="clubs_club_category_idx"),
+            models.Index(fields=("president",), name="clubs_club_president_idx"),
+        ]
         constraints = [
             # Unique among active clubs only: a deleted club frees its name
             models.UniqueConstraint(
@@ -66,29 +92,50 @@ class Membership(AbstractBaseModel):
         OFFICER = "officer", _("Officer")
         MEMBER = "member", _("Member")
 
-    club = models.ForeignKey(Club, on_delete=models.CASCADE, related_name="memberships")
+    club = models.ForeignKey(
+        Club,
+        on_delete=models.CASCADE,
+        related_name="memberships",
+        verbose_name=_("club"),
+        help_text=_("Club this membership belongs to."),
+    )
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
         related_name="memberships",
+        verbose_name=_("user"),
+        help_text=_("Student who requested or holds this membership."),
     )
     status = models.CharField(
+        _("status"),
         max_length=MAX_LENGTH_NAME,
         choices=Status.choices,
         default=Status.PENDING,
+        help_text=_("Current approval state of the membership."),
     )
     role = models.CharField(
+        _("role"),
         max_length=MAX_LENGTH_NAME,
         choices=Role.choices,
         default=Role.MEMBER,
+        help_text=_("Role assigned to the member within the club."),
     )
     joined_at = models.DateTimeField(
+        _("joined at"),
         auto_now_add=True,
+        help_text=_("Timestamp when the membership was created or approved."),
     )
 
     class Meta:
         # stable pages for members / pending_requests / memberships: newest first
         ordering = ("-joined_at", "id")
+        verbose_name = _("Membership")
+        verbose_name_plural = _("Memberships")
+        indexes = [
+            models.Index(fields=("club", "status"), name="clubs_memb_club_status_idx"),
+            models.Index(fields=("user", "status"), name="clubs_memb_user_status_idx"),
+            models.Index(fields=("role",), name="clubs_memb_role_idx"),
+        ]
         constraints = [
             models.UniqueConstraint(fields=("club", "user"), name="clubs_unique_membership"),
         ]
@@ -126,20 +173,45 @@ class ClubAnnouncement(AbstractBaseModel):
 
     TITLE_MAX_LEN = 200
 
-    club = models.ForeignKey(Club, on_delete=models.CASCADE, related_name="announcements")
+    club = models.ForeignKey(
+        Club,
+        on_delete=models.CASCADE,
+        related_name="announcements",
+        verbose_name=_("club"),
+        help_text=_("Club where this announcement is published."),
+    )
     author = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
         related_name="club_announcements",
+        verbose_name=_("author"),
+        help_text=_("Club officer or president who posted the announcement."),
     )
-    title = models.CharField(_("title"), max_length=TITLE_MAX_LEN)
-    body = models.TextField(_("body"))
-    is_pinned = models.BooleanField(_("pinned"), default=False)
+    title = models.CharField(
+        _("title"),
+        max_length=TITLE_MAX_LEN,
+        help_text=_("Headline of the announcement."),
+    )
+    body = models.TextField(
+        _("body"),
+        help_text=_("Full announcement content shown to club members."),
+    )
+    is_pinned = models.BooleanField(
+        _("pinned"),
+        default=False,
+        help_text=_("Pinned announcements stay at the top and appear on the club detail page."),
+    )
 
     class Meta:
         ordering = ("-is_pinned", "-created_at")
         verbose_name = _("Club announcement")
         verbose_name_plural = _("Club announcements")
+        indexes = [
+            models.Index(
+                fields=("club", "is_pinned", "-created_at"),
+                name="clubs_ann_club_pin_idx",
+            ),
+        ]
 
     def __str__(self) -> str:
         return f"{self.club.name}: {self.title}"
