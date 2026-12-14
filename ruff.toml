@@ -3,7 +3,10 @@ extend-exclude = ["**/migrations", ".venv"]
 
 [lint]
 select = ["E", "F", "W", "N", "I", "ANN"]
-ignore = ["ANN401"]
+
+[lint.flake8-annotations]
+# *args / **kwargs passed straight through to Django or DRF may stay Any
+allow-star-arg-any = true
 
 [lint.isort]
 lines-after-imports = 2
@@ -11,3 +14,10 @@ known-first-party = ["apps", "settings"]
 
 [lint.per-file-ignores]
 "settings/*" = ["F403", "F405"]
+# ANN401 (no `Any` in annotations) is on for the whole project. These apps still
+# use `Any`; each owner deletes their line in Epic 3 (E3-02, E3-04, E3-06, E3-08, E3-10).
+"apps/users/**" = ["ANN401"]
+"apps/events/**" = ["ANN401"]
+"apps/clubs/**" = ["ANN401"]
+"apps/library/**" = ["ANN401"]
+"apps/tutoring/**" = ["ANN401"]

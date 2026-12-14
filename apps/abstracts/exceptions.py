@@ -31,8 +31,11 @@ from rest_framework.views import exception_handler as drf_exception_handler
 
 VALIDATION_DETAIL = gettext_noop("Some fields are not valid.")
 
+# DRF error details / codes: a message, or a dict / list nesting them
+ErrorTree = str | dict[str, "ErrorTree"] | list["ErrorTree"] | tuple["ErrorTree", ...]
 
-def _first_code(codes: Any) -> str | None:
+
+def _first_code(codes: ErrorTree) -> str | None:
     """get_codes() returns a str, a list or a dict of them - take the first one."""
     if isinstance(codes, str):
         return codes
@@ -49,7 +52,7 @@ def _first_code(codes: Any) -> str | None:
     return None
 
 
-def _flatten(errors: Any) -> list[Any]:
+def _flatten(errors: ErrorTree) -> list[str]:
     if isinstance(errors, dict):
         return [message for value in errors.values() for message in _flatten(value)]
     if isinstance(errors, list | tuple):

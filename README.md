@@ -14,7 +14,7 @@ If you change something in the project (new app, new setting, new package) - upd
 - Docker + docker-compose for the full stack (Postgres, Redis, Celery, Mailpit)
 - gettext for translations (`makemessages` / `compilemessages`)
 - uv for venv and packages - https://github.com/astral-sh/uv
-- ruff for linting (config is in `ruff.toml`)
+- ruff for linting (config is in `ruff.toml`). `ANN401` is on: no `Any` in annotations. Apps that still have `Any` are listed under `per-file-ignores`; delete your app's line when you clean it (Epic 3)
 - Pillow (needed for club logos, `ImageField`)
 
 There are no HTML pages: `/` redirects to Swagger (`/api/docs/`), and `/admin/` is the only server-rendered UI.

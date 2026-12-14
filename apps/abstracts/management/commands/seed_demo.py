@@ -13,7 +13,7 @@ doesn't send "event changed" emails to the registered students.
 """
 
 from argparse import ArgumentParser
-from datetime import timedelta
+from datetime import datetime, timedelta
 from io import BytesIO
 from typing import Any
 
@@ -307,7 +307,7 @@ class Command(BaseCommand):
     def _event(
         title: str,
         description: str,
-        date: Any,
+        date: datetime,
         location: str,
         category: str,
         organizer: User,
