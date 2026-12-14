@@ -27,6 +27,7 @@ class BookmarkListQueryTests(QueryBudgetMixin, LibraryAPITestCase):
         resource = Resource.objects.create(
             title=f"Notes {number}",
             file=make_file(f"notes_{number}.pdf"),
+            resource_type=Resource.ResourceType.LECTURE_NOTES,
             subject=self.subject,
             uploader=self.tutor,
         )
@@ -72,7 +73,7 @@ class BookmarkAdminTests(QueryBudgetMixin, TestCase):  # L4
         def make_bookmark(number: int) -> Bookmark:
             resource = Resource.objects.create(
                 title=f"Sheet {number}", file=f"resources/s{number}.pdf", subject=subject,
-                uploader=admin,
+                uploader=admin, resource_type=Resource.ResourceType.STUDY_GUIDE,
             )
             return Bookmark.objects.create(user=make_user(f"b{number}@kbtu.kz"), resource=resource)
 

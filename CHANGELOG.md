@@ -1,5 +1,15 @@
 # CHANGELOG
 
+## Unreleased - Final, Sprint 1
+### Changed
+- library models (E1-04): `help_text` on every field; ordering `-created_at, -id` so pages stay stable; indexes for the list filters (`subject`, `resource_type`), "my uploads", "my bookmarks", the most-downloaded list and soft delete (`deleted_at`); CHECK constraints: title not blank, valid `resource_type`, `file_size` at least 1 byte (migration 0010)
+- library admin (E1-04): fieldsets, `autocomplete_fields` for subject and uploader, `BookmarkInline` on the resource page, annotated bookmarks count column (sortable, no query per row), `date_hierarchy`
+- library translations: new help texts and admin labels in `en`, `ru`, `kk`
+
+### Added
+- library admin: soft delete / restore actions on resources and bookmarks (shared `SoftDeleteAdminActions` mixin)
+- library tests: CHECK constraints, help text on every field, admin list query budget, inline, actions
+
 ## Unreleased - Final, Sprint 0
 ### Fixed
 - tutoring: `meeting_url` went to every logged-in user; now only the tutor, admins and students with a confirmed booking (T1, E0-11)
