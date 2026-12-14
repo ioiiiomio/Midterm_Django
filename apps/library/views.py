@@ -115,6 +115,7 @@ class ResourceViewSet(SoftDeleteModelViewSet):
         return FileResponse(file_handle, as_attachment=True)
 
     @action(detail=True, methods=["post"], url_path="bookmark")
+    @rate_limit("user", "20/m")
     def bookmark(self, request: Request, pk: str | None = None) -> Response:
         resource = self.get_object()
         bookmark, created = Bookmark.objects.get_or_create(
@@ -133,6 +134,7 @@ class ResourceViewSet(SoftDeleteModelViewSet):
         )
 
     @action(detail=True, methods=["post"], url_path="unbookmark")
+    @rate_limit("user", "20/m")
     def unbookmark(self, request: Request, pk: str | None = None) -> Response:
         resource = self.get_object()
         bookmark = (
@@ -200,6 +202,11 @@ class BookmarkViewSet(
             .select_related("resource", "resource__subject", "resource__uploader")
             .order_by("-created_at")
         )
+
+    def get_serializer_context(self) -> dict[str, object]:
+        # every row here is the user's own bookmark: is_bookmarked is True without
+        # asking the database once per row
+        return {**super().get_serializer_context(), "all_bookmarked": True}
 
     def perform_destroy(self, instance: Bookmark) -> None:
         instance.soft_delete()

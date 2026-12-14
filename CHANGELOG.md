@@ -2,6 +2,8 @@
 
 ## Unreleased - Final, Sprint 0
 ### Fixed
+- library: the bookmark list ran one query per row (nested `is_bookmarked`); now flat (L1, E0-10)
+- library: `bookmark` / `unbookmark` had no rate limit; now 20/m per user (L3)
 - clubs: `?club=abc` on announcements was a 500 (the text went into the query); now 403 (C1, E0-09)
 - clubs: `filter_backends = ()` switched off filtering, search and ordering on all three ViewSets (C2)
 - clubs: the club list cache key missed `page_size` / `ordering` and the host of the absolute `next` / `previous` links (C3)
@@ -17,6 +19,7 @@
 - `main.py` (empty PyCharm stub)
 
 ### Changed
+- library admin: bookmarks use `list_select_related`, `autocomplete_fields`, filters (L4)
 - clubs admin: membership inline on the club page, approve / reject actions, `list_select_related`, `autocomplete_fields`, fieldsets (C6)
 - users admin: student profiles and notifications use `list_select_related` and `autocomplete_fields` for the user (U2, E0-08)
 - `/` redirects to Swagger (`/api/docs/`); `LOGIN_URL` is the admin login
@@ -25,6 +28,7 @@
 - defense notes moved from the apps to `docs/events/` and `docs/tutoring/`
 
 ### Added
+- library: `en` catalog, so every app has `en`, `ru`, `kk` (L5)
 - `seed_demo` management command and its tests (were only local)
 - `CampusPagination` (`apps/abstracts/pagination.py`), default for every list: `count`, `total_pages`, `current_page`, `page_size`, `next`, `previous`, `results`; `?page_size=` up to 100 (E0-02)
 - `ReadWriteSerializerMixin` (in `SoftDeleteModelViewSet`): `serializer_classes` per action, create / update answer with the detail serializer; `CampusAutoSchema` shows that in Swagger; `CampusFilterSet` base with `created_after` / `created_before`; test that fails when GET and POST share a serializer (E0-03)

@@ -69,6 +69,8 @@ class ResourceSerializer(serializers.ModelSerializer):
         request = self.context.get("request")
         if not request or not request.user or not request.user.is_authenticated:
             return False
+        if self.context.get("all_bookmarked"):
+            return True
         # Uses annotated boolean if present, otherwise falls back to query
         if hasattr(obj, "is_bookmarked"):
             return bool(obj.is_bookmarked)

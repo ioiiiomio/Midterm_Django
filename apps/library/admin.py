@@ -30,7 +30,9 @@ class ResourceAdmin(admin.ModelAdmin):
 class BookmarkAdmin(admin.ModelAdmin):
     """Admin settings for bookmarks."""
 
-    list_display = ("user", "resource", "created_at")
+    list_display = ("user", "resource", "created_at", "deleted_at")
+    list_filter = ("created_at", "resource__subject")
     search_fields = ("user__email", "resource__title")
-    raw_id_fields = ("user", "resource")
+    list_select_related = ("user", "resource")
+    autocomplete_fields = ("user", "resource")
     readonly_fields = ("created_at", "updated_at")
