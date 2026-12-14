@@ -87,7 +87,9 @@ class StudentProfileAdmin(ModelAdmin):
     list_display = ("id", "student_id", "user", "faculty", "year_of_study")
     list_filter = ("faculty", "year_of_study")
     search_fields = ("student_id", "user__email", "user__first_name", "user__last_name")
-    raw_id_fields = ("user",)
+    # user is shown in every row: one JOIN instead of one query per row
+    list_select_related = ("user",)
+    autocomplete_fields = ("user",)
     readonly_fields = ("created_at", "updated_at", "deleted_at")
 
 
@@ -96,7 +98,8 @@ class NotificationAdmin(ModelAdmin):
     """Notification admin configuration class."""
 
     list_display = ("id", "user", "kind", "title", "read_at", "created_at")
-    list_filter = ("kind",)
+    list_filter = ("kind", "read_at")
     search_fields = ("title", "user__email")
-    raw_id_fields = ("user",)
+    list_select_related = ("user",)
+    autocomplete_fields = ("user",)
     readonly_fields = ("created_at", "updated_at", "deleted_at")

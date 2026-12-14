@@ -181,7 +181,7 @@ Base URL `/api/v1/users/`.
 | `POST auth/resend-otp/` | anyone | ip 3/m + 60 s per email | new code; same answer for unknown emails |
 | `POST auth/login/` | anyone | ip 10/m | `access` + `refresh` + user (role, language); unverified -> 403 |
 | `POST auth/refresh/` | anyone | - | new pair (rotation); old and logged-out tokens are rejected |
-| `POST auth/logout/` | anyone | - | blacklists the refresh token in Redis |
+| `POST auth/logout/` | anyone | - | blacklists the refresh token and the Bearer access token in Redis |
 | `POST auth/password-reset-request/` | anyone | ip 3/m | emails a one-time token (15 min) |
 | `POST auth/password-reset-confirm/` | anyone | ip 5/m | token + new password twice |
 | `GET/PATCH me/` | logged in | - | own profile; email and role read-only |
@@ -443,7 +443,7 @@ Each owner adds their app's rows here.
 | `users:otp:<email>` | 5 min | email verification code, deleted when used |
 | `users:otp_attempts:<email>` | 5 min | wrong tries; the 6th wrong try deletes the code |
 | `users:otp_cooldown:<email>` | 60 s | one "send me a code" email per minute |
-| `users:jwt_bl:<jti>` | until the refresh token expires | logout / rotation blacklist; after expiry the token is dead anyway |
+| `users:jwt_bl:<jti>` | until the token expires | logout / rotation blacklist for refresh tokens, and for the access token sent with logout (`CampusJWTAuthentication` checks it on every request); after expiry the token is dead anyway |
 | `users:pwreset:<token>` | 15 min | password reset token -> user id, single use |
 | `abstracts:ping:last` | 30 min | Celery heartbeat, written every 10 min |
 | `rl:<scope>:<ident>:<view>.<action>:<window>s:<window_start>` | one window | rate-limit counter (`INCR` + `EXPIRE` on the first hit) |

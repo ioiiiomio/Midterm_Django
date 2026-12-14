@@ -2,6 +2,7 @@
 
 ## Unreleased - Final, Sprint 0
 ### Fixed
+- users: an access token kept working for up to 15 min after logout; logout now blacklists it too and `CampusJWTAuthentication` rejects it (U3, E0-08)
 - demo accounts from `seed_demo` / `seed_tutoring` could not log in: they were created with unverified emails (E0-04)
 
 ### Removed
@@ -9,6 +10,7 @@
 - `main.py` (empty PyCharm stub)
 
 ### Changed
+- users admin: student profiles and notifications use `list_select_related` and `autocomplete_fields` for the user (U2, E0-08)
 - `/` redirects to Swagger (`/api/docs/`); `LOGIN_URL` is the admin login
 - same layout in every app: `views.py` (ViewSets), `api_urls.py` (router), `tests/` package. library `viewsets.py` -> `views.py`, tutoring `urls.py` -> `api_urls.py`, clubs `tests.py` -> `tests/test_api.py`
 - events admin form moved into `admin.py` (`EventAdminForm`); `forms.py` removed

@@ -17,13 +17,16 @@ from rest_framework.response import Response
 from rest_framework.serializers import Serializer
 from rest_framework.viewsets import GenericViewSet
 from rest_framework_simplejwt.exceptions import InvalidToken, TokenError
+from rest_framework_simplejwt.tokens import AccessToken
 
 from apps.abstracts.middleware import SOURCE_QUERY, normalize_language
 from apps.abstracts.permissions import IsAdminRole, is_admin
 from apps.abstracts.ratelimit import RateLimitExceeded, rate_limit
 from apps.abstracts.viewsets import SoftDeleteModelViewSet
+from apps.users.authentication import CampusJWTAuthentication
 from apps.users.cache import (
     OtpResult,
+    blacklist_jti,
     check_otp,
     issue_password_reset_token,
     start_otp_cooldown,
@@ -182,7 +185,8 @@ class AuthViewSet(GenericViewSet):
     @extend_schema(responses={status.HTTP_204_NO_CONTENT: None})
     @action(detail=False, methods=["post"])
     def logout(self, request: Request) -> Response:
-
+        """Revoke the refresh token from the body and, when the request carries one,
+        the Bearer access token too. Both stay in the Redis blacklist until they expire."""
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         try:
@@ -190,7 +194,23 @@ class AuthViewSet(GenericViewSet):
         except TokenError as error:
             raise InvalidToken(error.args[0]) from error
         token.blacklist()
+        self._revoke_bearer_access_token(request)
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+    @staticmethod
+    def _revoke_bearer_access_token(request: Request) -> None:
+        # AuthViewSet has no authentication (an expired token must not block login),
+        # so read the Bearer header here. A broken or expired token is already dead.
+        auth = CampusJWTAuthentication()
+        header = auth.get_header(request)
+        raw_token = auth.get_raw_token(header) if header else None
+        if raw_token is None:
+            return
+        try:
+            access = AccessToken(raw_token)
+        except TokenError:
+            return
+        blacklist_jti(access["jti"], access["exp"])
 
     @extend_schema(
         responses={status.HTTP_200_OK: DetailSerializer},
