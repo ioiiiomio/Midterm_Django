@@ -146,6 +146,14 @@ Every error answer has the same shape (`apps/abstracts/exceptions.py`):
 ```
 `Model.full_clean()` errors raised in a view become this 400 too (not a 500). In tests check fields with `response.data["errors"]["email"]` and codes with `response.data["code"]`.
 
+### Pagination (every list)
+
+`apps/abstracts/pagination.py` -> `CampusPagination`, set as the default for every ViewSet:
+```json
+{"count": 45, "total_pages": 3, "current_page": 1, "page_size": 20, "next": "...?page=2", "previous": null, "results": [...]}
+```
+`?page=2` picks the page, `?page_size=50` the size (max 100, more is capped). If you cache a list response, put the whole query string in the key, `page_size` included.
+
 ### Language of the answer
 
 `UserLanguageMiddleware` (`apps/abstracts/middleware.py`) picks one language per request, first match wins:

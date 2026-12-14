@@ -13,6 +13,7 @@
 
 ### Added
 - `seed_demo` management command and its tests (were only local)
+- `CampusPagination` (`apps/abstracts/pagination.py`), default for every list: `count`, `total_pages`, `current_page`, `page_size`, `next`, `previous`, `results`; `?page_size=` up to 100 (E0-02)
 
 ## 1.20.0 - 03.12.2026 - Endterm plan alignment
 ### Added
