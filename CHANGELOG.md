@@ -19,6 +19,7 @@
 - `CampusPagination` (`apps/abstracts/pagination.py`), default for every list: `count`, `total_pages`, `current_page`, `page_size`, `next`, `previous`, `results`; `?page_size=` up to 100 (E0-02)
 - `ReadWriteSerializerMixin` (in `SoftDeleteModelViewSet`): `serializer_classes` per action, create / update answer with the detail serializer; `CampusAutoSchema` shows that in Swagger; `CampusFilterSet` base with `created_after` / `created_before`; test that fails when GET and POST share a serializer (E0-03)
 - `seed_demo`: every model of every app gets rows (student profiles and notifications added), one demo student per language, `--flush` to start from an empty database (E0-04)
+- `QueryBudgetMixin.assert_constant_queries()` in `apps/abstracts/testing.py`: same query count for 1 and 21 rows, cache cleared before each call (E0-05)
 
 ## 1.20.0 - 03.12.2026 - Endterm plan alignment
 ### Added

@@ -390,6 +390,17 @@ class EventViewSet(SoftDeleteModelViewSet):
 - Not a `SoftDeleteModelViewSet`? Add `ReadWriteSerializerMixin` before `GenericViewSet`.
 - `apps/abstracts/tests/test_read_write.py` fails when a ViewSet shares a serializer between GET and POST. `PENDING_SPLIT` lists the ones still to split in Epic 2; remove yours from it when you split it.
 
+### Query budget tests (final)
+
+Every list and detail endpoint gets a test that its query count doesn't grow with the rows (no N+1). `QueryBudgetMixin` in `apps/abstracts/testing.py` calls the endpoint with 1 row and with 21 and compares; the cache is cleared before each call, so a cached list can't hide anything. Example: `apps/abstracts/tests/test_query_budget.py`.
+
+```python
+class EventQueryTests(RedisTestMixin, QueryBudgetMixin, TestCase):
+    def test_event_list(self) -> None:
+        self.client.credentials(HTTP_AUTHORIZATION=bearer(self.user))
+        self.assert_constant_queries("/api/v1/events/events/", self.make_event)
+```
+
 ## Shared building blocks (`apps/abstracts`)
 
 - **Soft delete.** Every `AbstractBaseModel` has `Model.objects.active()`, `.deleted()` and `.soft_delete()`.
