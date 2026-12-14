@@ -87,6 +87,8 @@ class Membership(AbstractBaseModel):
     )
 
     class Meta:
+        # stable pages for members / pending_requests / memberships: newest first
+        ordering = ("-joined_at", "id")
         constraints = [
             models.UniqueConstraint(fields=("club", "user"), name="clubs_unique_membership"),
         ]
@@ -97,6 +99,9 @@ class Membership(AbstractBaseModel):
     @property
     def reapply_available_at(self) -> datetime | None:
         """When a rejected user may ask again; None if the status doesn't allow re-applying."""
+        if self.deleted_at is not None:
+            # kicked by the president: same week of waiting as a rejection
+            return self.deleted_at + self.REAPPLY_COOLDOWN
         if self.status == self.Status.REJECTED:
             return self.updated_at + self.REAPPLY_COOLDOWN
         if self.status in (self.Status.LEFT, self.Status.EXPIRED):
@@ -109,10 +114,11 @@ class Membership(AbstractBaseModel):
 
     def reapply(self) -> None:
         """Reuse the old row as a fresh pending request (the club-user pair is unique)."""
+        self.deleted_at = None
         self.status = self.Status.PENDING
         self.role = self.Role.MEMBER
         self.joined_at = timezone.now()
-        self.save(update_fields=["status", "role", "joined_at", "updated_at"])
+        self.save(update_fields=["deleted_at", "status", "role", "joined_at", "updated_at"])
 
 
 class ClubAnnouncement(AbstractBaseModel):

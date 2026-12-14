@@ -112,7 +112,7 @@ msgid "A club with this name already exists"
 msgstr ""
 
 #: .\serializers.py:109
-msgid "This club doesn't exists."
+msgid "This club doesn't exist."
 msgstr ""
 
 #: .\tasks.py:50
@@ -342,4 +342,24 @@ msgstr ""
 
 #: .\views.py:467
 msgid "Permission denied"
+msgstr ""
+
+#, python-format
+msgid "You were removed from this club. You can apply again after %(date)s."
+msgstr ""
+
+msgid "Approve selected requests"
+msgstr ""
+
+msgid "Reject selected requests"
+msgstr ""
+
+#, python-format
+msgid "Requests updated: %(count)d."
+msgstr ""
+
+msgid "Management"
+msgstr ""
+
+msgid "Dates"
 msgstr ""

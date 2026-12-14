@@ -313,8 +313,7 @@ The clubs API is registered at `/api/v1/clubs/` (so the club list is `/api/v1/cl
 
 | Key / Decorator | TTL / Rate | Why |
 |---|---|---|
-| `clubs:list:<params>` | 300 s (5 min) | Caches filtered/paginated club directory responses; invalidated via `invalidate_prefix("clubs:list")` on club create, update, delete, membership changes, or presidency transfer |
-| `clubs:members_count:<id>` | 300 s (5 min) | Caches approved member count per club; invalidated immediately on `approve`, `kick` (`destroy`), `leave`, club creation, and deletion |
+| `clubs:list:<url>:<all query params>` | 300 s (5 min) | Caches club directory responses (every filter, page, `page_size` and `ordering` is in the key, plus the host, because `next` / `previous` are absolute URLs); invalidated via `invalidate_prefix("clubs:list")` on club create, update, delete, membership changes, or presidency transfer |
 | `@rate_limit("user", "5/m")` on `join` & `leave` | 5 req / min | Prevents join/leave spam against a club president |
 | `@rate_limit("user", "10/m")` on `clubs` create & `announcements` create | 10 req / min | Caps club creation and announcement broadcasts per user |
 
@@ -559,7 +558,7 @@ Tasks, epics and sprints are in Actarum.
 
 **Events.** Any logged in user can create an event and becomes the organizer. Organizer, admin or superuser can edit / delete. Registration and cancel are POST only, capacity is checked inside a transaction. Rejoining restores the same registration. Registration closes when the event starts. A full event has a waitlist (positions are never reused), the organizer marks attendance, and an event can be hosted by a club. Details: `docs/events/DEFENSE.md`.
 
-**Clubs.** Logged in users create clubs (creator becomes president and member). Others send a join request, the president approves or rejects it. A rejected user can ask again after 7 days; a member who left can ask again right away. Members have roles (president / officer / member). Only the president can edit / delete the club; deleting is a soft delete and frees the name. Clubs have an optional logo (needs Pillow) and announcements for members.
+**Clubs.** Logged in users create clubs (creator becomes president and member). Others send a join request, the president approves or rejects it. A rejected or kicked user can ask again after 7 days; a member who left can ask again right away. Members have roles (president / officer / member). Only the president can edit / delete the club; deleting is a soft delete and frees the name. Clubs have an optional logo (needs Pillow) and announcements for members.
 
 ## Notes for everyone
 

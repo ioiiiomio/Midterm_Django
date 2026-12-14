@@ -1,12 +1,12 @@
 from django.utils.translation import gettext_lazy as _
 from rest_framework import serializers
 
-from apps.clubs.cache import get_cached_members_count
 from apps.clubs.models import Club, ClubAnnouncement, Membership
 
 
 class ClubSerializer(serializers.ModelSerializer):
     president_email = serializers.EmailField(source="president.email", read_only=True)
+    # annotated in ClubViewSet.get_queryset(): one COUNT for the whole page
     members_count = serializers.IntegerField(read_only=True, default=0)
 
     class Meta:
@@ -31,12 +31,6 @@ class ClubSerializer(serializers.ModelSerializer):
             "created_at",
             "updated_at",
         )
-
-    def get_member_count(self, obj: Club) -> int:
-        annotated = getattr(obj, "members_count", None)
-        if annotated is not None:
-            return int(annotated)
-        return get_cached_members_count(obj.pk)
 
     def validate_name(self, value: str) -> str:
         qs = Club.objects.active().filter(name__iexact=value.strip())
@@ -78,11 +72,12 @@ class TransferPresidencySerializer(serializers.Serializer):
 
 
 class ChangeRoleSerializer(serializers.Serializer):
+    # the president changes through transfer_presidency, so only these two
     role = serializers.ChoiceField(
-        choices=(
-            (Membership.Role.OFFICER, _("Officer")),
-            (Membership.Role.MEMBER, _("Member")),
-        )
+        choices=[
+            (role.value, role.label)
+            for role in (Membership.Role.OFFICER, Membership.Role.MEMBER)
+        ]
     )
 
 
@@ -106,5 +101,5 @@ class ClubAnnouncementSerializer(serializers.ModelSerializer):
 
     def validate_club(self, club: Club) -> Club:
         if club.deleted_at is not None:
-            raise serializers.ValidationError(_("This club doesn't exists."))
+            raise serializers.ValidationError(_("This club doesn't exist."))
         return club

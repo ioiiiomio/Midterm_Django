@@ -2,14 +2,22 @@
 
 ## Unreleased - Final, Sprint 0
 ### Fixed
+- clubs: `?club=abc` on announcements was a 500 (the text went into the query); now 403 (C1, E0-09)
+- clubs: `filter_backends = ()` switched off filtering, search and ordering on all three ViewSets (C2)
+- clubs: the club list cache key missed `page_size` / `ordering` and the host of the absolute `next` / `previous` links (C3)
+- clubs: memberships had no default order, so pages were unstable; ordered by `-joined_at, id` (C5, migration 0004)
+- clubs: a kicked member could apply again at once; now the same 7-day wait as a rejection (C7)
+- clubs: `ChangeRoleSerializer` uses the model's role choices; typo "doesn't exists" fixed in code and `.po` (C8)
 - users: an access token kept working for up to 15 min after logout; logout now blacklists it too and `CampusJWTAuthentication` rejects it (U3, E0-08)
 - demo accounts from `seed_demo` / `seed_tutoring` could not log in: they were created with unverified emails (E0-04)
 
 ### Removed
+- clubs: the `clubs:members_count` Redis cache and the dead `ClubSerializer.get_member_count`; nothing read them, `members_count` comes from the queryset annotation (C4)
 - midterm HTML pages and everything only they used: template views and forms in users, events, library and tutoring, `templates/`, their URLs (`/users/`, `/events/`, `/library/`, `/tutoring/`) and `test_legacy.py` files; `django-bootstrap5`
 - `main.py` (empty PyCharm stub)
 
 ### Changed
+- clubs admin: membership inline on the club page, approve / reject actions, `list_select_related`, `autocomplete_fields`, fieldsets (C6)
 - users admin: student profiles and notifications use `list_select_related` and `autocomplete_fields` for the user (U2, E0-08)
 - `/` redirects to Swagger (`/api/docs/`); `LOGIN_URL` is the admin login
 - same layout in every app: `views.py` (ViewSets), `api_urls.py` (router), `tests/` package. library `viewsets.py` -> `views.py`, tutoring `urls.py` -> `api_urls.py`, clubs `tests.py` -> `tests/test_api.py`

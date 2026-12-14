@@ -8,9 +8,8 @@ from rest_framework import status
 from rest_framework.response import Response
 from rest_framework.test import APIClient, APITestCase
 
-from apps.abstracts.cache import invalidate_prefix, make_key
+from apps.abstracts.cache import invalidate_prefix
 from apps.abstracts.testing import ClearRateLimitsMixin, RedisTestMixin
-from apps.clubs.cache import get_cached_members_count
 from apps.clubs.models import Club, ClubAnnouncement, Membership
 from apps.clubs.tasks import (
     broadcast_announcement,
@@ -338,32 +337,32 @@ class RedisCacheAndRateLimitTests(RedisTestMixin, ClubsAPITestCase):
         results = third.data.get("results", third.data)
         self.assertEqual(len(results), 2)
 
-    def test_members_count_cache_updates_on_approve_kick_and_leave(self) -> None:
-        self.assertEqual(get_cached_members_count(self.club.pk), 1)
-        with self.assertNumQueries(0):
-            self.assertEqual(get_cached_members_count(self.club.pk), 1)
+    def members_count(self) -> int:
+        self.api.force_authenticate(user=self.president)
+        response = self.api.get(reverse("clubs_api:club-detail", args=[self.club.pk]))
+        self.api.force_authenticate(user=self.student)
+        return response.data["members_count"]
+
+    def test_members_count_follows_approve_kick_and_leave(self) -> None:
+        self.assertEqual(self.members_count(), 1)
 
         self.join()
         self.decide("approve")
-        self.assertEqual(get_cached_members_count(self.club.pk), 2)
+        self.assertEqual(self.members_count(), 2)
 
         self.api.post(reverse("clubs_api:club-leave", args=[self.club.pk]))
-        self.assertEqual(get_cached_members_count(self.club.pk), 1)
+        self.assertEqual(self.members_count(), 1)
 
         self.join()
         self.decide("approve")
-        self.assertEqual(get_cached_members_count(self.club.pk), 2)
+        self.assertEqual(self.members_count(), 2)
 
         self.api.force_authenticate(user=self.president)
         kick_res = self.api.delete(
             reverse("clubs_api:membership-detail", args=[self.membership().pk]),
         )
         self.assertEqual(kick_res.status_code, status.HTTP_204_NO_CONTENT)
-        self.assertEqual(get_cached_members_count(self.club.pk), 1)
-        self.assertEqual(
-            make_key("clubs", "members_count", self.club.pk),
-            f"clubs:members_count:{self.club.pk}",
-        )
+        self.assertEqual(self.members_count(), 1)
 
     def test_join_rate_limit_returns_429_on_sixth_request(self) -> None:
         for _ in range(5):
