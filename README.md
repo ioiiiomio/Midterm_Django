@@ -258,8 +258,10 @@ Sprint 0 task 5.1 is already merged: shared `tutoring.Subject` is used by librar
 
 Tutoring validation and permission messages have EN, RU and KK `.po` / `.mo` catalogs.
 Automatic selection of a JWT user's language depends on the team lead's task 0.9.
-Tutor directory results are cached by filter for 5 minutes, and average ratings are cached
-per tutor for 5 minutes. Profile/subject changes invalidate the directory; review changes
+The tutor directory page is cached whole for 5 minutes (key: host + every query param), and
+average ratings are cached per tutor for 5 minutes.
+Every session shows `booked_count` and `spots_left` (one COUNT in the list query). `meeting_url`
+is `null` except for the session's tutor, admins and students with a confirmed booking. Profile/subject changes invalidate the directory; review changes
 invalidate the tutor rating. Redis rate limits are 5 requests/minute for both booking paths
 and booking cancellation, and 3 requests/minute for review creation.
 

@@ -1,5 +1,5 @@
 from django.db import transaction
-from django.db.models import Avg, Count, F, Prefetch, Q, QuerySet
+from django.db.models import Avg, Prefetch, Q, QuerySet
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from drf_spectacular.utils import OpenApiParameter, extend_schema
@@ -34,6 +34,7 @@ from apps.tutoring.services import (
     cancel_booking,
     cancel_session,
     visible_sessions,
+    with_seats,
 )
 from apps.users.models import User
 
@@ -44,7 +45,6 @@ class TutorProfileViewSet(SoftDeleteModelViewSet):
     queryset = TutorProfile.objects.all()
     serializer_class = TutorProfileSerializer
     permission_classes = (IsTutorOwner,)
-    filter_backends = ()
 
     def get_queryset(self) -> QuerySet:
         if getattr(self, "swagger_fake_view", False):
@@ -77,20 +77,21 @@ class TutorProfileViewSet(SoftDeleteModelViewSet):
                     | Q(user__first_name__icontains=query)
                     | Q(user__last_name__icontains=query),
                 )
-            filters = {"subject": subject, "q": query}
-            tutor_ids = cached_value(
-                directory_key(filters),
-                lambda: list(queryset.order_by("pk").values_list("pk", flat=True)),
-                TUTOR_DIRECTORY_TTL,
-            )
-            queryset = queryset.filter(pk__in=tutor_ids)
         elif self.request.user.is_authenticated:
             queryset = queryset.filter(Q(is_available=True) | Q(user=self.request.user))
         return queryset.distinct()
 
     @extend_schema(parameters=[OpenApiParameter("subject", int), OpenApiParameter("q", str)])
     def list(self, request: Request, *args: object, **kwargs: object) -> Response:
-        return super().list(request, *args, **kwargs)
+        """The directory page is cached whole for 5 min (every query param and the
+        host are in the key); profile, availability and subject changes clear it."""
+        key = directory_key(request.build_absolute_uri(request.path), request.query_params)
+        payload = cached_value(
+            key,
+            lambda: super(TutorProfileViewSet, self).list(request, *args, **kwargs).data,
+            TUTOR_DIRECTORY_TTL,
+        )
+        return Response(payload)
 
     @transaction.atomic
     def perform_create(self, serializer: TutorProfileSerializer) -> None:
@@ -126,7 +127,7 @@ class TutorProfileViewSet(SoftDeleteModelViewSet):
     @action(detail=True, methods=["get"])
     def available_sessions(self, request: Request, pk: int | None = None) -> Response:
         tutor = self.get_object()
-        queryset = (
+        queryset = with_seats(
             visible_sessions()
             .filter(
                 tutor=tutor,
@@ -134,19 +135,11 @@ class TutorProfileViewSet(SoftDeleteModelViewSet):
                 is_cancelled=False,
                 starts_at__gt=timezone.now(),
             )
-            .annotate(
-                seats_taken=Count(
-                    "bookings",
-                    filter=Q(
-                        bookings__in=Booking.objects.active().filter(
-                            status=Booking.Status.CONFIRMED
-                        ),
-                    ),
-                ),
-            )
+            .select_related("tutor"),
+            request.user,
         )
         return self._page(
-            queryset.filter(seats_taken__lt=F("capacity")).order_by("starts_at", "pk"),
+            queryset.filter(spots_left__gt=0).order_by("starts_at", "pk"),
             TutoringSessionSerializer,
         )
 
@@ -196,7 +189,6 @@ class TutoringSessionViewSet(SoftDeleteModelViewSet):
     queryset = TutoringSession.objects.all()
     serializer_class = TutoringSessionSerializer
     permission_classes = (IsTutorOwner,)
-    filter_backends = ()
 
     def get_permissions(self) -> list[BasePermission]:
         if self.action == "book":
@@ -215,6 +207,7 @@ class TutoringSessionViewSet(SoftDeleteModelViewSet):
                 "subject",
             )
         )
+        queryset = with_seats(queryset, self.request.user)
         if self.action == "my_schedule":
             return queryset.filter(tutor__user=self.request.user)
         return queryset
@@ -282,7 +275,6 @@ class BookingViewSet(
     queryset = Booking.objects.all()
     serializer_class = BookingSerializer
     permission_classes = (IsBookingStudent,)
-    filter_backends = ()
 
     def get_queryset(self) -> QuerySet:
         if getattr(self, "swagger_fake_view", False):
@@ -324,7 +316,6 @@ class ReviewViewSet(SoftDeleteModelViewSet):
     ).select_related("booking__student", "booking__session__tutor")
     serializer_class = ReviewSerializer
     permission_classes = (IsReviewAuthor,)
-    filter_backends = ()
 
     @rate_limit("user", "3/m")
     def create(self, request: Request, *args: object, **kwargs: object) -> Response:

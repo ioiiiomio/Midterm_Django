@@ -4,6 +4,7 @@ from django.db import transaction
 from django.utils.translation import gettext_lazy as _
 from rest_framework import serializers
 
+from apps.abstracts.permissions import is_admin
 from apps.tutoring.models import Booking, Review, Subject, TutoringSession, TutorProfile
 from apps.tutoring.services import book_session, clean_and_save, visible_sessions
 
@@ -62,6 +63,9 @@ class TutorProfileSerializer(CleanModelSerializer):
 
 class TutoringSessionSerializer(CleanModelSerializer):
     subject = serializers.PrimaryKeyRelatedField(queryset=Subject.objects.active())
+    # from services.with_seats(); computed here only for a single saved session
+    booked_count = serializers.SerializerMethodField()
+    spots_left = serializers.SerializerMethodField()
 
     class Meta:
         model = TutoringSession
@@ -76,18 +80,53 @@ class TutoringSessionSerializer(CleanModelSerializer):
             "location",
             "meeting_url",
             "capacity",
+            "booked_count",
+            "spots_left",
             "is_cancelled",
-            "reminder_sent_at",
             "created_at",
             "updated_at",
         )
         read_only_fields = (
             "tutor",
             "is_cancelled",
-            "reminder_sent_at",
             "created_at",
             "updated_at",
         )
+
+    def _booked_count(self, obj: TutoringSession) -> int:
+        annotated = getattr(obj, "booked_count", None)
+        if annotated is not None:
+            return annotated
+        return obj.bookings.active().filter(status=Booking.Status.CONFIRMED).count()
+
+    def get_booked_count(self, obj: TutoringSession) -> int:
+        return self._booked_count(obj)
+
+    def get_spots_left(self, obj: TutoringSession) -> int:
+        return max(obj.capacity - self._booked_count(obj), 0)
+
+    def _can_see_meeting_url(self, obj: TutoringSession) -> bool:
+        request = self.context.get("request")
+        user = getattr(request, "user", None)
+        if user is None or not user.is_authenticated:
+            return False
+        if is_admin(user) or obj.tutor.user_id == user.pk:
+            return True
+        annotated = getattr(obj, "viewer_has_booking", None)
+        if annotated is not None:
+            return annotated
+        return (
+            obj.bookings.active()
+            .filter(student=user, status=Booking.Status.CONFIRMED)
+            .exists()
+        )
+
+    def to_representation(self, instance: TutoringSession) -> dict[str, Any]:
+        data = super().to_representation(instance)
+        # the link is the way into the session: only its tutor and booked students
+        if not self._can_see_meeting_url(instance):
+            data["meeting_url"] = None
+        return data
 
 
 class BookingSerializer(serializers.ModelSerializer):
@@ -95,8 +134,8 @@ class BookingSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Booking
-        fields = ("id", "student", "session", "status", "review_requested_at", "created_at")
-        read_only_fields = ("student", "status", "review_requested_at", "created_at")
+        fields = ("id", "student", "session", "status", "created_at")
+        read_only_fields = ("student", "status", "created_at")
         validators = []  # Rebooking restores the existing unique (student, session) row.
 
     def create(self, validated_data: dict[str, Any]) -> Booking:

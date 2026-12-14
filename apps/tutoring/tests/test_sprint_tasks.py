@@ -78,18 +78,19 @@ class TutoringSprintTaskTests(TestCase):
         )
 
     def test_tutor_directory_cache_is_cleared_on_profile_and_subject_changes(self) -> None:
-        key = directory_key({"subject": "", "q": ""})
+        url = reverse("tutoring_api:tutor-list")
+        key = directory_key(f"http://testserver{url}", {})
         client = APIClient()
         client.force_authenticate(self.student)
-        response = client.get(reverse("tutoring_api:tutor-list"))
+        response = client.get(url)
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(cache.get(key), [self.tutor.pk])
+        self.assertEqual(cache.get(key), response.data)
 
         self.tutor.headline = "Updated headline"
         self.tutor.save()
 
         self.assertIsNone(cache.get(key))
-        cache.set(key, [self.tutor.pk], 300)
+        cache.set(key, response.data, 300)
         self.tutor.subjects.remove(self.subject)
         self.assertIsNone(cache.get(key))
 

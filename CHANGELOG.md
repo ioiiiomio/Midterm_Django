@@ -2,6 +2,11 @@
 
 ## Unreleased - Final, Sprint 0
 ### Fixed
+- tutoring: `meeting_url` went to every logged-in user; now only the tutor, admins and students with a confirmed booking (T1, E0-11)
+- tutoring: internal task flags `reminder_sent_at` / `review_requested_at` were in the API output (T2)
+- tutoring: `filter_backends = ()` switched off filtering, search and ordering on all four ViewSets (T3)
+- tutoring: sessions showed no seats; `booked_count` and `spots_left` added, annotated once per query (T4)
+- tutoring: the tutor directory cache held only ids and still queried the database; it now holds the whole page (T5)
 - library: the bookmark list ran one query per row (nested `is_bookmarked`); now flat (L1, E0-10)
 - library: `bookmark` / `unbookmark` had no rate limit; now 20/m per user (L3)
 - clubs: `?club=abc` on announcements was a 500 (the text went into the query); now 403 (C1, E0-09)
@@ -19,6 +24,7 @@
 - `main.py` (empty PyCharm stub)
 
 ### Changed
+- tutoring admin: `list_select_related` on every list, so the review list no longer queries per row (T6)
 - library admin: bookmarks use `list_select_related`, `autocomplete_fields`, filters (L4)
 - clubs admin: membership inline on the club page, approve / reject actions, `list_select_related`, `autocomplete_fields`, fieldsets (C6)
 - users admin: student profiles and notifications use `list_select_related` and `autocomplete_fields` for the user (U2, E0-08)
