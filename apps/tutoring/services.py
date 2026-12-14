@@ -1,6 +1,7 @@
+from django.contrib.auth.models import AnonymousUser
 from django.core.exceptions import ValidationError as ModelValidationError
 from django.db import transaction
-from django.db.models import QuerySet
+from django.db.models import Count, Exists, F, OuterRef, Q, QuerySet
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
@@ -29,6 +30,28 @@ def visible_sessions() -> QuerySet:
         ),
         subject__in=Subject.objects.active(),
     )
+
+
+def with_seats(queryset: QuerySet, viewer: User | AnonymousUser | None = None) -> QuerySet:
+    """Add booked_count, spots_left and viewer_has_booking to a session queryset.
+
+    One COUNT and one EXISTS in the same query, so a page of sessions never runs a
+    query per row. viewer_has_booking decides who may see meeting_url.
+    """
+    confirmed = Q(
+        bookings__deleted_at__isnull=True,
+        bookings__status=Booking.Status.CONFIRMED,
+    )
+    queryset = queryset.annotate(booked_count=Count("bookings", filter=confirmed)).annotate(
+        spots_left=F("capacity") - F("booked_count")
+    )
+    viewer_id = getattr(viewer, "pk", None)
+    has_booking = Booking.objects.active().filter(
+        session_id=OuterRef("pk"),
+        student_id=viewer_id,
+        status=Booking.Status.CONFIRMED,
+    )
+    return queryset.annotate(viewer_has_booking=Exists(has_booking))
 
 
 @transaction.atomic

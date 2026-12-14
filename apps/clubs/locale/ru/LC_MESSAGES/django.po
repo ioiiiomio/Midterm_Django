@@ -111,7 +111,7 @@ msgid "A club with this name already exists"
 msgstr "Клуб с таким названием уже существует"
 
 #: .\serializers.py:109
-msgid "This club doesn't exists."
+msgid "This club doesn't exist."
 msgstr "Этот клуб не существует."
 
 #: .\tasks.py:50
@@ -364,3 +364,23 @@ msgstr "Используйте transfer_presidency для смены прези�
 #: .\views.py:467
 msgid "Permission denied"
 msgstr "Доступ запрещён"
+
+#, python-format
+msgid "You were removed from this club. You can apply again after %(date)s."
+msgstr "Вас исключили из этого клуба. Подать заявку снова можно после %(date)s."
+
+msgid "Approve selected requests"
+msgstr "Одобрить выбранные заявки"
+
+msgid "Reject selected requests"
+msgstr "Отклонить выбранные заявки"
+
+#, python-format
+msgid "Requests updated: %(count)d."
+msgstr "Обновлено заявок: %(count)d."
+
+msgid "Management"
+msgstr "Управление"
+
+msgid "Dates"
+msgstr "Даты"

@@ -108,7 +108,7 @@ msgid "A club with this name already exists"
 msgstr "Мұндай атаумен клуб бұрыннан бар"
 
 #: .\serializers.py:109
-msgid "This club doesn't exists."
+msgid "This club doesn't exist."
 msgstr "Бұл клуб жоқ."
 
 #: .\tasks.py:50
@@ -361,3 +361,23 @@ msgstr "Клуб президентін ауыстыру үшін transfer_presi
 #: .\views.py:467
 msgid "Permission denied"
 msgstr "Рұқсат жоқ"
+
+#, python-format
+msgid "You were removed from this club. You can apply again after %(date)s."
+msgstr "Сіз бұл клубтан шығарылдыңыз. Өтінімді %(date)s кейін қайта бере аласыз."
+
+msgid "Approve selected requests"
+msgstr "Таңдалған өтінімдерді мақұлдау"
+
+msgid "Reject selected requests"
+msgstr "Таңдалған өтінімдерді қабылдамау"
+
+#, python-format
+msgid "Requests updated: %(count)d."
+msgstr "Жаңартылған өтінімдер: %(count)d."
+
+msgid "Management"
+msgstr "Басқару"
+
+msgid "Dates"
+msgstr "Күндер"

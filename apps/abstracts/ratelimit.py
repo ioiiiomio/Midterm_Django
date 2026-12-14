@@ -16,6 +16,7 @@ from rest_framework import status
 from rest_framework.exceptions import APIException, NotAuthenticated
 from rest_framework.request import Request
 from rest_framework.response import Response
+from rest_framework.views import APIView
 
 
 logger = logging.getLogger(__name__)
@@ -119,7 +120,7 @@ def rate_limit(scope: str, rate: str, *, bucket: str | None = None) -> Callable:
 
     def decorator(view_method: Callable) -> Callable:
         @functools.wraps(view_method)
-        def wrapper(view: Any, request: Request, *args: Any, **kwargs: Any) -> Response:
+        def wrapper(view: APIView, request: Request, *args: Any, **kwargs: Any) -> Response:
             identity = get_identity(request, scope)
             action = bucket or (
                 f"{type(view).__name__}.{getattr(view, 'action', None) or view_method.__name__}"

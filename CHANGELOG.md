@@ -1,5 +1,47 @@
 # CHANGELOG
 
+## Unreleased - Final, Sprint 0
+### Fixed
+- tutoring: `meeting_url` went to every logged-in user; now only the tutor, admins and students with a confirmed booking (T1, E0-11)
+- tutoring: internal task flags `reminder_sent_at` / `review_requested_at` were in the API output (T2)
+- tutoring: `filter_backends = ()` switched off filtering, search and ordering on all four ViewSets (T3)
+- tutoring: sessions showed no seats; `booked_count` and `spots_left` added, annotated once per query (T4)
+- tutoring: the tutor directory cache held only ids and still queried the database; it now holds the whole page (T5)
+- library: the bookmark list ran one query per row (nested `is_bookmarked`); now flat (L1, E0-10)
+- library: `bookmark` / `unbookmark` had no rate limit; now 20/m per user (L3)
+- clubs: `?club=abc` on announcements was a 500 (the text went into the query); now 403 (C1, E0-09)
+- clubs: `filter_backends = ()` switched off filtering, search and ordering on all three ViewSets (C2)
+- clubs: the club list cache key missed `page_size` / `ordering` and the host of the absolute `next` / `previous` links (C3)
+- clubs: memberships had no default order, so pages were unstable; ordered by `-joined_at, id` (C5, migration 0004)
+- clubs: a kicked member could apply again at once; now the same 7-day wait as a rejection (C7)
+- clubs: `ChangeRoleSerializer` uses the model's role choices; typo "doesn't exists" fixed in code and `.po` (C8)
+- users: an access token kept working for up to 15 min after logout; logout now blacklists it too and `CampusJWTAuthentication` rejects it (U3, E0-08)
+- demo accounts from `seed_demo` / `seed_tutoring` could not log in: they were created with unverified emails (E0-04)
+
+### Removed
+- clubs: the `clubs:members_count` Redis cache and the dead `ClubSerializer.get_member_count`; nothing read them, `members_count` comes from the queryset annotation (C4)
+- midterm HTML pages and everything only they used: template views and forms in users, events, library and tutoring, `templates/`, their URLs (`/users/`, `/events/`, `/library/`, `/tutoring/`) and `test_legacy.py` files; `django-bootstrap5`
+- `main.py` (empty PyCharm stub)
+
+### Changed
+- tutoring admin: `list_select_related` on every list, so the review list no longer queries per row (T6)
+- library admin: bookmarks use `list_select_related`, `autocomplete_fields`, filters (L4)
+- clubs admin: membership inline on the club page, approve / reject actions, `list_select_related`, `autocomplete_fields`, fieldsets (C6)
+- users admin: student profiles and notifications use `list_select_related` and `autocomplete_fields` for the user (U2, E0-08)
+- `/` redirects to Swagger (`/api/docs/`); `LOGIN_URL` is the admin login
+- same layout in every app: `views.py` (ViewSets), `api_urls.py` (router), `tests/` package. library `viewsets.py` -> `views.py`, tutoring `urls.py` -> `api_urls.py`, clubs `tests.py` -> `tests/test_api.py`
+- events admin form moved into `admin.py` (`EventAdminForm`); `forms.py` removed
+- defense notes moved from the apps to `docs/events/` and `docs/tutoring/`
+
+### Added
+- library: `en` catalog, so every app has `en`, `ru`, `kk` (L5)
+- `seed_demo` management command and its tests (were only local)
+- `CampusPagination` (`apps/abstracts/pagination.py`), default for every list: `count`, `total_pages`, `current_page`, `page_size`, `next`, `previous`, `results`; `?page_size=` up to 100 (E0-02)
+- `ReadWriteSerializerMixin` (in `SoftDeleteModelViewSet`): `serializer_classes` per action, create / update answer with the detail serializer; `CampusAutoSchema` shows that in Swagger; `CampusFilterSet` base with `created_after` / `created_before`; test that fails when GET and POST share a serializer (E0-03)
+- `seed_demo`: every model of every app gets rows (student profiles and notifications added), one demo student per language, `--flush` to start from an empty database (E0-04)
+- `QueryBudgetMixin.assert_constant_queries()` in `apps/abstracts/testing.py`: same query count for 1 and 21 rows, cache cleared before each call (E0-05)
+- ruff `ANN401` (no `Any` in annotations) on for the whole project; `abstracts` and `settings` are clean, each app has a per-file ignore its owner removes in Epic 3; one ruff config (`ruff.toml`), the stray copy in `pyproject.toml` removed (E0-06)
+
 ## 1.20.0 - 03.12.2026 - Endterm plan alignment
 ### Added
 - events: Sprint 1-3 work (2.2-2.7) brought to main from `sprint1/events-viewsets-permissions`: ViewSets, permissions, Redis cache and rate limits, Celery tasks, EN / RU / KK translations, API tests. Only `apps/events/` was taken; the branch's own notification outbox (`NotificationDelivery`) and its tutoring revert were left out

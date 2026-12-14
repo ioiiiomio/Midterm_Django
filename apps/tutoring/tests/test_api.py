@@ -14,7 +14,9 @@ from apps.users.models import User
 
 
 @override_settings(PASSWORD_HASHERS=["django.contrib.auth.hashers.MD5PasswordHasher"])
-class TutoringAPITests(APITestCase):
+class TutoringFixtures(APITestCase):
+    """Users, profiles and sessions shared by the tutoring API tests."""
+
     def setUp(self) -> None:
         super().setUp()
         cache.clear()
@@ -82,6 +84,8 @@ class TutoringAPITests(APITestCase):
             review.refresh_from_db()
         return review
 
+
+class TutoringAPITests(TutoringFixtures):
     def test_every_resource_requires_authentication(self) -> None:
         for resource in ("tutor", "session", "booking", "review"):
             with self.subTest(resource=resource):
@@ -200,7 +204,7 @@ class TutoringAPITests(APITestCase):
         self.assertEqual(response.status_code, 201, response.data)
         self.assertEqual(response.data["tutor"], self.tutor.pk)
         self.assertFalse(response.data["is_cancelled"])
-        self.assertIsNone(response.data["reminder_sent_at"])
+        self.assertNotIn("reminder_sent_at", response.data)
 
     def test_student_cannot_create_session(self) -> None:
         self.login()
@@ -315,7 +319,7 @@ class TutoringAPITests(APITestCase):
         self.assertEqual(response.status_code, 201, response.data)
         self.assertEqual(response.data["student"], self.student.pk)
         self.assertEqual(response.data["status"], "confirmed")
-        self.assertIsNone(response.data["review_requested_at"])
+        self.assertNotIn("review_requested_at", response.data)
 
     def test_tutor_and_admin_cannot_book(self) -> None:
         for user in (self.tutor_user, self.other_tutor_user, self.admin):

@@ -1,112 +1,236 @@
-from django.contrib import messages
-from django.contrib.auth.decorators import login_required
-from django.core.exceptions import PermissionDenied
-from django.db.models import QuerySet
-from django.http import FileResponse, Http404, HttpRequest, HttpResponse
-from django.shortcuts import get_object_or_404, redirect, render
+from typing import Any
 
+from django.db import transaction
+from django.db.models import Exists, F, OuterRef, QuerySet
+from django.http import FileResponse, Http404
+from django.utils.translation import gettext_lazy as _
+from drf_spectacular.utils import OpenApiParameter, extend_schema
+from redis.exceptions import RedisError
+from rest_framework import mixins, status, viewsets
+from rest_framework.decorators import action
+from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
+from rest_framework.permissions import SAFE_METHODS, BasePermission, IsAuthenticated
+from rest_framework.request import Request
+from rest_framework.response import Response
+
+from apps.abstracts.permissions import IsAdminRole
+from apps.abstracts.ratelimit import rate_limit
+from apps.abstracts.viewsets import SoftDeleteModelViewSet
 from apps.tutoring.models import Subject
 
-from .forms import ResourceForm
-from .models import Resource
-from .permissions import can_manage, can_upload
+from .cache import count_download, get_popular_ids, get_subjects
+from .models import Bookmark, Resource
+from .permissions import CanUploadResource, IsBookmarkOwner, IsUploaderOrAdmin
+from .serializers import BookmarkSerializer, ResourceSerializer, SubjectSerializer
+from .tasks import process_uploaded_file
 
 
-def _active_resources() -> QuerySet[Resource]:
-    """Resources that are not soft-deleted."""
-    return Resource.objects.active()
+class ResourceViewSet(SoftDeleteModelViewSet):
+    """CRUD and custom actions for library study resources."""
+
+    serializer_class = ResourceSerializer
+    permission_classes = (CanUploadResource, IsUploaderOrAdmin)
+    parser_classes = (MultiPartParser, FormParser, JSONParser)
+
+    def get_permissions(self) -> list[BasePermission]:
+        if getattr(self, "action", None) in ("bookmark", "unbookmark"):
+            return [IsAuthenticated()]
+        return [permission() for permission in self.permission_classes]
+
+    def get_queryset(self) -> QuerySet[Resource]:
+        qs = (
+            Resource.objects.active()
+            .select_related("subject", "uploader")
+            .order_by("-created_at")
+        )
+        user = getattr(self.request, "user", None)
+        if user and user.is_authenticated:
+            qs = qs.annotate(
+                is_bookmarked=Exists(
+                    Bookmark.objects.active().filter(
+                        user=user, resource_id=OuterRef("pk")
+                    )
+                )
+            )
+
+        query = self.request.query_params.get("q", "").strip()
+        subject_id = self.request.query_params.get("subject", "").strip()
+        resource_type = self.request.query_params.get("type", "").strip()
+
+        if query:
+            qs = qs.filter(title__icontains=query)
+        if subject_id.isdigit():
+            qs = qs.filter(subject_id=int(subject_id))
+        if resource_type:
+            qs = qs.filter(resource_type=resource_type)
+
+        return qs
+
+    @rate_limit("user", "10/m")
+    def create(self, request: Request, *args: Any, **kwargs: Any) -> Response:
+        """Upload a resource. 10 uploads per minute per user (files are up to 10 MB)."""
+        return super().create(request, *args, **kwargs)
+
+    def perform_create(self, serializer: ResourceSerializer) -> None:
+        resource = serializer.save(uploader=self.request.user)
+        # check the real file type in the background, after the row is saved
+        transaction.on_commit(lambda: process_uploaded_file.delay(resource.pk))
+
+    def perform_update(self, serializer: ResourceSerializer) -> None:
+        if "file" not in serializer.validated_data:
+            serializer.save()
+            return
+        # a new file must be checked again, like a new upload
+        resource = serializer.save(file_size=None, page_count=None)
+        transaction.on_commit(lambda: process_uploaded_file.delay(resource.pk))
+
+    @extend_schema(
+        parameters=[
+            OpenApiParameter(name="q", type=str, description="Search by title"),
+            OpenApiParameter(name="subject", type=int, description="Filter by subject ID"),
+            OpenApiParameter(name="type", type=str, description="Filter by resource_type"),
+        ]
+    )
+    def list(self, request: Request, *args: Any, **kwargs: Any) -> Response:
+        return super().list(request, *args, **kwargs)
+
+    @action(detail=True, methods=["get"], url_path="download")
+    @rate_limit("user", "20/m")
+    def download(self, request: Request, pk: str | None = None) -> FileResponse:
+        """Stream the file. 20 per minute per user: about 200 MB per minute at most."""
+        resource = self.get_object()
+        try:
+            file_handle = resource.file.open("rb")
+        except FileNotFoundError:
+            raise Http404(_("File not found."))
+
+        try:
+            # Counted in Redis; the nightly task moves the totals into the database
+            count_download(resource.pk)
+        except RedisError:
+            # Redis is down: don't lose the download, write it to the database directly
+            Resource.objects.filter(pk=resource.pk).update(
+                download_count=F("download_count") + 1
+            )
+        return FileResponse(file_handle, as_attachment=True)
+
+    @action(detail=True, methods=["post"], url_path="bookmark")
+    @rate_limit("user", "20/m")
+    def bookmark(self, request: Request, pk: str | None = None) -> Response:
+        resource = self.get_object()
+        bookmark, created = Bookmark.objects.get_or_create(
+            user=request.user,
+            resource=resource,
+        )
+        if not created and bookmark.deleted_at is not None:
+            bookmark.deleted_at = None
+            bookmark.save(update_fields=["deleted_at", "updated_at"])
+            created = True
+
+        serializer = BookmarkSerializer(bookmark, context={"request": request})
+        return Response(
+            serializer.data,
+            status=status.HTTP_201_CREATED if created else status.HTTP_200_OK,
+        )
+
+    @action(detail=True, methods=["post"], url_path="unbookmark")
+    @rate_limit("user", "20/m")
+    def unbookmark(self, request: Request, pk: str | None = None) -> Response:
+        resource = self.get_object()
+        bookmark = (
+            Bookmark.objects.active()
+            .filter(user=request.user, resource=resource)
+            .first()
+        )
+        if bookmark is None:
+            return Response(
+                {"detail": _("Bookmark not found.")},
+                status=status.HTTP_404_NOT_FOUND,
+            )
+        bookmark.soft_delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+    @action(detail=False, methods=["get"], url_path="my-uploads")
+    def my_uploads(self, request: Request) -> Response:
+        queryset = self.get_queryset().filter(uploader=request.user)
+        page = self.paginate_queryset(queryset)
+        if page is not None:
+            serializer = self.get_serializer(page, many=True)
+            return self.get_paginated_response(serializer.data)
+        serializer = self.get_serializer(queryset, many=True)
+        return Response(serializer.data)
+
+    @extend_schema(
+        parameters=[
+            OpenApiParameter(
+                name="subject", type=int, description="Optional subject ID filter"
+            ),
+        ]
+    )
+    @action(detail=False, methods=["get"], url_path="popular")
+    def popular(self, request: Request) -> Response:
+        """Top 10 resources. The ids come from Redis, the resources from the database."""
+        subject_id = request.query_params.get("subject", "").strip()
+        ids = get_popular_ids(int(subject_id) if subject_id.isdigit() else None)
+        resources = {resource.pk: resource for resource in self.get_queryset().filter(pk__in=ids)}
+        # Keep the popularity order; resources deleted since the list was built are skipped
+        ordered = [resources[pk] for pk in ids if pk in resources]
+        serializer = self.get_serializer(ordered, many=True)
+        return Response(serializer.data)
 
 
-def _get_managed_resource(request: HttpRequest, pk: int) -> Resource:
-    """Return the resource only if the current user uploaded it or is an admin."""
-    resource = get_object_or_404(_active_resources(), pk=pk)
-    if not can_manage(request.user, resource):
-        raise PermissionDenied
-    return resource
+class BookmarkViewSet(
+    mixins.ListModelMixin,
+    mixins.DestroyModelMixin,
+    viewsets.GenericViewSet,
+):
+    """List and remove the current user's bookmarked resources."""
+
+    serializer_class = BookmarkSerializer
+    permission_classes = (IsAuthenticated, IsBookmarkOwner)
+
+    def get_queryset(self) -> QuerySet[Bookmark]:
+        # drf-spectacular builds the schema with an anonymous user
+        if getattr(self, "swagger_fake_view", False):
+            return Bookmark.objects.none()
+        return (
+            Bookmark.objects.active()
+            .filter(
+                user=self.request.user,
+                resource__in=Resource.objects.active(),
+            )
+            .select_related("resource", "resource__subject", "resource__uploader")
+            .order_by("-created_at")
+        )
+
+    def get_serializer_context(self) -> dict[str, object]:
+        # every row here is the user's own bookmark: is_bookmarked is True without
+        # asking the database once per row
+        return {**super().get_serializer_context(), "all_bookmarked": True}
+
+    def perform_destroy(self, instance: Bookmark) -> None:
+        instance.soft_delete()
 
 
-@login_required
-def resource_list(request: HttpRequest) -> HttpResponse:
-    resources = _active_resources().select_related("subject", "uploader")
+class SubjectViewSet(SoftDeleteModelViewSet):
+    """Shared subjects: readable by all users, writable by admins only."""
 
-    query = request.GET.get("q", "").strip()
-    subject_id = request.GET.get("subject", "")
-    resource_type = request.GET.get("type", "")
+    serializer_class = SubjectSerializer
 
-    if query:
-        resources = resources.filter(title__icontains=query)
-    if subject_id.isdigit():
-        resources = resources.filter(subject_id=int(subject_id))
-    if resource_type:
-        resources = resources.filter(resource_type=resource_type)
+    def get_queryset(self) -> QuerySet[Subject]:
+        return Subject.objects.active().order_by("name")
 
-    context = {
-        "resources": resources,
-        "subjects": Subject.objects.active(),
-        "resource_types": Resource.ResourceType.choices,
-        "query": query,
-        "selected_subject": subject_id,
-        "selected_type": resource_type,
-        "can_upload": can_upload(request.user),
-    }
-    return render(request, "library/resource_list.html", context)
+    def get_permissions(self) -> list[BasePermission]:
+        if self.request.method in SAFE_METHODS:
+            return [IsAuthenticated()]
+        return [IsAuthenticated(), IsAdminRole()]
 
-
-@login_required
-def resource_detail(request: HttpRequest, pk: int) -> HttpResponse:
-    resource = get_object_or_404(_active_resources(), pk=pk)
-    context = {"resource": resource, "can_manage": can_manage(request.user, resource)}
-    return render(request, "library/resource_detail.html", context)
-
-
-@login_required
-def resource_create(request: HttpRequest) -> HttpResponse:
-    if not can_upload(request.user):
-        raise PermissionDenied
-    if request.method == "POST":
-        form = ResourceForm(request.POST, request.FILES)
-        if form.is_valid():
-            resource = form.save(commit=False)
-            resource.uploader = request.user
-            resource.save()
-            messages.success(request, "Resource uploaded.")
-            return redirect("library:resource_detail", pk=resource.pk)
-    else:
-        form = ResourceForm()
-    context = {"form": form, "page_title": "Upload resource"}
-    return render(request, "library/resource_form.html", context)
-
-
-@login_required
-def resource_update(request: HttpRequest, pk: int) -> HttpResponse:
-    resource = _get_managed_resource(request, pk)
-    if request.method == "POST":
-        form = ResourceForm(request.POST, request.FILES, instance=resource)
-        if form.is_valid():
-            form.save()
-            messages.success(request, "Resource updated.")
-            return redirect("library:resource_detail", pk=resource.pk)
-    else:
-        form = ResourceForm(instance=resource)
-    context = {"form": form, "page_title": "Edit resource"}
-    return render(request, "library/resource_form.html", context)
-
-
-@login_required
-def resource_delete(request: HttpRequest, pk: int) -> HttpResponse:
-    resource = _get_managed_resource(request, pk)
-    if request.method == "POST":
-        resource.soft_delete()
-        messages.success(request, "Resource deleted.")
-        return redirect("library:list")
-    return render(request, "library/resource_confirm_delete.html", {"resource": resource})
-
-
-@login_required
-def resource_download(request: HttpRequest, pk: int) -> FileResponse:
-    resource = get_object_or_404(_active_resources(), pk=pk)
-    try:
-        file_handle = resource.file.open("rb")
-    except FileNotFoundError:
-        raise Http404("File not found.")
-    return FileResponse(file_handle, as_attachment=True)
+    def list(self, request: Request, *args: Any, **kwargs: Any) -> Response:
+        """Subject list from Redis (1 h). Cleared by a signal whenever a subject changes."""
+        subjects = get_subjects(
+            lambda: list(self.get_serializer(self.get_queryset(), many=True).data)
+        )
+        page = self.paginate_queryset(subjects)
+        if page is not None:
+            return self.get_paginated_response(page)
+        return Response(subjects)

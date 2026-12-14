@@ -1,5 +1,5 @@
 import logging
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from typing import TypeVar
 
 from django.core.cache import cache
@@ -15,8 +15,9 @@ TUTOR_DIRECTORY_TTL = 5 * 60
 TUTOR_RATING_TTL = 5 * 60
 
 
-def directory_key(params: dict[str, str]) -> str:
-    return make_key("tutoring", "tutors", params_part(params))
+def directory_key(url: str, params: Mapping[str, str]) -> str:
+    """tutoring:tutors:<url>:<all query params>; next / previous links are absolute."""
+    return make_key("tutoring", "tutors", url, params_part(params))
 
 
 def rating_key(tutor_id: int) -> str:

@@ -208,6 +208,8 @@ class Command(BaseCommand):
                 "last_name": last_name,
                 "role": role,
                 "is_active": True,
+                # login rejects unverified emails; demo accounts skip the OTP step
+                "is_email_verified": True,
                 "is_staff": is_staff,
                 "is_superuser": is_superuser,
             },

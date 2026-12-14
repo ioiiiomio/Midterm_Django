@@ -74,6 +74,9 @@ class IsClubMember(BasePermission):
 
         club_id = request.query_params.get("club") or request.data.get("club")
         if club_id is not None:
+            # ?club=abc must be a 403, not a 500 from filter(club_id="abc")
+            if not str(club_id).isdigit():
+                return False
             return (
                 Membership.objects.active()
                 .filter(

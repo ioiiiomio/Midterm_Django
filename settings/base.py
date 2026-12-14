@@ -34,7 +34,6 @@ DJANGO_DEFAULT_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
-    "django_bootstrap5",
 ]
 PROJECT_APPS = [
     "apps.abstracts.apps.AbstractsConfig",
@@ -70,14 +69,13 @@ MIDDLEWARE = [
 ROOT_URLCONF = "settings.urls"
 AUTH_USER_MODEL = "users.User"
 
-LOGIN_URL = "users:login"
-LOGIN_REDIRECT_URL = "home"
-LOGOUT_REDIRECT_URL = "home"
+# Only the admin has an HTML login page; the API uses JWT.
+LOGIN_URL = "admin:login"
 
 TEMPLATES = [
     {
         "BACKEND": "django.template.backends.django.DjangoTemplates",
-        "DIRS": [BASE_DIR / "templates"],
+        "DIRS": [],
         "APP_DIRS": True,
         "OPTIONS": {
             "context_processors": [
@@ -158,17 +156,19 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": (
-        "rest_framework_simplejwt.authentication.JWTAuthentication",
+        # simplejwt + Redis blacklist: logout revokes the access token too
+        "apps.users.authentication.CampusJWTAuthentication",
     ),
     "DEFAULT_PERMISSION_CLASSES": ("rest_framework.permissions.IsAuthenticated",),
-    "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
-    "PAGE_SIZE": 20,
+    # 20 per page, ?page_size= up to 100, answer has count / total_pages / current_page
+    "DEFAULT_PAGINATION_CLASS": "apps.abstracts.pagination.CampusPagination",
     "DEFAULT_FILTER_BACKENDS": (
         "django_filters.rest_framework.DjangoFilterBackend",
         "rest_framework.filters.SearchFilter",
         "rest_framework.filters.OrderingFilter",
     ),
-    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+    # create / update show the read serializer as the answer (ReadWriteSerializerMixin)
+    "DEFAULT_SCHEMA_CLASS": "apps.abstracts.schema.CampusAutoSchema",
     # every error is {"detail": ..., "code": ...}; 400s add "errors" per field
     "EXCEPTION_HANDLER": "apps.abstracts.exceptions.campus_exception_handler",
 }

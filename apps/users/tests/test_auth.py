@@ -196,6 +196,7 @@ class TokenLifecycleTests(RedisTestMixin, APITestCase):
             self.login_url, {"email": "student@kbtu.kz", "password": PASSWORD}, format="json"
         )
         self.refresh = response.data["refresh"]
+        self.access = response.data["access"]
 
     def use_refresh(self, token: str) -> dict:
         return self.client.post(self.refresh_url, {"refresh": token}, format="json")
@@ -219,6 +220,27 @@ class TokenLifecycleTests(RedisTestMixin, APITestCase):
         response = self.use_refresh(self.refresh)
 
         self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
+
+    def test_access_token_is_rejected_after_logout(self) -> None:
+        me_url = reverse("users_api:user-me")
+        self.client.credentials(HTTP_AUTHORIZATION=f"Bearer {self.access}")
+        self.assertEqual(self.client.get(me_url).status_code, status.HTTP_200_OK)
+
+        response = self.client.post(self.logout_url, {"refresh": self.refresh}, format="json")
+        self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT)
+
+        self.assertEqual(self.client.get(me_url).status_code, status.HTTP_401_UNAUTHORIZED)
+
+    def test_logout_with_a_broken_access_token_still_works(self) -> None:
+        self.client.credentials(HTTP_AUTHORIZATION="Bearer not-a-token")
+        response = self.client.post(self.logout_url, {"refresh": self.refresh}, format="json")
+
+        self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT)
+
+    def test_logout_without_access_token_still_works(self) -> None:
+        response = self.client.post(self.logout_url, {"refresh": self.refresh}, format="json")
+
+        self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT)
 
     def test_broken_refresh_token_is_401_not_500(self) -> None:
         self.assertEqual(self.use_refresh("broken").status_code, 401)

@@ -1,13 +1,7 @@
-from django.contrib.auth import login
-from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db import transaction
 from django.db.models import QuerySet
-from django.http import HttpRequest, HttpResponse
-from django.shortcuts import render
-from django.urls import reverse_lazy
 from django.utils import timezone, translation
 from django.utils.translation import gettext_lazy as _
-from django.views.generic import CreateView, TemplateView, UpdateView
 from drf_spectacular.utils import (
     OpenApiExample,
     OpenApiParameter,
@@ -23,19 +17,21 @@ from rest_framework.response import Response
 from rest_framework.serializers import Serializer
 from rest_framework.viewsets import GenericViewSet
 from rest_framework_simplejwt.exceptions import InvalidToken, TokenError
+from rest_framework_simplejwt.tokens import AccessToken
 
 from apps.abstracts.middleware import SOURCE_QUERY, normalize_language
 from apps.abstracts.permissions import IsAdminRole, is_admin
 from apps.abstracts.ratelimit import RateLimitExceeded, rate_limit
 from apps.abstracts.viewsets import SoftDeleteModelViewSet
+from apps.users.authentication import CampusJWTAuthentication
 from apps.users.cache import (
     OtpResult,
+    blacklist_jti,
     check_otp,
     issue_password_reset_token,
     start_otp_cooldown,
     use_password_reset_token,
 )
-from apps.users.forms import ProfileForm, RegisterForm
 from apps.users.models import Notification, StudentProfile, User
 from apps.users.permissions import IsNotificationOwner, IsProfileOwnerOrAdmin, IsSelfOrAdmin
 from apps.users.serializers import (
@@ -63,42 +59,6 @@ from apps.users.serializers import (
 from apps.users.tasks import send_otp_email, send_password_reset_email, send_welcome_notification
 from apps.users.tokens import CampusRefreshToken
 
-
-class RegisterView(CreateView):
-
-    form_class = RegisterForm
-    template_name = "users/register.html"
-    success_url = reverse_lazy("home")
-
-    def form_valid(self, form: RegisterForm) -> HttpResponse:
-
-        response = super().form_valid(form)
-        login(self.request, self.object)
-        return response
-
-
-class ProfileView(LoginRequiredMixin, TemplateView):
-
-    template_name = "users/profile.html"
-
-
-class ProfileEditView(LoginRequiredMixin, UpdateView):
-
-    form_class = ProfileForm
-    template_name = "users/profile_edit.html"
-    success_url = reverse_lazy("users:profile")
-
-    def get_object(self, queryset: QuerySet | None = None) -> User:
-
-        return self.request.user
-
-
-def home(request: HttpRequest) -> HttpResponse:
-
-    return render(request, "home.html")
-
-
-# API endterm
 
 AUTH_EXAMPLE_EMAIL = "aru.sadykova@kbtu.kz"
 AUTH_EXAMPLE_PASSWORD = "Campus-Hub-2026!"
@@ -225,7 +185,8 @@ class AuthViewSet(GenericViewSet):
     @extend_schema(responses={status.HTTP_204_NO_CONTENT: None})
     @action(detail=False, methods=["post"])
     def logout(self, request: Request) -> Response:
-
+        """Revoke the refresh token from the body and, when the request carries one,
+        the Bearer access token too. Both stay in the Redis blacklist until they expire."""
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         try:
@@ -233,7 +194,23 @@ class AuthViewSet(GenericViewSet):
         except TokenError as error:
             raise InvalidToken(error.args[0]) from error
         token.blacklist()
+        self._revoke_bearer_access_token(request)
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+    @staticmethod
+    def _revoke_bearer_access_token(request: Request) -> None:
+        # AuthViewSet has no authentication (an expired token must not block login),
+        # so read the Bearer header here. A broken or expired token is already dead.
+        auth = CampusJWTAuthentication()
+        header = auth.get_header(request)
+        raw_token = auth.get_raw_token(header) if header else None
+        if raw_token is None:
+            return
+        try:
+            access = AccessToken(raw_token)
+        except TokenError:
+            return
+        blacklist_jti(access["jti"], access["exp"])
 
     @extend_schema(
         responses={status.HTTP_200_OK: DetailSerializer},

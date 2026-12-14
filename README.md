@@ -14,8 +14,10 @@ If you change something in the project (new app, new setting, new package) - upd
 - Docker + docker-compose for the full stack (Postgres, Redis, Celery, Mailpit)
 - gettext for translations (`makemessages` / `compilemessages`)
 - uv for venv and packages - https://github.com/astral-sh/uv
-- ruff for linting (config is in `ruff.toml`)
+- ruff for linting (config is in `ruff.toml`). `ANN401` is on: no `Any` in annotations. Apps that still have `Any` are listed under `per-file-ignores`; delete your app's line when you clean it (Epic 3)
 - Pillow (needed for club logos, `ImageField`)
+
+There are no HTML pages: `/` redirects to Swagger (`/api/docs/`), and `/admin/` is the only server-rendered UI.
 
 Install uv:
 ```bash
@@ -122,11 +124,13 @@ celery -A settings beat -l info
 ```
 Locally emails are printed to the console (runserver / celery worker output), not sent.
 
-Demo data for tutoring (local only):
+Demo data for every app (local / defense only):
 ```bash
-python manage.py seed_tutoring
+python manage.py seed_demo            # safe to run again, nothing is duplicated
+python manage.py seed_demo --flush    # empty the database first
+docker compose exec web python manage.py seed_demo
 ```
-It prints demo account emails and their shared password (`--password` to choose another one). You get an admin, three tutors, two students, open / nearly full / cancelled sessions and a finished session with a review.
+Every model of every app gets rows: users in all roles with verified emails (one student per language: en / ru / kk), student profiles, notifications, tutors with sessions, bookings and a review, clubs with a pending request and announcements, a full event with a waitlist and one already started, library resources with real files and bookmarks. It prints the demo accounts and their shared password (`--password` to choose another one). `seed_tutoring` alone still works for tutoring only.
 
 ## API (endterm)
 
@@ -143,6 +147,14 @@ Every error answer has the same shape (`apps/abstracts/exceptions.py`):
 {"detail": "A user with this email already exists.", "code": "invalid", "errors": {"email": ["A user with this email already exists."]}}
 ```
 `Model.full_clean()` errors raised in a view become this 400 too (not a 500). In tests check fields with `response.data["errors"]["email"]` and codes with `response.data["code"]`.
+
+### Pagination (every list)
+
+`apps/abstracts/pagination.py` -> `CampusPagination`, set as the default for every ViewSet:
+```json
+{"count": 45, "total_pages": 3, "current_page": 1, "page_size": 20, "next": "...?page=2", "previous": null, "results": [...]}
+```
+`?page=2` picks the page, `?page_size=50` the size (max 100, more is capped). If you cache a list response, put the whole query string in the key, `page_size` included.
 
 ### Language of the answer
 
@@ -169,7 +181,7 @@ Base URL `/api/v1/users/`.
 | `POST auth/resend-otp/` | anyone | ip 3/m + 60 s per email | new code; same answer for unknown emails |
 | `POST auth/login/` | anyone | ip 10/m | `access` + `refresh` + user (role, language); unverified -> 403 |
 | `POST auth/refresh/` | anyone | - | new pair (rotation); old and logged-out tokens are rejected |
-| `POST auth/logout/` | anyone | - | blacklists the refresh token in Redis |
+| `POST auth/logout/` | anyone | - | blacklists the refresh token and the Bearer access token in Redis |
 | `POST auth/password-reset-request/` | anyone | ip 3/m | emails a one-time token (15 min) |
 | `POST auth/password-reset-confirm/` | anyone | ip 5/m | token + new password twice |
 | `GET/PATCH me/` | logged in | - | own profile; email and role read-only |
@@ -243,14 +255,13 @@ The API hides deleted rows and deleted related records; validation ignores delet
 
 Sprint 0 task 5.1 is already merged: shared `tutoring.Subject` is used by library, and
 `reminder_sent_at` / `review_requested_at` are nullable fields. No new migration is required.
-Legacy HTML pages remain frozen in `legacy_views.py` / `legacy_urls.py`, as agreed above.
-`views.py` contains ViewSets and `urls.py` contains the API router; `api_urls.py` keeps the
-existing project mount compatible. The only shared routing change preserves `/tutoring/`.
 
 Tutoring validation and permission messages have EN, RU and KK `.po` / `.mo` catalogs.
 Automatic selection of a JWT user's language depends on the team lead's task 0.9.
-Tutor directory results are cached by filter for 5 minutes, and average ratings are cached
-per tutor for 5 minutes. Profile/subject changes invalidate the directory; review changes
+The tutor directory page is cached whole for 5 minutes (key: host + every query param), and
+average ratings are cached per tutor for 5 minutes.
+Every session shows `booked_count` and `spots_left` (one COUNT in the list query). `meeting_url`
+is `null` except for the session's tutor, admins and students with a confirmed booking. Profile/subject changes invalidate the directory; review changes
 invalidate the tutor rating. Redis rate limits are 5 requests/minute for both booking paths
 and booking cancellation, and 3 requests/minute for review creation.
 
@@ -263,7 +274,7 @@ locally, emails use the configured console backend.
 Tests: `python manage.py test apps.tutoring`. Real concurrency tests run on PostgreSQL;
 SQLite skips them because it does not support `select_for_update`. Run the full suite with
 PostgreSQL and Redis to exercise both concurrency and the shared cache tests.
-Russian defense guide: [apps/tutoring/DEFENSE.md](apps/tutoring/DEFENSE.md).
+Russian defense guide: [docs/tutoring/DEFENSE.md](docs/tutoring/DEFENSE.md).
 
 All new endpoints are **DRF ViewSets only**, mounted at `/api/v1/<app>/`.
 
@@ -304,8 +315,7 @@ The clubs API is registered at `/api/v1/clubs/` (so the club list is `/api/v1/cl
 
 | Key / Decorator | TTL / Rate | Why |
 |---|---|---|
-| `clubs:list:<params>` | 300 s (5 min) | Caches filtered/paginated club directory responses; invalidated via `invalidate_prefix("clubs:list")` on club create, update, delete, membership changes, or presidency transfer |
-| `clubs:members_count:<id>` | 300 s (5 min) | Caches approved member count per club; invalidated immediately on `approve`, `kick` (`destroy`), `leave`, club creation, and deletion |
+| `clubs:list:<url>:<all query params>` | 300 s (5 min) | Caches club directory responses (every filter, page, `page_size` and `ordering` is in the key, plus the host, because `next` / `previous` are absolute URLs); invalidated via `invalidate_prefix("clubs:list")` on club create, update, delete, membership changes, or presidency transfer |
 | `@rate_limit("user", "5/m")` on `join` & `leave` | 5 req / min | Prevents join/leave spam against a club president |
 | `@rate_limit("user", "10/m")` on `clubs` create & `announcements` create | 10 req / min | Caps club creation and announcement broadcasts per user |
 
@@ -329,7 +339,7 @@ Every app has the same files:
 | `views.py` | ViewSets only (no new function views / template views) |
 | `api_urls.py` | your router |
 | `tasks.py` | Celery tasks |
-| `tests.py` | tests |
+| `tests/` | tests, one `test_<topic>.py` per topic |
 
 Register a ViewSet:
 ```python
@@ -345,6 +355,52 @@ router.register("events", EventViewSet, basename="event")
 urlpatterns = router.urls
 ```
 Extra endpoints = `@action(detail=True / False, methods=[...])` on the ViewSet.
+
+### Read and write serializers, filters (final)
+
+The exam forbids one serializer for both GET and POST, and wants filters on every GET list. Both are built into the shared ViewSet:
+
+```python
+# apps/events/filters.py
+from apps.abstracts.filters import CampusFilterSet  # adds ?created_after= / ?created_before=
+
+
+class EventFilterSet(CampusFilterSet):
+    class Meta:
+        model = Event
+        fields = ("category", "organizer", "club")
+
+
+# apps/events/views.py
+class EventViewSet(SoftDeleteModelViewSet):
+    queryset = Event.objects.all()
+    serializer_classes = {
+        "list": EventListSerializer,
+        "retrieve": EventDetailSerializer,
+        "create": EventCreateSerializer,
+        "update": EventUpdateSerializer,
+        "partial_update": EventUpdateSerializer,
+    }
+    filterset_class = EventFilterSet
+    search_fields = ("title", "description")
+    ordering_fields = ("date", "created_at")
+```
+
+- `create` / `update` validate with the write serializer and answer with the `retrieve` one, read back through `get_queryset()` so annotated fields are there. Swagger shows the same.
+- `DjangoFilterBackend`, `SearchFilter` and `OrderingFilter` are on for every ViewSet. Don't set `filter_backends = ()`.
+- Not a `SoftDeleteModelViewSet`? Add `ReadWriteSerializerMixin` before `GenericViewSet`.
+- `apps/abstracts/tests/test_read_write.py` fails when a ViewSet shares a serializer between GET and POST. `PENDING_SPLIT` lists the ones still to split in Epic 2; remove yours from it when you split it.
+
+### Query budget tests (final)
+
+Every list and detail endpoint gets a test that its query count doesn't grow with the rows (no N+1). `QueryBudgetMixin` in `apps/abstracts/testing.py` calls the endpoint with 1 row and with 21 and compares; the cache is cleared before each call, so a cached list can't hide anything. Example: `apps/abstracts/tests/test_query_budget.py`.
+
+```python
+class EventQueryTests(RedisTestMixin, QueryBudgetMixin, TestCase):
+    def test_event_list(self) -> None:
+        self.client.credentials(HTTP_AUTHORIZATION=bearer(self.user))
+        self.assert_constant_queries("/api/v1/events/events/", self.make_event)
+```
 
 ## Shared building blocks (`apps/abstracts`)
 
@@ -388,7 +444,7 @@ Each owner adds their app's rows here.
 | `users:otp:<email>` | 5 min | email verification code, deleted when used |
 | `users:otp_attempts:<email>` | 5 min | wrong tries; the 6th wrong try deletes the code |
 | `users:otp_cooldown:<email>` | 60 s | one "send me a code" email per minute |
-| `users:jwt_bl:<jti>` | until the refresh token expires | logout / rotation blacklist; after expiry the token is dead anyway |
+| `users:jwt_bl:<jti>` | until the token expires | logout / rotation blacklist for refresh tokens, and for the access token sent with logout (`CampusJWTAuthentication` checks it on every request); after expiry the token is dead anyway |
 | `users:pwreset:<token>` | 15 min | password reset token -> user id, single use |
 | `abstracts:ping:last` | 30 min | Celery heartbeat, written every 10 min |
 | `rl:<scope>:<ident>:<view>.<action>:<window>s:<window_start>` | one window | rate-limit counter (`INCR` + `EXPIRE` on the first hit) |
@@ -446,28 +502,6 @@ In a `.po` file only change the `msgstr ""` lines. Never touch the first `msgid 
 
 Each user has `preferred_language` (en / ru / kk); the API answers in it - see "Language of the answer" above.
 
-## Pages (midterm, template views)
-
-These still work while we move to the API. Don't add new template pages.
-
-| URL | What |
-|---|---|
-| `/` | home, cards for every app when logged in |
-| `/users/register/` | sign up (student or tutor) |
-| `/users/login/` | login with email (there is no username) |
-| `/users/profile/` | my profile |
-| `/users/profile/edit/` | edit my name |
-| `/tutoring/` | tutor directory, search and subject filter |
-| `/tutoring/tutors/<id>/` | tutor page, upcoming sessions, reviews, booking |
-| `/tutoring/schedule/` | tutor: my sessions (add / edit / cancel) |
-| `/tutoring/profile/edit/` | tutor: my tutor profile |
-| `/tutoring/bookings/` | student: my bookings, cancel, leave a review |
-| `/library/` | study resources list (login required, upload for tutors / admins) |
-| `/events/` | campus events, registration |
-| `/admin/` | admin |
-
-Open the site with **one** host - `localhost:8000` **or** `127.0.0.1:8000`. Cookies don't go between them, so mixing gives CSRF errors.
-
 ## Structure
 ```
 apps/
@@ -476,14 +510,11 @@ apps/
   users/       custom user (preferred_language, is_email_verified), StudentProfile, Notification, JWT auth API
   tutoring/    tutor profiles, shared Subject, sessions, bookings, reviews, seed_tutoring command
   library/     study resources, bookmarks: upload, edit, delete, protected download
-  events/      events, registration with capacity check, waitlist (see apps/events/DEFENSE.md)
+  events/      events, registration with capacity check, waitlist (see docs/events/DEFENSE.md)
   clubs/       clubs, memberships with roles, join requests, announcements
   <app>/api_urls.py   API router of the app
   <app>/locale/       RU / KK translations of the app
 locale/        project-level translations (language names, templates)
-templates/
-  base.html    main layout with navbar and messages, extend it in your pages
-  home.html    home page with cards for every app
 static/
 settings/
   .env         your local secrets (not in git)
@@ -527,29 +558,9 @@ Tasks, epics and sprints are in Actarum.
 
 **Library.** Logged in users browse and download resources. Tutors and admins upload; the uploader or an admin can edit / delete. Files are downloaded through a view, not a public `/media/` link. Users can bookmark resources; `download_count` is filled from Redis counters (Sprint 2).
 
-**Events.** Any logged in user can create an event and becomes the organizer. Organizer, admin or superuser can edit / delete. Registration and cancel are POST only, capacity is checked inside a transaction. Rejoining restores the same registration. Registration closes when the event starts. A full event has a waitlist (positions are never reused), the organizer marks attendance, and an event can be hosted by a club. Details: `apps/events/DEFENSE.md`.
+**Events.** Any logged in user can create an event and becomes the organizer. Organizer, admin or superuser can edit / delete. Registration and cancel are POST only, capacity is checked inside a transaction. Rejoining restores the same registration. Registration closes when the event starts. A full event has a waitlist (positions are never reused), the organizer marks attendance, and an event can be hosted by a club. Details: `docs/events/DEFENSE.md`.
 
-**Clubs.** Logged in users create clubs (creator becomes president and member). Others send a join request, the president approves or rejects it. A rejected user can ask again after 7 days; a member who left can ask again right away. Members have roles (president / officer / member). Only the president can edit / delete the club; deleting is a soft delete and frees the name. Clubs have an optional logo (needs Pillow) and announcements for members.
-
-## Connecting your app to the navbar (template pages)
-
-The navbar in `base.html` and the cards on the home page link to every app. A link shows up only when your app has a URL with the right name, so nothing breaks before that.
-
-You need 3 things:
-
-1. `app_name` in your `urls.py` - the same as your app folder name
-2. the main (list) page with `name="list"`
-3. your urls included in `settings/urls.py`
-
-| App | `app_name` | List URL name |
-|---|---|---|
-| tutoring | `"tutoring"` | `tutoring:list` |
-| library | `"library"` | `library:list` |
-| events | `"events"` | `events:list` |
-| clubs | `"clubs"` | `clubs:list` |
-
-**Don't rename `list`** - the navbar, home page and other apps use it.
-API routers use their own namespaces (`events_api`, `clubs_api`, ...), so they don't clash with these.
+**Clubs.** Logged in users create clubs (creator becomes president and member). Others send a join request, the president approves or rejects it. A rejected or kicked user can ask again after 7 days; a member who left can ask again right away. Members have roles (president / officer / member). Only the president can edit / delete the club; deleting is a soft delete and frees the name. Clubs have an optional logo (needs Pillow) and announcements for members.
 
 ## Notes for everyone
 
@@ -625,7 +636,7 @@ Changed translatable strings? `makemessages` + fill + `compilemessages`, commit 
 - `No module named 'django'` - venv is not activated
 
 ## Rules
-- work only in your app; shared files (`base.html`, `home.html`, `settings/`, `abstracts`, `docker-compose.yml`) - tell the team lead
+- work only in your app; shared files (`settings/`, `abstracts`, `docker-compose.yml`) - tell the team lead
 - new endpoints only as ViewSets; every custom permission has `has_permission` and `has_object_permission`
 - every user-facing string through `_()`, translated in RU and KK
 - make migrations only for your app, and `git pull` / `git merge origin/main` before `makemigrations`

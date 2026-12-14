@@ -1,0 +1,107 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: KBTU CampusHub\n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Textbook"
+msgstr ""
+
+msgid "Lecture notes"
+msgstr ""
+
+msgid "Presentation"
+msgstr ""
+
+msgid "Study guide"
+msgstr ""
+
+msgid "title"
+msgstr ""
+
+msgid "description"
+msgstr ""
+
+msgid "file"
+msgstr ""
+
+msgid "resource type"
+msgstr ""
+
+msgid "subject"
+msgstr ""
+
+msgid "uploader"
+msgstr ""
+
+msgid "download count"
+msgstr ""
+
+msgid "file size"
+msgstr ""
+
+msgid "page count"
+msgstr ""
+
+msgid "Resource"
+msgstr ""
+
+msgid "Resources"
+msgstr ""
+
+msgid "user"
+msgstr ""
+
+msgid "resource"
+msgstr ""
+
+msgid "Bookmark"
+msgstr ""
+
+msgid "Bookmarks"
+msgstr ""
+
+msgid "Only tutors and administrators can upload resources."
+msgstr ""
+
+msgid "Only the uploader or an administrator can modify this resource."
+msgstr ""
+
+msgid "You do not have permission to access this bookmark."
+msgstr ""
+
+msgid "Selected subject does not exist."
+msgstr ""
+
+msgid "Your file was rejected"
+msgstr ""
+
+#, python-format
+msgid ""
+"The file of \"%(title)s\" is not a real %(type)s file, so it was removed "
+"from the library."
+msgstr ""
+
+#, python-format
+msgid "New material in %(subject)s"
+msgstr ""
+
+#, python-format
+msgid "\"%(title)s\" was added to %(subject)s in the library."
+msgstr ""
+
+#, python-format
+msgid "Unsupported file type. Allowed types: %(allowed)s"
+msgstr ""
+
+msgid "File is too large. Maximum size is 10 MB."
+msgstr ""
+
+msgid "File not found."
+msgstr ""
+
+msgid "Bookmark not found."
+msgstr ""

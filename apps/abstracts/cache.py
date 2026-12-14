@@ -5,11 +5,14 @@ Write the TTL of every key you add next to it, so it can be explained at the def
 """
 
 from collections.abc import Callable, Mapping
-from typing import Any
+from typing import Any, TypeVar
 from urllib.parse import urlencode
 
 from django.core.cache import cache
 from django.utils import translation
+
+
+T = TypeVar("T")
 
 
 def make_key(app: str, *parts: object) -> str:
@@ -31,7 +34,7 @@ def params_part(params: Mapping[str, Any]) -> str:
     return urlencode(sorted((key, str(value)) for key, value in params.items()))
 
 
-def get_or_set(key: str, producer: Callable[[], Any], timeout: int) -> Any:
+def get_or_set(key: str, producer: Callable[[], T], timeout: int) -> T:
     """Return the cached value, or compute it with producer() and cache it for timeout seconds."""
     return cache.get_or_set(key, producer, timeout)
 
