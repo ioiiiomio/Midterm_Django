@@ -2,6 +2,7 @@ import shutil
 import tempfile
 from io import StringIO
 
+from django.apps import apps
 from django.core.management import call_command
 from django.test import TestCase, override_settings
 from rest_framework.test import APIClient
@@ -10,7 +11,10 @@ from apps.clubs.models import Club, ClubAnnouncement, Membership
 from apps.events.models import Event, EventRegistration, EventWaitlistEntry
 from apps.library.models import Bookmark, Resource
 from apps.tutoring.models import Booking, TutoringSession
-from apps.users.models import Notification, User
+from apps.users.models import Notification, StudentProfile, User
+
+
+PROJECT_APPS = ("users", "events", "clubs", "library", "tutoring")
 
 
 class SeedDemoTests(TestCase):
@@ -46,7 +50,29 @@ class SeedDemoTests(TestCase):
             "sessions": TutoringSession.objects.count(),
             "bookings": Booking.objects.count(),
             "notifications": Notification.objects.count(),
+            "student_profiles": StudentProfile.objects.count(),
         }
+
+    def test_every_model_of_every_app_has_rows(self) -> None:
+        self.seed()
+        for label in PROJECT_APPS:
+            for model in apps.get_app_config(label).get_models():
+                self.assertGreater(model.objects.count(), 0, model.__name__)
+
+    def test_one_demo_account_per_language(self) -> None:
+        self.seed()
+        languages = set(
+            User.objects.filter(email__startswith="demo.").values_list(
+                "preferred_language", flat=True
+            )
+        )
+        self.assertEqual(languages, {"en", "ru", "kk"})
+
+    def test_flush_starts_from_an_empty_database(self) -> None:
+        User.objects.create_user(email="leftover@example.com", password="x-Long-pass-1")
+        call_command("seed_demo", "--flush", stdout=StringIO())
+        self.assertFalse(User.objects.filter(email="leftover@example.com").exists())
+        self.assertTrue(User.objects.filter(email="demo.student@example.com").exists())
 
     def test_every_app_gets_data(self) -> None:
         self.seed()

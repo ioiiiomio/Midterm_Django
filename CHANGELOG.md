@@ -1,6 +1,9 @@
 # CHANGELOG
 
 ## Unreleased - Final, Sprint 0
+### Fixed
+- demo accounts from `seed_demo` / `seed_tutoring` could not log in: they were created with unverified emails (E0-04)
+
 ### Removed
 - midterm HTML pages and everything only they used: template views and forms in users, events, library and tutoring, `templates/`, their URLs (`/users/`, `/events/`, `/library/`, `/tutoring/`) and `test_legacy.py` files; `django-bootstrap5`
 - `main.py` (empty PyCharm stub)
@@ -15,6 +18,7 @@
 - `seed_demo` management command and its tests (were only local)
 - `CampusPagination` (`apps/abstracts/pagination.py`), default for every list: `count`, `total_pages`, `current_page`, `page_size`, `next`, `previous`, `results`; `?page_size=` up to 100 (E0-02)
 - `ReadWriteSerializerMixin` (in `SoftDeleteModelViewSet`): `serializer_classes` per action, create / update answer with the detail serializer; `CampusAutoSchema` shows that in Swagger; `CampusFilterSet` base with `created_after` / `created_before`; test that fails when GET and POST share a serializer (E0-03)
+- `seed_demo`: every model of every app gets rows (student profiles and notifications added), one demo student per language, `--flush` to start from an empty database (E0-04)
 
 ## 1.20.0 - 03.12.2026 - Endterm plan alignment
 ### Added

@@ -3,10 +3,13 @@
     python manage.py seed_demo
     docker compose exec web python manage.py seed_demo
 
-Runs seed_tutoring first (same accounts, same password), then adds clubs, events
-and library data. Safe to run again: rows are matched by name/title and updated,
+Runs seed_tutoring first (same accounts, same password), then adds student
+profiles, notifications, clubs, events and library data, so every model of every
+app has rows. Safe to run again: rows are matched by name/title and updated,
 nothing is duplicated, and dates are moved with queryset.update() so a re-run
 doesn't send "event changed" emails to the registered students.
+
+    python manage.py seed_demo --flush   # empty the database first (local only)
 """
 
 from argparse import ArgumentParser
@@ -32,7 +35,7 @@ from apps.tutoring.management.commands.seed_tutoring import (
     Command as TutoringSeed,
 )
 from apps.tutoring.models import Subject
-from apps.users.models import User
+from apps.users.models import Notification, StudentProfile, User
 
 
 class Command(BaseCommand):
@@ -44,13 +47,23 @@ class Command(BaseCommand):
             default=DEFAULT_DEMO_PASSWORD,
             help="Password assigned to all demo accounts (local development only).",
         )
+        parser.add_argument(
+            "--flush",
+            action="store_true",
+            help="Delete ALL data in the database before seeding (local only).",
+        )
 
     def handle(self, *args: Any, **options: Any) -> None:
         password = options["password"]
+        if options["flush"]:
+            call_command("flush", interactive=False, verbosity=0)
+            self.stdout.write(self.style.WARNING("Database emptied (--flush)."))
         call_command("seed_tutoring", password=password, stdout=self.stdout)
 
         with transaction.atomic():
             users = self._users(password)
+            self._profiles(users)
+            self._notifications(users)
             clubs = self._clubs(users)
             self._events(users, clubs)
             self._library(users)
@@ -60,7 +73,11 @@ class Command(BaseCommand):
         invalidate_club_lists()
 
         self.stdout.write(self.style.SUCCESS("\nAll demo data is ready."))
-        self.stdout.write("Extra student: demo.student3@example.com (same password)")
+        self.stdout.write(f"Demo accounts (password: {password}):")
+        for user in users.values():
+            self.stdout.write(
+                f"  {user.email:<40} {user.role:<8} language: {user.preferred_language}"
+            )
         self.stdout.write(
             f"Clubs: {Club.objects.active().count()}, "
             f"events: {Event.objects.active().count()}, "
@@ -85,13 +102,57 @@ class Command(BaseCommand):
         third = TutoringSeed._user(
             "demo.student3@example.com", "Timur", "Student", User.Role.STUDENT, password
         )
-        return {
+        users = {
             "admin": by_email["demo.admin@example.com"],
             "student": by_email["demo.student@example.com"],
             "student2": by_email["demo.student2@example.com"],
             "student3": third,
             "tutor": by_email["demo.programming.tutor@example.com"],
         }
+        # one demo account per language, to show the language middleware
+        languages = {"student": "en", "student2": "ru", "student3": "kk"}
+        for key, language in languages.items():
+            User.objects.filter(pk=users[key].pk).update(preferred_language=language)
+            users[key].preferred_language = language
+        return users
+
+    # ---- student profiles and notifications ------------------------------------
+
+    @staticmethod
+    def _profiles(users: dict[str, User]) -> None:
+        profiles = (
+            ("student", "24B030001", "School of IT and Engineering", 3),
+            ("student2", "24B030002", "Business School", 2),
+            ("student3", "24B030003", "School of Applied Mathematics", 1),
+        )
+        for key, student_id, faculty, year in profiles:
+            StudentProfile.objects.update_or_create(
+                user=users[key],
+                defaults={
+                    "student_id": student_id,
+                    "faculty": faculty,
+                    "year_of_study": year,
+                    "deleted_at": None,
+                },
+            )
+
+    @staticmethod
+    def _notifications(users: dict[str, User]) -> None:
+        # in-app only: notify() would also send emails
+        system, clubs = Notification.Kind.SYSTEM, Notification.Kind.CLUBS
+        events, library = Notification.Kind.EVENTS, Notification.Kind.LIBRARY
+        notices = (
+            ("student", system, "Welcome to CampusHub", "Your email is confirmed."),
+            ("student", clubs, "New join request", "Timur asked to join Chess Club."),
+            ("student2", events, "Event reminder", "Chess night starts tomorrow."),
+            ("student3", library, "New material", "New notes in Algebra and Calculus."),
+        )
+        for key, kind, title, body in notices:
+            Notification.objects.update_or_create(
+                user=users[key],
+                title=title,
+                defaults={"kind": kind, "body": body, "deleted_at": None},
+            )
 
     # ---- clubs ----------------------------------------------------------------
 

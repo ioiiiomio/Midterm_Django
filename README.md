@@ -124,11 +124,13 @@ celery -A settings beat -l info
 ```
 Locally emails are printed to the console (runserver / celery worker output), not sent.
 
-Demo data for tutoring (local only):
+Demo data for every app (local / defense only):
 ```bash
-python manage.py seed_tutoring
+python manage.py seed_demo            # safe to run again, nothing is duplicated
+python manage.py seed_demo --flush    # empty the database first
+docker compose exec web python manage.py seed_demo
 ```
-It prints demo account emails and their shared password (`--password` to choose another one). You get an admin, three tutors, two students, open / nearly full / cancelled sessions and a finished session with a review.
+Every model of every app gets rows: users in all roles with verified emails (one student per language: en / ru / kk), student profiles, notifications, tutors with sessions, bookings and a review, clubs with a pending request and announcements, a full event with a waitlist and one already started, library resources with real files and bookmarks. It prints the demo accounts and their shared password (`--password` to choose another one). `seed_tutoring` alone still works for tutoring only.
 
 ## API (endterm)
 
