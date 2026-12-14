@@ -153,7 +153,7 @@ class LibraryTaskTests(RedisTestMixin, TestCase):
 class TaskStartTests(LibraryAPITestCase):
     """The API starts the file check only after the database save is committed."""
 
-    @patch("apps.library.viewsets.process_uploaded_file.delay")
+    @patch("apps.library.views.process_uploaded_file.delay")
     def test_upload_starts_file_check(self, process: MagicMock) -> None:
         self.client.force_authenticate(user=self.tutor)
         with self.captureOnCommitCallbacks(execute=True):
@@ -163,7 +163,7 @@ class TaskStartTests(LibraryAPITestCase):
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
         process.assert_called_once_with(response.data["id"])
 
-    @patch("apps.library.viewsets.process_uploaded_file.delay")
+    @patch("apps.library.views.process_uploaded_file.delay")
     def test_new_file_is_checked_again(self, process: MagicMock) -> None:
         Resource.objects.filter(pk=self.resource.pk).update(file_size=100)
         self.client.force_authenticate(user=self.tutor)
@@ -174,7 +174,7 @@ class TaskStartTests(LibraryAPITestCase):
         self.resource.refresh_from_db()
         self.assertIsNone(self.resource.file_size)  # reset, waits for the new check
 
-    @patch("apps.library.viewsets.process_uploaded_file.delay")
+    @patch("apps.library.views.process_uploaded_file.delay")
     def test_title_change_does_not_recheck(self, process: MagicMock) -> None:
         self.client.force_authenticate(user=self.tutor)
         url = reverse("library_api:resource-detail", kwargs={"pk": self.resource.pk})

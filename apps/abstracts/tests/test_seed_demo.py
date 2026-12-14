@@ -1,0 +1,84 @@
+import shutil
+import tempfile
+from io import StringIO
+
+from django.core.management import call_command
+from django.test import TestCase, override_settings
+from rest_framework.test import APIClient
+
+from apps.clubs.models import Club, ClubAnnouncement, Membership
+from apps.events.models import Event, EventRegistration, EventWaitlistEntry
+from apps.library.models import Bookmark, Resource
+from apps.tutoring.models import Booking, TutoringSession
+from apps.users.models import Notification, User
+
+
+class SeedDemoTests(TestCase):
+    """Task 6.1: one command fills every app, and running it again changes nothing."""
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        super().setUpClass()
+        cls.media_root = tempfile.mkdtemp()
+        cls.media_override = override_settings(MEDIA_ROOT=cls.media_root)
+        cls.media_override.enable()
+
+    @classmethod
+    def tearDownClass(cls) -> None:
+        cls.media_override.disable()
+        shutil.rmtree(cls.media_root, ignore_errors=True)
+        super().tearDownClass()
+
+    def seed(self) -> None:
+        call_command("seed_demo", stdout=StringIO())
+
+    def counts(self) -> dict[str, int]:
+        return {
+            "users": User.objects.count(),
+            "clubs": Club.objects.count(),
+            "memberships": Membership.objects.count(),
+            "announcements": ClubAnnouncement.objects.count(),
+            "events": Event.objects.count(),
+            "registrations": EventRegistration.objects.count(),
+            "waitlist": EventWaitlistEntry.objects.count(),
+            "resources": Resource.objects.count(),
+            "bookmarks": Bookmark.objects.count(),
+            "sessions": TutoringSession.objects.count(),
+            "bookings": Booking.objects.count(),
+            "notifications": Notification.objects.count(),
+        }
+
+    def test_every_app_gets_data(self) -> None:
+        self.seed()
+        counts = self.counts()
+        for name in ("clubs", "events", "resources", "sessions", "waitlist"):
+            self.assertGreater(counts[name], 0, name)
+        # one full event to show waitlist_available, one already started for check-in
+        self.assertTrue(any(event.available_spots == 0 for event in Event.objects.all()))
+        self.assertTrue(any(event.has_started for event in Event.objects.all()))
+        self.assertTrue(Membership.objects.filter(status=Membership.Status.PENDING).exists())
+
+    def test_second_run_changes_nothing(self) -> None:
+        self.seed()
+        first = self.counts()
+        self.seed()
+        self.assertEqual(self.counts(), first)
+
+    def test_demo_accounts_can_log_in(self) -> None:
+        self.seed()
+        client = APIClient()
+        for email in ("demo.student@example.com", "demo.student3@example.com"):
+            response = client.post(
+                "/api/v1/users/auth/login/",
+                {"email": email, "password": "CampusHubDemo2026!"},
+                format="json",
+            )
+            self.assertEqual(response.status_code, 200, email)
+            self.assertIn("access", response.data)
+
+    def test_library_files_are_real(self) -> None:
+        self.seed()
+        resource = Resource.objects.get(title="Calculus I lecture notes")
+        with resource.file.open("rb") as file:
+            self.assertTrue(file.read(5).startswith(b"%PDF-"))
+        self.assertEqual(resource.page_count, 3)

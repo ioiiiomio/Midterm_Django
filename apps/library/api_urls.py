@@ -1,6 +1,6 @@
 from rest_framework.routers import DefaultRouter
 
-from .viewsets import BookmarkViewSet, ResourceViewSet, SubjectViewSet
+from .views import BookmarkViewSet, ResourceViewSet, SubjectViewSet
 
 
 router = DefaultRouter()

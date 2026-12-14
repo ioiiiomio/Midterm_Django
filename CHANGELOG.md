@@ -1,5 +1,19 @@
 # CHANGELOG
 
+## Unreleased - Final, Sprint 0
+### Removed
+- midterm HTML pages and everything only they used: template views and forms in users, events, library and tutoring, `templates/`, their URLs (`/users/`, `/events/`, `/library/`, `/tutoring/`) and `test_legacy.py` files; `django-bootstrap5`
+- `main.py` (empty PyCharm stub)
+
+### Changed
+- `/` redirects to Swagger (`/api/docs/`); `LOGIN_URL` is the admin login
+- same layout in every app: `views.py` (ViewSets), `api_urls.py` (router), `tests/` package. library `viewsets.py` -> `views.py`, tutoring `urls.py` -> `api_urls.py`, clubs `tests.py` -> `tests/test_api.py`
+- events admin form moved into `admin.py` (`EventAdminForm`); `forms.py` removed
+- defense notes moved from the apps to `docs/events/` and `docs/tutoring/`
+
+### Added
+- `seed_demo` management command and its tests (were only local)
+
 ## 1.20.0 - 03.12.2026 - Endterm plan alignment
 ### Added
 - events: Sprint 1-3 work (2.2-2.7) brought to main from `sprint1/events-viewsets-permissions`: ViewSets, permissions, Redis cache and rate limits, Celery tasks, EN / RU / KK translations, API tests. Only `apps/events/` was taken; the branch's own notification outbox (`NotificationDelivery`) and its tutoring revert were left out

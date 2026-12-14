@@ -17,6 +17,8 @@ If you change something in the project (new app, new setting, new package) - upd
 - ruff for linting (config is in `ruff.toml`)
 - Pillow (needed for club logos, `ImageField`)
 
+There are no HTML pages: `/` redirects to Swagger (`/api/docs/`), and `/admin/` is the only server-rendered UI.
+
 Install uv:
 ```bash
 curl -LsSf https://astral.sh/uv/install.sh | sh
@@ -243,9 +245,6 @@ The API hides deleted rows and deleted related records; validation ignores delet
 
 Sprint 0 task 5.1 is already merged: shared `tutoring.Subject` is used by library, and
 `reminder_sent_at` / `review_requested_at` are nullable fields. No new migration is required.
-Legacy HTML pages remain frozen in `legacy_views.py` / `legacy_urls.py`, as agreed above.
-`views.py` contains ViewSets and `urls.py` contains the API router; `api_urls.py` keeps the
-existing project mount compatible. The only shared routing change preserves `/tutoring/`.
 
 Tutoring validation and permission messages have EN, RU and KK `.po` / `.mo` catalogs.
 Automatic selection of a JWT user's language depends on the team lead's task 0.9.
@@ -263,7 +262,7 @@ locally, emails use the configured console backend.
 Tests: `python manage.py test apps.tutoring`. Real concurrency tests run on PostgreSQL;
 SQLite skips them because it does not support `select_for_update`. Run the full suite with
 PostgreSQL and Redis to exercise both concurrency and the shared cache tests.
-Russian defense guide: [apps/tutoring/DEFENSE.md](apps/tutoring/DEFENSE.md).
+Russian defense guide: [docs/tutoring/DEFENSE.md](docs/tutoring/DEFENSE.md).
 
 All new endpoints are **DRF ViewSets only**, mounted at `/api/v1/<app>/`.
 
@@ -329,7 +328,7 @@ Every app has the same files:
 | `views.py` | ViewSets only (no new function views / template views) |
 | `api_urls.py` | your router |
 | `tasks.py` | Celery tasks |
-| `tests.py` | tests |
+| `tests/` | tests, one `test_<topic>.py` per topic |
 
 Register a ViewSet:
 ```python
@@ -446,28 +445,6 @@ In a `.po` file only change the `msgstr ""` lines. Never touch the first `msgid 
 
 Each user has `preferred_language` (en / ru / kk); the API answers in it - see "Language of the answer" above.
 
-## Pages (midterm, template views)
-
-These still work while we move to the API. Don't add new template pages.
-
-| URL | What |
-|---|---|
-| `/` | home, cards for every app when logged in |
-| `/users/register/` | sign up (student or tutor) |
-| `/users/login/` | login with email (there is no username) |
-| `/users/profile/` | my profile |
-| `/users/profile/edit/` | edit my name |
-| `/tutoring/` | tutor directory, search and subject filter |
-| `/tutoring/tutors/<id>/` | tutor page, upcoming sessions, reviews, booking |
-| `/tutoring/schedule/` | tutor: my sessions (add / edit / cancel) |
-| `/tutoring/profile/edit/` | tutor: my tutor profile |
-| `/tutoring/bookings/` | student: my bookings, cancel, leave a review |
-| `/library/` | study resources list (login required, upload for tutors / admins) |
-| `/events/` | campus events, registration |
-| `/admin/` | admin |
-
-Open the site with **one** host - `localhost:8000` **or** `127.0.0.1:8000`. Cookies don't go between them, so mixing gives CSRF errors.
-
 ## Structure
 ```
 apps/
@@ -476,14 +453,11 @@ apps/
   users/       custom user (preferred_language, is_email_verified), StudentProfile, Notification, JWT auth API
   tutoring/    tutor profiles, shared Subject, sessions, bookings, reviews, seed_tutoring command
   library/     study resources, bookmarks: upload, edit, delete, protected download
-  events/      events, registration with capacity check, waitlist (see apps/events/DEFENSE.md)
+  events/      events, registration with capacity check, waitlist (see docs/events/DEFENSE.md)
   clubs/       clubs, memberships with roles, join requests, announcements
   <app>/api_urls.py   API router of the app
   <app>/locale/       RU / KK translations of the app
 locale/        project-level translations (language names, templates)
-templates/
-  base.html    main layout with navbar and messages, extend it in your pages
-  home.html    home page with cards for every app
 static/
 settings/
   .env         your local secrets (not in git)
@@ -527,29 +501,9 @@ Tasks, epics and sprints are in Actarum.
 
 **Library.** Logged in users browse and download resources. Tutors and admins upload; the uploader or an admin can edit / delete. Files are downloaded through a view, not a public `/media/` link. Users can bookmark resources; `download_count` is filled from Redis counters (Sprint 2).
 
-**Events.** Any logged in user can create an event and becomes the organizer. Organizer, admin or superuser can edit / delete. Registration and cancel are POST only, capacity is checked inside a transaction. Rejoining restores the same registration. Registration closes when the event starts. A full event has a waitlist (positions are never reused), the organizer marks attendance, and an event can be hosted by a club. Details: `apps/events/DEFENSE.md`.
+**Events.** Any logged in user can create an event and becomes the organizer. Organizer, admin or superuser can edit / delete. Registration and cancel are POST only, capacity is checked inside a transaction. Rejoining restores the same registration. Registration closes when the event starts. A full event has a waitlist (positions are never reused), the organizer marks attendance, and an event can be hosted by a club. Details: `docs/events/DEFENSE.md`.
 
 **Clubs.** Logged in users create clubs (creator becomes president and member). Others send a join request, the president approves or rejects it. A rejected user can ask again after 7 days; a member who left can ask again right away. Members have roles (president / officer / member). Only the president can edit / delete the club; deleting is a soft delete and frees the name. Clubs have an optional logo (needs Pillow) and announcements for members.
-
-## Connecting your app to the navbar (template pages)
-
-The navbar in `base.html` and the cards on the home page link to every app. A link shows up only when your app has a URL with the right name, so nothing breaks before that.
-
-You need 3 things:
-
-1. `app_name` in your `urls.py` - the same as your app folder name
-2. the main (list) page with `name="list"`
-3. your urls included in `settings/urls.py`
-
-| App | `app_name` | List URL name |
-|---|---|---|
-| tutoring | `"tutoring"` | `tutoring:list` |
-| library | `"library"` | `library:list` |
-| events | `"events"` | `events:list` |
-| clubs | `"clubs"` | `clubs:list` |
-
-**Don't rename `list`** - the navbar, home page and other apps use it.
-API routers use their own namespaces (`events_api`, `clubs_api`, ...), so they don't clash with these.
 
 ## Notes for everyone
 
@@ -625,7 +579,7 @@ Changed translatable strings? `makemessages` + fill + `compilemessages`, commit 
 - `No module named 'django'` - venv is not activated
 
 ## Rules
-- work only in your app; shared files (`base.html`, `home.html`, `settings/`, `abstracts`, `docker-compose.yml`) - tell the team lead
+- work only in your app; shared files (`settings/`, `abstracts`, `docker-compose.yml`) - tell the team lead
 - new endpoints only as ViewSets; every custom permission has `has_permission` and `has_object_permission`
 - every user-facing string through `_()`, translated in RU and KK
 - make migrations only for your app, and `git pull` / `git merge origin/main` before `makemigrations`

@@ -1,13 +1,7 @@
-from django.contrib.auth import login
-from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db import transaction
 from django.db.models import QuerySet
-from django.http import HttpRequest, HttpResponse
-from django.shortcuts import render
-from django.urls import reverse_lazy
 from django.utils import timezone, translation
 from django.utils.translation import gettext_lazy as _
-from django.views.generic import CreateView, TemplateView, UpdateView
 from drf_spectacular.utils import (
     OpenApiExample,
     OpenApiParameter,
@@ -35,7 +29,6 @@ from apps.users.cache import (
     start_otp_cooldown,
     use_password_reset_token,
 )
-from apps.users.forms import ProfileForm, RegisterForm
 from apps.users.models import Notification, StudentProfile, User
 from apps.users.permissions import IsNotificationOwner, IsProfileOwnerOrAdmin, IsSelfOrAdmin
 from apps.users.serializers import (
@@ -63,42 +56,6 @@ from apps.users.serializers import (
 from apps.users.tasks import send_otp_email, send_password_reset_email, send_welcome_notification
 from apps.users.tokens import CampusRefreshToken
 
-
-class RegisterView(CreateView):
-
-    form_class = RegisterForm
-    template_name = "users/register.html"
-    success_url = reverse_lazy("home")
-
-    def form_valid(self, form: RegisterForm) -> HttpResponse:
-
-        response = super().form_valid(form)
-        login(self.request, self.object)
-        return response
-
-
-class ProfileView(LoginRequiredMixin, TemplateView):
-
-    template_name = "users/profile.html"
-
-
-class ProfileEditView(LoginRequiredMixin, UpdateView):
-
-    form_class = ProfileForm
-    template_name = "users/profile_edit.html"
-    success_url = reverse_lazy("users:profile")
-
-    def get_object(self, queryset: QuerySet | None = None) -> User:
-
-        return self.request.user
-
-
-def home(request: HttpRequest) -> HttpResponse:
-
-    return render(request, "home.html")
-
-
-# API endterm
 
 AUTH_EXAMPLE_EMAIL = "aru.sadykova@kbtu.kz"
 AUTH_EXAMPLE_PASSWORD = "Campus-Hub-2026!"

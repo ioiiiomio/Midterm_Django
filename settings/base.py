@@ -34,7 +34,6 @@ DJANGO_DEFAULT_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
-    "django_bootstrap5",
 ]
 PROJECT_APPS = [
     "apps.abstracts.apps.AbstractsConfig",
@@ -70,14 +69,13 @@ MIDDLEWARE = [
 ROOT_URLCONF = "settings.urls"
 AUTH_USER_MODEL = "users.User"
 
-LOGIN_URL = "users:login"
-LOGIN_REDIRECT_URL = "home"
-LOGOUT_REDIRECT_URL = "home"
+# Only the admin has an HTML login page; the API uses JWT.
+LOGIN_URL = "admin:login"
 
 TEMPLATES = [
     {
         "BACKEND": "django.template.backends.django.DjangoTemplates",
-        "DIRS": [BASE_DIR / "templates"],
+        "DIRS": [],
         "APP_DIRS": True,
         "OPTIONS": {
             "context_processors": [
