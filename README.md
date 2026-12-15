@@ -506,7 +506,7 @@ Each user has `preferred_language` (en / ru / kk); the API answers in it - see "
 ```
 apps/
   __init__.py  (needed, without it `manage.py test` finds 0 tests)
-  abstracts/   AbstractBaseModel + ActiveQuerySet, SoftDeleteModelViewSet, SoftDeleteAdminActions, IsAdminRole, cache helpers
+  abstracts/   AbstractBaseModel + ActiveQuerySet, SoftDeleteModelViewSet, SoftDeleteAdminActions, ReadOnlyInlineMixin, IsAdminRole, cache helpers
   users/       custom user (preferred_language, is_email_verified), StudentProfile, Notification, JWT auth API
   tutoring/    tutor profiles, shared Subject, sessions, bookings, reviews, seed_tutoring command
   library/     study resources, bookmarks: upload, edit, delete, protected download
@@ -558,7 +558,7 @@ Tasks, epics and sprints are in Actarum.
 
 **Library.** Logged in users browse and download resources. Tutors and admins upload; the uploader or an admin can edit / delete. Files are downloaded through a view, not a public `/media/` link. Users can bookmark resources; `download_count` is filled from Redis counters (Sprint 2). In the database a resource can't have a blank title, an unknown type or a file size of 0 (CHECK constraints), and the list filters, "my uploads", "my bookmarks" and the most-downloaded list each have an index. The admin shows a bookmarks count per resource, the bookmarks of a resource inline, and soft delete / restore actions on resources and bookmarks.
 
-**Events.** Any logged in user can create an event and becomes the organizer. Organizer, admin or superuser can edit / delete. Registration and cancel are POST only, capacity is checked inside a transaction. Rejoining restores the same registration. Registration closes when the event starts. A full event has a waitlist (positions are never reused), the organizer marks attendance, and an event can be hosted by a club. Details: `docs/events/DEFENSE.md`.
+**Events.** Any logged in user can create an event and becomes the organizer. Organizer, admin or superuser can edit / delete. Registration and cancel are POST only, capacity is checked inside a transaction. Rejoining restores the same registration. Registration closes when the event starts. A full event has a waitlist (positions are never reused), the organizer marks attendance, and an event can be hosted by a club. The admin shows participants and the waitlist on the event page and can cancel or restore events, cancel registrations and remove students from the waitlist; these go through the same locks and emails as the API. Details: `docs/events/DEFENSE.md`.
 
 **Clubs.** Logged in users create clubs (creator becomes president and member). Others send a join request, the president approves or rejects it. A rejected or kicked user can ask again after 7 days; a member who left can ask again right away. Members have roles (president / officer / member). Only the president can edit / delete the club; deleting is a soft delete and frees the name. Clubs have an optional logo (needs Pillow) and announcements for members.
 

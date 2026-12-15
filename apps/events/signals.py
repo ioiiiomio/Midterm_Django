@@ -17,6 +17,10 @@ def capture_change(sender: Any, instance: Event, **kwargs: Any) -> None:
         for field in ("date", "location", "deleted_at"):
             if getattr(previous, field) != getattr(instance, field):
                 instance._event_change[field] = str(getattr(instance, field))
+        if previous.deleted_at and not instance.deleted_at:
+            # "None" is a true value in the template, it would say "Event cancelled"
+            del instance._event_change["deleted_at"]
+            instance._event_change["restored"] = "yes"
 
 
 @receiver(post_save, sender=Event)

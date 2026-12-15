@@ -7,11 +7,11 @@ from django.http import HttpRequest
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
-from apps.abstracts.admin import SoftDeleteAdminActions
+from apps.abstracts.admin import ReadOnlyInlineMixin, SoftDeleteAdminActions
 from apps.users.models import Notification, StudentProfile, User
 
 
-class StudentProfileInline(StackedInline):
+class StudentProfileInline(ReadOnlyInlineMixin, StackedInline):
     """The student's profile on the user page, with a link to edit it.
 
     Read-only on purpose: an editable profile is validated together with the user,
@@ -20,18 +20,7 @@ class StudentProfileInline(StackedInline):
 
     model = StudentProfile
     fields = ("student_id", "faculty", "year_of_study", "deleted_at")
-    readonly_fields = fields
-    extra = 0
     show_change_link = True
-
-    def has_add_permission(self, request: HttpRequest, obj: User | None = None) -> bool:
-        return False
-
-    def has_change_permission(self, request: HttpRequest, obj: User | None = None) -> bool:
-        return False
-
-    def has_delete_permission(self, request: HttpRequest, obj: User | None = None) -> bool:
-        return False
 
 
 @register(User)

@@ -2,12 +2,16 @@ from datetime import datetime
 
 from django import forms
 from django.contrib import admin
+from django.contrib.admin.options import InlineModelAdmin
 from django.db import transaction
+from django.db.models import Count, Q, QuerySet
 from django.http import HttpRequest, HttpResponse
 from django.utils.translation import gettext_lazy as _
 
+from apps.abstracts.admin import ReadOnlyInlineMixin
+
 from .models import Event, EventRegistration, EventWaitlistEntry
-from .services import lock_event
+from .services import cancel_registration, lock_event
 
 
 class EventAdminForm(forms.ModelForm):
@@ -16,6 +20,7 @@ class EventAdminForm(forms.ModelForm):
     # Declare the field so admin does not replace it with SplitDateTimeField
     # while retaining our single datetime-local widget.
     date = forms.DateTimeField(
+        label=_("date"),
         widget=forms.DateTimeInput(
             format="%Y-%m-%dT%H:%M",
             attrs={"type": "datetime-local"},
@@ -40,10 +45,39 @@ class EventAdminForm(forms.ModelForm):
         }
 
 
+class EventPeopleInline(ReadOnlyInlineMixin, admin.TabularInline):
+    """Read-only: seats are given out and freed only inside the event lock (services.py)."""
+
+    show_change_link = True
+
+    def get_queryset(self, request: HttpRequest) -> QuerySet:
+        return super().get_queryset(request).select_related("event", "student")
+
+
+class EventRegistrationInline(EventPeopleInline):
+    model = EventRegistration
+    fields = ("student", "registered_at", "attended", "deleted_at")
+
+
+class EventWaitlistInline(EventPeopleInline):
+    model = EventWaitlistEntry
+    fields = ("student", "position", "created_at", "deleted_at")
+
+
 @admin.register(Event)
 class EventAdmin(admin.ModelAdmin):
     form = EventAdminForm
-    list_display = ("title", "date", "category", "club", "organizer", "capacity", "deleted_at")
+    list_display = (
+        "title",
+        "date",
+        "capacity",
+        "registered_count",
+        "waiting_count",
+        "category",
+        "club",
+        "organizer",
+        "deleted_at",
+    )
     search_fields = ("title", "description", "location", "organizer__email")
     list_filter = ("category", "date", "deleted_at")
     list_select_related = ("organizer", "club")
@@ -56,8 +90,79 @@ class EventAdmin(admin.ModelAdmin):
     )
     # Only admins link an event to a club for now; the API checks the club president (Sprint 1)
     autocomplete_fields = ("club",)
-    fields = (*EventAdminForm.Meta.fields, "club", *readonly_fields)
+    fieldsets = (
+        (None, {"fields": ("title", "description", "category")}),
+        (_("Place and time"), {"fields": ("date", "location", "capacity")}),
+        (_("Who runs it"), {"fields": ("organizer", "club")}),
+        (
+            _("Date and time information"),
+            {"fields": ("reminder_sent_at", "created_at", "updated_at", "deleted_at")},
+        ),
+    )
     date_hierarchy = "date"
+    list_per_page = 50
+    actions = ("cancel_events", "restore_events")
+
+    def get_inlines(
+        self, request: HttpRequest, obj: Event | None
+    ) -> tuple[type[InlineModelAdmin], ...]:
+        # a new event has nobody to show yet
+        return (EventRegistrationInline, EventWaitlistInline) if obj else ()
+
+    def get_queryset(self, request: HttpRequest) -> QuerySet[Event]:
+        # both counts come with the list query instead of two queries per row;
+        # distinct, because two joins would multiply the rows
+        return (
+            super()
+            .get_queryset(request)
+            .annotate(
+                active_registrations=Count(
+                    "registrations",
+                    filter=Q(registrations__deleted_at__isnull=True),
+                    distinct=True,
+                ),
+                active_waitlist=Count(
+                    "waitlist", filter=Q(waitlist__deleted_at__isnull=True), distinct=True
+                ),
+            )
+        )
+
+    @admin.display(description=_("registered"), ordering="active_registrations")
+    def registered_count(self, obj: Event) -> int:
+        return obj.active_registrations
+
+    @admin.display(description=_("waiting"), ordering="active_waitlist")
+    def waiting_count(self, obj: Event) -> int:
+        return obj.active_waitlist
+
+    # Saved one by one, not with .update(): the post_save signal emails the
+    # participants and clears the cached lists, same as DELETE in the API.
+
+    @admin.action(
+        description=_("Cancel selected events and tell the participants"), permissions=["delete"]
+    )
+    def cancel_events(self, request: HttpRequest, queryset: QuerySet[Event]) -> None:
+        # always locked in the same order, so two admins can't deadlock
+        pks = sorted(queryset.active().values_list("pk", flat=True))
+        with transaction.atomic():
+            for pk in pks:
+                lock_event(pk).soft_delete()
+        self.message_user(request, _("Events cancelled: %(count)d.") % {"count": len(pks)})
+
+    @admin.action(
+        description=_("Restore selected events and tell the participants"), permissions=["change"]
+    )
+    def restore_events(self, request: HttpRequest, queryset: QuerySet[Event]) -> None:
+        # a fresh query: Postgres can't lock rows of a queryset with COUNT in it
+        pks = list(queryset.deleted().values_list("pk", flat=True))
+        with transaction.atomic():
+            events = list(
+                Event.objects.deleted().filter(pk__in=pks).order_by("pk").select_for_update()
+            )
+            for event in events:
+                event.deleted_at = None
+                event.save(update_fields=["deleted_at", "updated_at"])
+        self.message_user(request, _("Events restored: %(count)d.") % {"count": len(events)})
 
     def save_model(
         self, request: HttpRequest, obj: Event, form: EventAdminForm, change: bool
@@ -86,15 +191,17 @@ class EventRegistrationAdmin(admin.ModelAdmin):
     search_fields = ("event__title", "student__email", "student__first_name", "student__last_name")
     list_filter = ("event__category", "attended", "registered_at", "deleted_at")
     list_select_related = ("event", "student")
-    readonly_fields = (
-        "event",
-        "student",
-        "registered_at",
-        "attended",
-        "created_at",
-        "updated_at",
-        "deleted_at",
+    fieldsets = (
+        (None, {"fields": ("event", "student", "attended")}),
+        (_("Emails"), {"fields": ("confirmation_sent_at", "reminder_sent_at")}),
+        (
+            _("Date and time information"),
+            {"fields": ("registered_at", "created_at", "updated_at", "deleted_at")},
+        ),
     )
+    date_hierarchy = "registered_at"
+    list_per_page = 50
+    actions = ("cancel_registrations",)
 
     def has_add_permission(self, request: HttpRequest) -> bool:
         # Add through the event page so the capacity service cannot be bypassed.
@@ -105,15 +212,55 @@ class EventRegistrationAdmin(admin.ModelAdmin):
     ) -> bool:
         return False
 
+    @admin.action(
+        description=_("Cancel selected registrations and free the seats"), permissions=["delete"]
+    )
+    def cancel_registrations(
+        self, request: HttpRequest, queryset: QuerySet[EventRegistration]
+    ) -> None:
+        # the same service as the API: the next student on the waitlist gets the seat
+        rows = queryset.active().filter(event__in=Event.objects.active())
+        with transaction.atomic():
+            count = sum(
+                cancel_registration(event_id, student_id)
+                for event_id, student_id in sorted(rows.values_list("event_id", "student_id"))
+            )
+        self.message_user(request, _("Registrations cancelled: %(count)d.") % {"count": count})
+
 
 @admin.register(EventWaitlistEntry)
 class EventWaitlistEntryAdmin(admin.ModelAdmin):
     list_display = ("event", "position", "student", "created_at", "deleted_at")
-    search_fields = ("event__title", "student__email")
-    list_filter = ("deleted_at",)
+    search_fields = ("event__title", "student__email", "student__first_name", "student__last_name")
+    list_filter = ("event__category", "created_at", "deleted_at")
     list_select_related = ("event", "student")
     readonly_fields = ("event", "student", "position", "created_at", "updated_at", "deleted_at")
+    fieldsets = (
+        (None, {"fields": ("event", "student", "position")}),
+        (_("Date and time information"), {"fields": ("created_at", "updated_at", "deleted_at")}),
+    )
+    date_hierarchy = "created_at"
+    list_per_page = 50
+    actions = ("remove_from_waitlist",)
 
     def has_add_permission(self, request: HttpRequest) -> bool:
         # Students join the waitlist through the API, inside the event lock.
         return False
+
+    @admin.action(
+        description=_("Remove selected students from the waitlist"), permissions=["delete"]
+    )
+    def remove_from_waitlist(
+        self, request: HttpRequest, queryset: QuerySet[EventWaitlistEntry]
+    ) -> None:
+        rows = queryset.active().filter(event__in=Event.objects.active())
+        with transaction.atomic():
+            for event_id in sorted(set(rows.values_list("event_id", flat=True))):
+                lock_event(event_id)
+            # read after the locks: someone may have just got a seat
+            entries = list(rows)
+            for entry in entries:
+                entry.soft_delete()
+        self.message_user(
+            request, _("Removed from the waitlist: %(count)d.") % {"count": len(entries)}
+        )
