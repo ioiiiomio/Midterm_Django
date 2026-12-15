@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: KBTU CampusHub\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 01:12+0500\n"
+"POT-Creation-Date: 2026-12-14 20:03+0500\n"
 "PO-Revision-Date: 2026-12-03 01:15+0500\n"
 "Last-Translator: Moldir Issenbay\n"
 "Language-Team: Russian\n"
@@ -10,95 +10,277 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=4; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
-"n%10<=4 && (n%100<12 || n%100>14) ? 1 : n%10==0 || (n%10>=5 && n%10<=9) || "
-"(n%100>=11 && n%100<=14)? 2 : 3);\n"
+"Plural-Forms: nplurals=4; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n"
+"%10<=4 && (n%100<12 || n%100>14) ? 1 : n%10==0 || (n%10>=5 && n%10<=9) || (n"
+"%100>=11 && n%100<=14)? 2 : 3);\n"
 
-#: .\forms.py:28 .\models.py:44
-msgid "A club with this name already exists."
-msgstr "Клуб с таким названием уже существует."
+#: .\apps\clubs\admin.py:34
+msgid "Management"
+msgstr "Управление"
 
-#: .\models.py:16
+#: .\apps\clubs\admin.py:35 .\apps\clubs\admin.py:50 .\apps\clubs\admin.py:96
+msgid "Dates"
+msgstr "Даты"
+
+#: .\apps\clubs\admin.py:75
+#, python-format
+msgid "Requests updated: %(count)d."
+msgstr "Обновлено заявок: %(count)d."
+
+#: .\apps\clubs\admin.py:77
+msgid "Approve selected requests"
+msgstr "Одобрить выбранные заявки"
+
+#: .\apps\clubs\admin.py:81
+msgid "Reject selected requests"
+msgstr "Отклонить выбранные заявки"
+
+#: .\apps\clubs\admin.py:100
+#, fuzzy
+#| msgid "Club announcements"
+msgid "Pin selected announcements"
+msgstr "Объявления клуба"
+
+#: .\apps\clubs\admin.py:103
+#, python-format
+msgid "Pinned announcements: %(count)d."
+msgstr ""
+
+#: .\apps\clubs\admin.py:105
+#, fuzzy
+#| msgid "Club announcements"
+msgid "Unpin selected announcements"
+msgstr "Объявления клуба"
+
+#: .\apps\clubs\admin.py:108
+#, python-format
+msgid "Unpinned announcements: %(count)d."
+msgstr ""
+
+#: .\apps\clubs\models.py:17
 msgid "Sports"
 msgstr "Спорт"
 
-#: .\models.py:17
+#: .\apps\clubs\models.py:18
 msgid "Arts"
 msgstr "Искусство"
 
-#: .\models.py:18
+#: .\apps\clubs\models.py:19
 msgid "Academic"
 msgstr "Академическое направление"
 
-#: .\models.py:19
+#: .\apps\clubs\models.py:20
 msgid "Science"
 msgstr "Наука"
 
-#: .\models.py:20
+#: .\apps\clubs\models.py:21
 msgid "Social Activities"
 msgstr "Общественная деятельность"
 
-#: .\models.py:58
+#: .\apps\clubs\models.py:24
+msgid "name"
+msgstr ""
+
+#: .\apps\clubs\models.py:27
+msgid "Unique display name of the student club (3–50 characters)."
+msgstr ""
+
+#: .\apps\clubs\models.py:30
+msgid "description"
+msgstr ""
+
+#: .\apps\clubs\models.py:32
+msgid "Overview of the club's mission, activities, and schedule."
+msgstr ""
+
+#: .\apps\clubs\models.py:35
+#, fuzzy
+#| msgid "All categories"
+msgid "category"
+msgstr "Все категории"
+
+#: .\apps\clubs\models.py:39
+msgid "Primary thematic category of the club."
+msgstr ""
+
+#: .\apps\clubs\models.py:45
+#, fuzzy
+#| msgid "President"
+msgid "president"
+msgstr "Президент"
+
+#: .\apps\clubs\models.py:46
+msgid "Student currently leading and managing the club."
+msgstr ""
+
+#: .\apps\clubs\models.py:49
+msgid "logo"
+msgstr ""
+
+#: .\apps\clubs\models.py:53
+msgid "Optional club emblem image."
+msgstr ""
+
+#: .\apps\clubs\models.py:58
+#, fuzzy
+#| msgid "Clubs"
+msgid "Club"
+msgstr "Клубы"
+
+#: .\apps\clubs\models.py:59
+msgid "Clubs"
+msgstr "Клубы"
+
+#: .\apps\clubs\models.py:70
+msgid "A club with this name already exists."
+msgstr "Клуб с таким названием уже существует."
+
+#: .\apps\clubs\models.py:84
 msgid "Pending"
 msgstr "На рассмотрении"
 
-#: .\models.py:59
+#: .\apps\clubs\models.py:85
 msgid "Approved"
 msgstr "Одобрено"
 
-#: .\models.py:60
+#: .\apps\clubs\models.py:86
 msgid "Rejected"
 msgstr "Отклонено"
 
-#: .\models.py:61
+#: .\apps\clubs\models.py:87
 msgid "Expired"
 msgstr "Истекло"
 
-#: .\models.py:62
+#: .\apps\clubs\models.py:88
 msgid "Left"
 msgstr "Покинул клуб"
 
-#: .\models.py:65 .\templates\clubs\club_detail.html:17
+#: .\apps\clubs\models.py:91
 msgid "President"
 msgstr "Президент"
 
-#: .\models.py:66 .\serializers.py:83
+#: .\apps\clubs\models.py:92
 msgid "Officer"
 msgstr "Офицер"
 
-#: .\models.py:67 .\serializers.py:84
+#: .\apps\clubs\models.py:93
 msgid "Member"
 msgstr "Участник"
 
-#: .\models.py:129
+#: .\apps\clubs\models.py:99 .\apps\clubs\models.py:180
+#, fuzzy
+#| msgid "All clubs"
+msgid "club"
+msgstr "Все клубы"
+
+#: .\apps\clubs\models.py:100
+msgid "Club this membership belongs to."
+msgstr ""
+
+#: .\apps\clubs\models.py:106
+msgid "user"
+msgstr ""
+
+#: .\apps\clubs\models.py:107
+msgid "Student who requested or holds this membership."
+msgstr ""
+
+#: .\apps\clubs\models.py:110
+#, fuzzy
+#| msgid "Your status"
+msgid "status"
+msgstr "Ваш статус"
+
+#: .\apps\clubs\models.py:114
+msgid "Current approval state of the membership."
+msgstr ""
+
+#: .\apps\clubs\models.py:117
+msgid "role"
+msgstr ""
+
+#: .\apps\clubs\models.py:121
+msgid "Role assigned to the member within the club."
+msgstr ""
+
+#: .\apps\clubs\models.py:124
+msgid "joined at"
+msgstr ""
+
+#: .\apps\clubs\models.py:126
+msgid "Timestamp when the membership was created or approved."
+msgstr ""
+
+#: .\apps\clubs\models.py:132
+#, fuzzy
+#| msgid "Members"
+msgid "Membership"
+msgstr "Участники"
+
+#: .\apps\clubs\models.py:133
+#, fuzzy
+#| msgid "Members"
+msgid "Memberships"
+msgstr "Участники"
+
+#: .\apps\clubs\models.py:181
+#, fuzzy
+#| msgid "Club announcements"
+msgid "Club where this announcement is published."
+msgstr "Объявления клуба"
+
+#: .\apps\clubs\models.py:187
+msgid "author"
+msgstr ""
+
+#: .\apps\clubs\models.py:188
+msgid "Club officer or president who posted the announcement."
+msgstr ""
+
+#: .\apps\clubs\models.py:191
 msgid "title"
 msgstr "заголовок"
 
-#: .\models.py:130
+#: .\apps\clubs\models.py:193
+#, fuzzy
+#| msgid "Club announcement"
+msgid "Headline of the announcement."
+msgstr "Объявление клуба"
+
+#: .\apps\clubs\models.py:196
 msgid "body"
 msgstr "текст"
 
-#: .\models.py:131
+#: .\apps\clubs\models.py:197
+msgid "Full announcement content shown to club members."
+msgstr ""
+
+#: .\apps\clubs\models.py:200
 msgid "pinned"
 msgstr "закреплено"
 
-#: .\models.py:135
+#: .\apps\clubs\models.py:202
+msgid ""
+"Pinned announcements stay at the top and appear on the club detail page."
+msgstr ""
+
+#: .\apps\clubs\models.py:207
 msgid "Club announcement"
 msgstr "Объявление клуба"
 
-#: .\models.py:136
+#: .\apps\clubs\models.py:208
 msgid "Club announcements"
 msgstr "Объявления клуба"
 
-#: .\permissions.py:50
+#: .\apps\clubs\permissions.py:50
 msgid "Only the club president or an administrator can perform this action."
 msgstr "Только президент клуба или администратор может выполнить это действие."
 
-#: .\permissions.py:67
+#: .\apps\clubs\permissions.py:67
 msgid "You must be an approved member of this club."
 msgstr "Вы должны быть одобренным участником этого клуба."
 
-#: .\permissions.py:117
+#: .\apps\clubs\permissions.py:120
 msgid ""
 "Only club officers, the president, or an administrator can perform this "
 "action."
@@ -106,20 +288,20 @@ msgstr ""
 "Только офицеры клуба, президент или администратор могут выполнить это "
 "действие."
 
-#: .\serializers.py:46
+#: .\apps\clubs\serializers.py:40
 msgid "A club with this name already exists"
 msgstr "Клуб с таким названием уже существует"
 
-#: .\serializers.py:109
+#: .\apps\clubs\serializers.py:104
 msgid "This club doesn't exist."
 msgstr "Этот клуб не существует."
 
-#: .\tasks.py:50
+#: .\apps\clubs\tasks.py:61
 #, python-format
 msgid "New membership request for %(club)s"
 msgstr "Новая заявка на вступление в клуб «%(club)s»"
 
-#: .\tasks.py:52
+#: .\apps\clubs\tasks.py:63
 #, python-format
 msgid ""
 "Hello, %(president)s!\n"
@@ -132,12 +314,12 @@ msgstr ""
 "%(applicant)s (%(email)s) подал(а) заявку на вступление в клуб «%(club)s».\n"
 "Рассмотрите ожидающие заявки в KBTU CampusHub."
 
-#: .\tasks.py:84
+#: .\apps\clubs\tasks.py:95
 #, python-format
 msgid "Your request to join %(club)s was approved"
 msgstr "Ваша заявка на вступление в клуб «%(club)s» одобрена"
 
-#: .\tasks.py:88
+#: .\apps\clubs\tasks.py:99
 #, python-format
 msgid ""
 "Hello, %(name)s!\n"
@@ -148,12 +330,12 @@ msgstr ""
 "\n"
 "Добро пожаловать в «%(club)s»! Ваша заявка на вступление была одобрена."
 
-#: .\tasks.py:92
+#: .\apps\clubs\tasks.py:103
 #, python-format
 msgid "Your request to join %(club)s was rejected"
 msgstr "Ваша заявка на вступление в клуб «%(club)s» отклонена"
 
-#: .\tasks.py:96
+#: .\apps\clubs\tasks.py:107
 #, python-format
 msgid ""
 "Hello, %(name)s!\n"
@@ -162,15 +344,15 @@ msgid ""
 msgstr ""
 "Здравствуйте, %(name)s!\n"
 "\n"
-"Ваша заявка на вступление в клуб «%(club)s» была отклонена. Вы сможете подать "
-"заявку повторно через 7 дней."
+"Ваша заявка на вступление в клуб «%(club)s» была отклонена. Вы сможете "
+"подать заявку повторно через 7 дней."
 
-#: .\tasks.py:126
+#: .\apps\clubs\tasks.py:137
 #, python-format
 msgid "[%(club)s] %(title)s"
 msgstr "[%(club)s] %(title)s"
 
-#: .\tasks.py:130
+#: .\apps\clubs\tasks.py:141
 #, python-format
 msgid ""
 "Hello, %(name)s!\n"
@@ -185,12 +367,12 @@ msgstr ""
 "\n"
 "%(body)s"
 
-#: .\tasks.py:170
+#: .\apps\clubs\tasks.py:181
 #, python-format
 msgid "Your request to join %(club)s expired"
 msgstr "Срок действия вашей заявки в клуб «%(club)s» истёк"
 
-#: .\tasks.py:174
+#: .\apps\clubs\tasks.py:185
 #, python-format
 msgid ""
 "Hello, %(name)s!\n"
@@ -203,184 +385,123 @@ msgstr ""
 "Срок действия вашей заявки на вступление в клуб «%(club)s» истёк через 14 "
 "дней без ответа. Вы можете подать новую заявку в любое время."
 
-#: .\templates\clubs\club_confirm_delete.html:4
+#: .\apps\clubs\views.py:141
 #, python-format
-msgid "Delete %(name)s"
-msgstr "Удалить %(name)s"
-
-#: .\templates\clubs\club_confirm_delete.html:7
-#: .\templates\clubs\club_detail.html:28
-msgid "Delete club"
-msgstr "Удалить клуб"
-
-#: .\templates\clubs\club_confirm_delete.html:8
-#, python-format
-msgid ""
-"Are you sure you want to delete <strong>%(name)s</strong>? All memberships "
-"will be deleted too. This can't be undone."
+msgid "You were removed from this club. You can apply again after %(date)s."
 msgstr ""
-"Вы уверены, что хотите удалить клуб <strong>%(name)s</strong>? Все записи об "
-"участии также будут удалены. Это действие нельзя отменить."
+"Вас исключили из этого клуба. Подать заявку снова можно после %(date)s."
 
-#: .\templates\clubs\club_confirm_delete.html:12
-msgid "Yes, delete"
-msgstr "Да, удалить"
-
-#: .\templates\clubs\club_confirm_delete.html:13
-#: .\templates\clubs\club_form.html:14 .\templates\clubs\club_form.html:16
-msgid "Cancel"
-msgstr "Отмена"
-
-#: .\templates\clubs\club_detail.html:7
-msgid "All clubs"
-msgstr "Все клубы"
-
-#: .\templates\clubs\club_detail.html:18
-msgid "Created"
-msgstr "Создан"
-
-#: .\templates\clubs\club_detail.html:27
-msgid "Edit club"
-msgstr "Редактировать клуб"
-
-#: .\templates\clubs\club_detail.html:31
-msgid "Your status"
-msgstr "Ваш статус"
-
-#: .\templates\clubs\club_detail.html:35
-msgid "Request to join again"
-msgstr "Подать заявку повторно"
-
-#: .\templates\clubs\club_detail.html:39
-#, python-format
-msgid "You can apply again after %(available_date)s."
-msgstr "Вы сможете подать заявку повторно после %(available_date)s."
-
-#: .\templates\clubs\club_detail.html:45
-msgid "Request to join"
-msgstr "Подать заявку на вступление"
-
-#: .\templates\clubs\club_detail.html:49
-msgid "Log in"
-msgstr "Войдите"
-
-#: .\templates\clubs\club_detail.html:49
-msgid "to join this club."
-msgstr "чтобы вступить в этот клуб."
-
-#: .\templates\clubs\club_detail.html:53
-msgid "Pending requests"
-msgstr "Ожидающие заявки"
-
-#: .\templates\clubs\club_detail.html:62
-msgid "Approve"
-msgstr "Одобрить"
-
-#: .\templates\clubs\club_detail.html:66
-msgid "Reject"
-msgstr "Отклонить"
-
-#: .\templates\clubs\club_detail.html:72
-msgid "No pending requests."
-msgstr "Нет ожидающих заявок."
-
-#: .\templates\clubs\club_detail.html:76
-msgid "Members"
-msgstr "Участники"
-
-#: .\templates\clubs\club_detail.html:87
-msgid "No members yet."
-msgstr "Участников пока нет."
-
-#: .\templates\clubs\club_form.html:12
-msgid "Save"
-msgstr "Сохранить"
-
-#: .\templates\clubs\club_list.html:4 .\templates\clubs\club_list.html:8
-msgid "Clubs"
-msgstr "Клубы"
-
-#: .\templates\clubs\club_list.html:10
-msgid "Create club"
-msgstr "Создать клуб"
-
-#: .\templates\clubs\club_list.html:15
-msgid "Search clubs..."
-msgstr "Поиск клубов..."
-
-#: .\templates\clubs\club_list.html:17
-msgid "All categories"
-msgstr "Все категории"
-
-#: .\templates\clubs\club_list.html:22
-msgid "Search"
-msgstr "Найти"
-
-#: .\templates\clubs\club_list.html:24
-msgid "Clear"
-msgstr "Сбросить"
-
-#: .\templates\clubs\club_list.html:43
-msgid "No clubs found."
-msgstr "Клубы не найдены."
-
-#: .\views.py:152
+#: .\apps\clubs\views.py:150
 #, python-format
 msgid "Your request was rejected. You can apply again after %(date)s."
-msgstr "Ваша заявка была отклонена. Вы сможете подать заявку повторно после %(date)s."
+msgstr ""
+"Ваша заявка была отклонена. Вы сможете подать заявку повторно после %(date)s."
 
-#: .\views.py:156
+#: .\apps\clubs\views.py:154
 msgid "You have already requested or joined this club."
 msgstr "Вы уже подали заявку или состоите в этом клубе."
 
-#: .\views.py:198
+#: .\apps\clubs\views.py:193
 msgid "You must transfer club presidency before leaving."
 msgstr "Перед выходом из клуба необходимо передать права президента."
 
-#: .\views.py:240
+#: .\apps\clubs\views.py:234
 msgid "This user is already the club president."
 msgstr "Этот пользователь уже является президентом клуба."
 
-#: .\views.py:254
+#: .\apps\clubs\views.py:248
 msgid "Presidency can only be transferred to an approved club member."
 msgstr "Права президента можно передать только одобренному участнику клуба."
 
-#: .\views.py:345
+#: .\apps\clubs\views.py:338
 msgid "The club president cannot be kicked. Transfer presidency first."
 msgstr "Нельзя исключить президента клуба. Сначала передайте права президента."
 
-#: .\views.py:358 .\views.py:376
+#: .\apps\clubs\views.py:349 .\apps\clubs\views.py:366
 msgid "This request was already handled."
 msgstr "Эта заявка уже была обработана."
 
-#: .\views.py:391
+#: .\apps\clubs\views.py:381
 msgid "Only approved members can have their role changed."
 msgstr "Изменять роль можно только одобренным участникам."
 
-#: .\views.py:398
+#: .\apps\clubs\views.py:388
 msgid "Use transfer_presidency to change the club president."
 msgstr "Используйте transfer_presidency для смены президента клуба."
 
-#: .\views.py:467
+#: .\apps\clubs\views.py:456
 msgid "Permission denied"
 msgstr "Доступ запрещён"
 
-#, python-format
-msgid "You were removed from this club. You can apply again after %(date)s."
-msgstr "Вас исключили из этого клуба. Подать заявку снова можно после %(date)s."
+#~ msgid "Delete %(name)s"
+#~ msgstr "Удалить %(name)s"
 
-msgid "Approve selected requests"
-msgstr "Одобрить выбранные заявки"
+#~ msgid "Delete club"
+#~ msgstr "Удалить клуб"
 
-msgid "Reject selected requests"
-msgstr "Отклонить выбранные заявки"
+#~ msgid ""
+#~ "Are you sure you want to delete <strong>%(name)s</strong>? All "
+#~ "memberships will be deleted too. This can't be undone."
+#~ msgstr ""
+#~ "Вы уверены, что хотите удалить клуб <strong>%(name)s</strong>? Все записи "
+#~ "об участии также будут удалены. Это действие нельзя отменить."
 
-#, python-format
-msgid "Requests updated: %(count)d."
-msgstr "Обновлено заявок: %(count)d."
+#~ msgid "Yes, delete"
+#~ msgstr "Да, удалить"
 
-msgid "Management"
-msgstr "Управление"
+#~ msgid "Cancel"
+#~ msgstr "Отмена"
 
-msgid "Dates"
-msgstr "Даты"
+#~ msgid "Created"
+#~ msgstr "Создан"
+
+#~ msgid "Edit club"
+#~ msgstr "Редактировать клуб"
+
+#~ msgid "Request to join again"
+#~ msgstr "Подать заявку повторно"
+
+#~ msgid "You can apply again after %(available_date)s."
+#~ msgstr "Вы сможете подать заявку повторно после %(available_date)s."
+
+#~ msgid "Request to join"
+#~ msgstr "Подать заявку на вступление"
+
+#~ msgid "Log in"
+#~ msgstr "Войдите"
+
+#~ msgid "to join this club."
+#~ msgstr "чтобы вступить в этот клуб."
+
+#~ msgid "Pending requests"
+#~ msgstr "Ожидающие заявки"
+
+#~ msgid "Approve"
+#~ msgstr "Одобрить"
+
+#~ msgid "Reject"
+#~ msgstr "Отклонить"
+
+#~ msgid "No pending requests."
+#~ msgstr "Нет ожидающих заявок."
+
+#~ msgid "No members yet."
+#~ msgstr "Участников пока нет."
+
+#~ msgid "Save"
+#~ msgstr "Сохранить"
+
+#~ msgid "Create club"
+#~ msgstr "Создать клуб"
+
+#~ msgid "Search clubs..."
+#~ msgstr "Поиск клубов..."
+
+#~ msgid "Search"
+#~ msgstr "Найти"
+
+#~ msgid "Clear"
+#~ msgstr "Сбросить"
+
+#~ msgid "No clubs found."
+#~ msgstr "Клубы не найдены."
