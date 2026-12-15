@@ -3,9 +3,12 @@
 ## Unreleased - Final, Sprint 1
 ### Fixed
 - users: the admin add / edit form kept the email as typed, so `DUP@kbtu.kz` could be saved next to `dup@kbtu.kz` and that user's login was a 500; the form lowercases it now and a unique constraint on `UPPER(email)` refuses the duplicate in the database (E1-01)
+- events: restoring a deleted event emailed "Event cancelled" to the participants; now "The event is on again."
 - users: a bulk `User.objects.filter(...).soft_delete()` left `is_active` on; it blocks the login now, same as `user.soft_delete()`
 
 ### Changed
+- events models (E1-02): `help_text` on every field; indexes for `?category=` and "organized by me" sorted by date, and partial indexes (active rows only) for participants of an event and "my registrations"; CHECK constraints: title and location not blank, waitlist position at least 1 (migration 0006)
+- events admin (E1-02): participants and waitlist on the event page (read-only), sortable "registered" and "waiting" columns, fieldsets, `date_hierarchy`
 - users models (E1-01): `help_text` on every field; default ordering for `User` (`id`) and `StudentProfile` (`student_id`), notifications `-created_at, -id`; indexes for the user and profile list filters, "my notifications" and the nightly purge of unverified accounts; CHECK constraints: valid role, language and notification kind, title and student ID not blank, year of study 1-4 (migration 0006)
 - users: student ID accepts only Latin letters and digits, in the admin and in the API
 - users admin (E1-01): student profile inline on the student's page (read-only, with a link), fieldsets, `deleted_at` column and filter, `date_hierarchy`, search by student ID; the add form also asks for the language and "email verified"
@@ -15,6 +18,9 @@
 - library translations: new help texts and admin labels in `en`, `ru`, `kk`
 
 ### Added
+- events admin: cancel / restore events, cancel registrations, remove from the waitlist. They use the same event lock and signals as the API: participants get the email, the next student on the waitlist gets the seat
+- events tests: constraints, translated help text, admin query budgets, pages and actions
+- abstracts: `ReadOnlyInlineMixin` for admin inlines
 - users admin: soft delete / restore on all three models (an admin can't delete their own account), "mark emails as verified", "mark notifications as read / unread"
 - abstracts: `.restore()` on `ActiveQuerySet`, the opposite of `.soft_delete()`
 - users tests: every constraint, help text and its translations, admin forms, inline and actions

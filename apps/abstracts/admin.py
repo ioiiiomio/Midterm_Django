@@ -1,11 +1,35 @@
 from django.contrib import admin
-from django.db.models import QuerySet
+from django.db.models import Model, QuerySet
 from django.http import HttpRequest
 from django.utils.translation import gettext_lazy as _
 
 
+class ReadOnlyInlineMixin:
+    """Related rows shown on the parent's page, but not edited there.
+
+    Put it before TabularInline / StackedInline and list `fields` as usual.
+    """
+
+    extra = 0
+
+    def get_readonly_fields(self, request: HttpRequest, obj: Model | None = None) -> tuple:
+        return tuple(self.fields)
+
+    def has_add_permission(self, request: HttpRequest, obj: Model | None = None) -> bool:
+        return False
+
+    def has_change_permission(self, request: HttpRequest, obj: Model | None = None) -> bool:
+        return False
+
+    def has_delete_permission(self, request: HttpRequest, obj: Model | None = None) -> bool:
+        return False
+
+
 class SoftDeleteAdminActions:
-    """Soft delete / restore actions for the admin list of any AbstractBaseModel.
+    """Soft delete / restore actions for the admin list of an AbstractBaseModel.
+
+    Both are one UPDATE, so post_save signals don't run. If yours do something
+    important on delete, save row by row instead (see apps/events/admin.py).
 
     class BookmarkAdmin(SoftDeleteAdminActions, admin.ModelAdmin):
         actions = ("soft_delete_selected", "restore_selected")

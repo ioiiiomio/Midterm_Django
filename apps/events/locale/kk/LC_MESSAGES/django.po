@@ -196,3 +196,106 @@ msgstr "Белсенді ұйымдастырушы клубты таңдаңы�
 
 msgid "You do not have permission to perform this action."
 msgstr "Бұл әрекетті орындауға рұқсатыңыз жоқ."
+
+msgid "Place and time"
+msgstr "Орны мен уақыты"
+
+msgid "Who runs it"
+msgstr "Кім өткізеді"
+
+msgid "Date and time information"
+msgstr "Күні мен уақыты"
+
+msgid "registered"
+msgstr "тіркелген"
+
+msgid "waiting"
+msgstr "кезекте"
+
+msgid "Cancel selected events and tell the participants"
+msgstr "Таңдалған іс-шараларды тоқтату және қатысушыларға хабарлау"
+
+#, python-format
+msgid "Events cancelled: %(count)d."
+msgstr "Тоқтатылған іс-шаралар: %(count)d."
+
+msgid "Restore selected events and tell the participants"
+msgstr "Таңдалған іс-шараларды қалпына келтіру және қатысушыларға хабарлау"
+
+#, python-format
+msgid "Events restored: %(count)d."
+msgstr "Қалпына келтірілген іс-шаралар: %(count)d."
+
+msgid "Emails"
+msgstr "Хаттар"
+
+msgid "Cancel selected registrations and free the seats"
+msgstr "Таңдалған тіркелулерден бас тарту және орындарды босату"
+
+#, python-format
+msgid "Registrations cancelled: %(count)d."
+msgstr "Бас тартылған тіркелулер: %(count)d."
+
+msgid "Remove selected students from the waitlist"
+msgstr "Таңдалған студенттерді күту тізімінен алып тастау"
+
+#, python-format
+msgid "Removed from the waitlist: %(count)d."
+msgstr "Күту тізімінен алынды: %(count)d."
+
+msgid "Short name shown in the event list."
+msgstr "Іс-шаралар тізімінде көрінетін қысқа атау."
+
+msgid "What happens at the event and what to bring."
+msgstr "Іс-шарада не болады және өзіңізбен не алу керек."
+
+msgid "When the event starts. Registration closes at this time."
+msgstr "Іс-шараның басталу уақыты. Осы уақытта тіркелу жабылады."
+
+msgid "Room or place on campus."
+msgstr "Кампустағы аудитория немесе орын."
+
+msgid "Used to filter the event list."
+msgstr "Іс-шаралар тізімін сүзу үшін қолданылады."
+
+msgid "User who created the event. Can edit it and check people in."
+msgstr "Іс-шараны құрған пайдаланушы. Оны өзгерте алады және қатысушыларды белгілейді."
+
+msgid "Number of seats. When they are taken, students join the waitlist."
+msgstr "Орындар саны. Олар толғанда, студенттер күту тізіміне жазылады."
+
+msgid "Optional: the student club that hosts the event."
+msgstr "Міндетті емес: іс-шараны өткізетін студенттік клуб."
+
+msgid "Set by the reminder task, so nobody is reminded twice."
+msgstr "Ешкімге екі рет еске салынбауы үшін еске салу тапсырмасы толтырады."
+
+msgid "Event the student goes to."
+msgstr "Студент баратын іс-шара."
+
+msgid "Student who takes the seat."
+msgstr "Орынды алатын студент."
+
+msgid "Updated when the student cancels and registers again."
+msgstr "Студент бас тартып, қайта тіркелгенде жаңартылады."
+
+msgid "confirmation sent at"
+msgstr "растау жіберілген уақыты"
+
+msgid "Set by the confirmation task, so the email goes out once."
+msgstr "Хат бір рет қана жіберілуі үшін растау тапсырмасы толтырады."
+
+msgid "Marked by the organizer at the event (check-in)."
+msgstr "Ұйымдастырушы іс-шарада белгілейді (чек-ин)."
+
+msgid "Full event the student is waiting for."
+msgstr "Студент орын күтіп тұрған толық іс-шара."
+
+msgid "Student who waits for a seat."
+msgstr "Орын күтіп тұрған студент."
+
+msgid "Place in the queue. The lowest position gets a free seat first."
+msgstr "Кезектегі орны. Бос орынды ең кіші нөмірлі студент бірінші алады."
+
+msgid "The event is on again."
+msgstr "Іс-шара қайтадан өтеді."

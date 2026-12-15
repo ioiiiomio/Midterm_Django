@@ -196,3 +196,106 @@ msgstr "Выберите действующий клуб-организатор.
 
 msgid "You do not have permission to perform this action."
 msgstr "У вас нет прав для выполнения этого действия."
+
+msgid "Place and time"
+msgstr "Место и время"
+
+msgid "Who runs it"
+msgstr "Кто проводит"
+
+msgid "Date and time information"
+msgstr "Дата и время"
+
+msgid "registered"
+msgstr "записано"
+
+msgid "waiting"
+msgstr "в очереди"
+
+msgid "Cancel selected events and tell the participants"
+msgstr "Отменить выбранные мероприятия и сообщить участникам"
+
+#, python-format
+msgid "Events cancelled: %(count)d."
+msgstr "Отменено мероприятий: %(count)d."
+
+msgid "Restore selected events and tell the participants"
+msgstr "Восстановить выбранные мероприятия и сообщить участникам"
+
+#, python-format
+msgid "Events restored: %(count)d."
+msgstr "Восстановлено мероприятий: %(count)d."
+
+msgid "Emails"
+msgstr "Письма"
+
+msgid "Cancel selected registrations and free the seats"
+msgstr "Отменить выбранные записи и освободить места"
+
+#, python-format
+msgid "Registrations cancelled: %(count)d."
+msgstr "Отменено записей: %(count)d."
+
+msgid "Remove selected students from the waitlist"
+msgstr "Убрать выбранных студентов из очереди"
+
+#, python-format
+msgid "Removed from the waitlist: %(count)d."
+msgstr "Убрано из очереди: %(count)d."
+
+msgid "Short name shown in the event list."
+msgstr "Короткое название в списке мероприятий."
+
+msgid "What happens at the event and what to bring."
+msgstr "Что будет на мероприятии и что взять с собой."
+
+msgid "When the event starts. Registration closes at this time."
+msgstr "Когда начинается мероприятие. В это время регистрация закрывается."
+
+msgid "Room or place on campus."
+msgstr "Аудитория или место в кампусе."
+
+msgid "Used to filter the event list."
+msgstr "Используется для фильтра в списке мероприятий."
+
+msgid "User who created the event. Can edit it and check people in."
+msgstr "Пользователь, который создал мероприятие. Может его изменять и отмечать участников."
+
+msgid "Number of seats. When they are taken, students join the waitlist."
+msgstr "Количество мест. Когда они заняты, студенты встают в очередь."
+
+msgid "Optional: the student club that hosts the event."
+msgstr "Необязательно: студенческий клуб, который проводит мероприятие."
+
+msgid "Set by the reminder task, so nobody is reminded twice."
+msgstr "Заполняет задача напоминаний, чтобы никто не получил напоминание дважды."
+
+msgid "Event the student goes to."
+msgstr "Мероприятие, на которое идёт студент."
+
+msgid "Student who takes the seat."
+msgstr "Студент, который занимает место."
+
+msgid "Updated when the student cancels and registers again."
+msgstr "Обновляется, если студент отменил запись и записался снова."
+
+msgid "confirmation sent at"
+msgstr "подтверждение отправлено"
+
+msgid "Set by the confirmation task, so the email goes out once."
+msgstr "Заполняет задача подтверждения, чтобы письмо ушло один раз."
+
+msgid "Marked by the organizer at the event (check-in)."
+msgstr "Отмечает организатор на мероприятии (чек-ин)."
+
+msgid "Full event the student is waiting for."
+msgstr "Заполненное мероприятие, места на которое ждёт студент."
+
+msgid "Student who waits for a seat."
+msgstr "Студент, который ждёт место."
+
+msgid "Place in the queue. The lowest position gets a free seat first."
+msgstr "Место в очереди. Свободное место первым получает студент с наименьшим номером."
+
+msgid "The event is on again."
+msgstr "Мероприятие снова состоится."
