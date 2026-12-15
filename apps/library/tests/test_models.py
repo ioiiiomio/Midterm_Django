@@ -2,10 +2,10 @@
 
 from django.core.exceptions import ValidationError
 from django.core.files.uploadedfile import SimpleUploadedFile
-from django.db import IntegrityError
+from django.db import IntegrityError, transaction
 from django.test import TestCase
 
-from apps.library.models import Bookmark
+from apps.library.models import Bookmark, Resource
 from apps.library.validators import (
     MAX_FILE_SIZE,
     validate_file_extension,
@@ -61,3 +61,43 @@ class BookmarkTests(LibraryTestCase):
 
     def test_new_resource_has_zero_downloads(self) -> None:
         self.assertEqual(self.resource.download_count, 0)
+
+
+class ResourceConstraintTests(LibraryTestCase):
+    """Database CHECK constraints from E1-04: bad rows are refused even outside the API."""
+
+    def make_resource(self, **fields: object) -> None:
+        values: dict[str, object] = {
+            "title": "Vectors",
+            "file": make_file("vectors.pdf"),
+            "resource_type": Resource.ResourceType.TEXTBOOK,
+            "subject": self.subject,
+            "uploader": self.owner,
+        }
+        values.update(fields)
+        Resource.objects.create(**values)
+
+    def test_blank_title_is_refused(self) -> None:
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            self.make_resource(title="")
+
+    def test_unknown_resource_type_is_refused(self) -> None:
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            self.make_resource(resource_type="video")
+
+    def test_zero_file_size_is_refused(self) -> None:
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            Resource.objects.filter(pk=self.resource.pk).update(file_size=0)
+
+    def test_unchecked_file_size_may_be_empty(self) -> None:
+        Resource.objects.filter(pk=self.resource.pk).update(file_size=None)
+        self.resource.refresh_from_db()
+        self.assertIsNone(self.resource.file_size)
+
+    def test_every_field_has_help_text(self) -> None:
+        for model in (Resource, Bookmark):
+            for field in model._meta.get_fields():
+                if field.concrete and field.name not in {
+                    "id", "created_at", "updated_at", "deleted_at",
+                }:
+                    self.assertTrue(field.help_text, f"{model.__name__}.{field.name}")

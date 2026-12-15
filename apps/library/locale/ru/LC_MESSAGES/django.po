@@ -2,105 +2,222 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: CampusHub Library\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-14 21:05+0500\n"
 "Language: ru\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
+"n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
 
+#: .\admin.py:16
+msgid "Soft delete selected rows"
+msgstr "Мягко удалить выбранные записи"
+
+#: .\admin.py:19
+#, python-format
+msgid "Soft deleted: %(count)d."
+msgstr "Мягко удалено: %(count)d."
+
+#: .\admin.py:21
+msgid "Restore selected rows"
+msgstr "Восстановить выбранные записи"
+
+#: .\admin.py:24
+#, python-format
+msgid "Restored: %(count)d."
+msgstr "Восстановлено: %(count)d."
+
+#: .\admin.py:72
+msgid "File"
+msgstr "Файл"
+
+#: .\admin.py:73
+msgid "Ownership and stats"
+msgstr "Владелец и статистика"
+
+#: .\admin.py:74 .\admin.py:109
+msgid "Dates"
+msgstr "Даты"
+
+#: .\admin.py:91
+msgid "bookmarks"
+msgstr "закладки"
+
+#: .\models.py:27
 msgid "Textbook"
 msgstr "Учебник"
 
+#: .\models.py:28
 msgid "Lecture notes"
 msgstr "Конспект лекций"
 
+#: .\models.py:29
 msgid "Presentation"
 msgstr "Презентация"
 
+#: .\models.py:30
 msgid "Study guide"
 msgstr "Учебное пособие"
 
+#: .\models.py:33
 msgid "title"
 msgstr "название"
 
+#: .\models.py:35
+msgid "Short name shown in the resource list."
+msgstr "Короткое название в списке материалов."
+
+#: .\models.py:38
 msgid "description"
 msgstr "описание"
 
+#: .\models.py:40
+msgid "Optional: what the material covers."
+msgstr "Необязательно: о чём этот материал."
+
+#: .\models.py:43
 msgid "file"
 msgstr "файл"
 
+#: .\models.py:46
+msgid "PDF, DOC, DOCX, PPT, PPTX or TXT, up to 10 MB."
+msgstr "PDF, DOC, DOCX, PPT, PPTX или TXT, до 10 МБ."
+
+#: .\models.py:49
 msgid "resource type"
 msgstr "тип материала"
 
+#: .\models.py:52
+msgid "Kind of material: textbook, lecture notes, presentation or study guide."
+msgstr "Вид материала: учебник, конспект лекций, презентация или учебное пособие."
+
+#: .\models.py:60
 msgid "subject"
 msgstr "предмет"
 
+#: .\models.py:61
+msgid "Course the material belongs to."
+msgstr "Предмет, к которому относится материал."
+
+#: .\models.py:67
 msgid "uploader"
 msgstr "загрузил"
 
+#: .\models.py:68
+msgid "User who uploaded the file."
+msgstr "Пользователь, загрузивший файл."
+
+#: .\models.py:72
 msgid "download count"
 msgstr "количество скачиваний"
 
+#: .\models.py:75
+msgid "Copied from Redis by a periodic task, so it can lag a few minutes."
+msgstr "Копируется из Redis периодической задачей, поэтому может отставать на несколько минут."
+
+#: .\models.py:79
 msgid "file size"
 msgstr "размер файла"
 
+#: .\models.py:83
+msgid "Size in bytes. Empty until the uploaded file is checked."
+msgstr "Размер в байтах. Пусто, пока загруженный файл не проверен."
+
+#: .\models.py:86
 msgid "page count"
 msgstr "количество страниц"
 
+#: .\models.py:90
+msgid "Number of pages, for PDF files only."
+msgstr "Количество страниц, только для PDF-файлов."
+
+#: .\models.py:96
 msgid "Resource"
 msgstr "Материал"
 
+#: .\models.py:97
 msgid "Resources"
 msgstr "Материалы"
 
+#: .\models.py:134
 msgid "user"
 msgstr "пользователь"
 
+#: .\models.py:135
+msgid "User who saved the resource."
+msgstr "Пользователь, сохранивший материал."
+
+#: .\models.py:141
 msgid "resource"
 msgstr "материал"
 
+#: .\models.py:142
+msgid "Saved resource."
+msgstr "Сохранённый материал."
+
+#: .\models.py:147
 msgid "Bookmark"
 msgstr "Закладка"
 
+#: .\models.py:148
 msgid "Bookmarks"
 msgstr "Закладки"
 
+#: .\permissions.py:40
 msgid "Only tutors and administrators can upload resources."
 msgstr "Загружать материалы могут только репетиторы и администраторы."
 
+#: .\permissions.py:60
 msgid "Only the uploader or an administrator can modify this resource."
-msgstr "Изменять этот материал может только тот, кто его загрузил, или администратор."
+msgstr ""
+"Изменять этот материал может только тот, кто его загрузил, или администратор."
 
+#: .\permissions.py:78
 msgid "You do not have permission to access this bookmark."
 msgstr "У вас нет доступа к этой закладке."
 
+#: .\serializers.py:83
 msgid "Selected subject does not exist."
 msgstr "Выбранный предмет не существует."
 
+#: .\tasks.py:119
 msgid "Your file was rejected"
 msgstr "Ваш файл отклонён"
 
+#: .\tasks.py:121
 #, python-format
-msgid "The file of \"%(title)s\" is not a real %(type)s file, so it was removed from the library."
-msgstr "Файл материала «%(title)s» не является настоящим файлом %(type)s, поэтому он удалён из библиотеки."
+msgid ""
+"The file of \"%(title)s\" is not a real %(type)s file, so it was removed "
+"from the library."
+msgstr ""
+"Файл материала «%(title)s» не является настоящим файлом %(type)s, поэтому он "
+"удалён из библиотеки."
 
+#: .\tasks.py:163
 #, python-format
 msgid "New material in %(subject)s"
 msgstr "Новый материал по предмету «%(subject)s»"
 
+#: .\tasks.py:164
 #, python-format
 msgid "\"%(title)s\" was added to %(subject)s in the library."
 msgstr "Материал «%(title)s» добавлен в библиотеку по предмету «%(subject)s»."
 
+#: .\validators.py:17
 #, python-format
 msgid "Unsupported file type. Allowed types: %(allowed)s"
 msgstr "Неподдерживаемый тип файла. Разрешённые типы: %(allowed)s"
 
+#: .\validators.py:24
 msgid "File is too large. Maximum size is 10 MB."
 msgstr "Файл слишком большой. Максимальный размер — 10 МБ."
 
+#: .\views.py:105
 msgid "File not found."
 msgstr "Файл не найден."
 
+#: .\views.py:147
 msgid "Bookmark not found."
 msgstr "Закладка не найдена."
