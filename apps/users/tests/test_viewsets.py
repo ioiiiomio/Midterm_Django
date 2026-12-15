@@ -212,6 +212,16 @@ class StudentProfileViewSetTests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
         self.assertEqual(StudentProfile.objects.get(pk=response.data["id"]).user, self.student)
 
+    def test_student_id_with_other_symbols_is_rejected(self) -> None:
+        self.client.force_authenticate(self.student)
+
+        response = self.client.post(
+            self.list_url, self.payload(student_id="23-B 000001"), format="json"
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("student_id", response.data["errors"])
+
     def test_student_sees_only_own_profile(self) -> None:
         StudentProfile.objects.create(user=self.student, **self.payload())
         self.client.force_authenticate(self.student)

@@ -1,27 +1,14 @@
 from django.contrib import admin
 from django.db.models import Count, Q, QuerySet
 from django.http import HttpRequest
-from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
+
+from apps.abstracts.admin import SoftDeleteAdminActions
 
 from .models import Bookmark, Resource
 
 
 # Subject is shared and registered in apps/tutoring/admin.py
-
-
-class SoftDeleteAdminActions:
-    """Soft delete / restore actions shared by both library admins (no hard delete needed)."""
-
-    @admin.action(description=_("Soft delete selected rows"))
-    def soft_delete_selected(self, request: HttpRequest, queryset: QuerySet) -> None:
-        count = queryset.active().update(deleted_at=timezone.now(), updated_at=timezone.now())
-        self.message_user(request, _("Soft deleted: %(count)d.") % {"count": count})
-
-    @admin.action(description=_("Restore selected rows"))
-    def restore_selected(self, request: HttpRequest, queryset: QuerySet) -> None:
-        count = queryset.deleted().update(deleted_at=None, updated_at=timezone.now())
-        self.message_user(request, _("Restored: %(count)d.") % {"count": count})
 
 
 class BookmarkInline(admin.TabularInline):

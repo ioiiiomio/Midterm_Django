@@ -11,7 +11,7 @@ from rest_framework_simplejwt.serializers import (
 )
 
 from apps.abstracts.permissions import is_admin
-from apps.users.models import Notification, StudentProfile, User
+from apps.users.models import Notification, StudentProfile, User, validate_student_id
 from apps.users.tokens import CampusRefreshToken
 
 
@@ -270,7 +270,10 @@ class StudentProfileSerializer(serializers.ModelSerializer):
     )
     user_email = serializers.EmailField(source="user.email", read_only=True)
 
-    student_id = serializers.CharField(max_length=StudentProfile.STUDENT_ID_MAX_LEN)
+    # declared here, so the model's validator has to be passed by hand
+    student_id = serializers.CharField(
+        max_length=StudentProfile.STUDENT_ID_MAX_LEN, validators=(validate_student_id,)
+    )
 
     class Meta:
         model = StudentProfile

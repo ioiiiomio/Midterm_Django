@@ -11,24 +11,6 @@ msgstr ""
 "Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
 "n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
 
-#: .\admin.py:16
-msgid "Soft delete selected rows"
-msgstr "Мягко удалить выбранные записи"
-
-#: .\admin.py:19
-#, python-format
-msgid "Soft deleted: %(count)d."
-msgstr "Мягко удалено: %(count)d."
-
-#: .\admin.py:21
-msgid "Restore selected rows"
-msgstr "Восстановить выбранные записи"
-
-#: .\admin.py:24
-#, python-format
-msgid "Restored: %(count)d."
-msgstr "Восстановлено: %(count)d."
-
 #: .\admin.py:72
 msgid "File"
 msgstr "Файл"

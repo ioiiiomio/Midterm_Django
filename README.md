@@ -506,7 +506,7 @@ Each user has `preferred_language` (en / ru / kk); the API answers in it - see "
 ```
 apps/
   __init__.py  (needed, without it `manage.py test` finds 0 tests)
-  abstracts/   AbstractBaseModel + ActiveQuerySet, SoftDeleteModelViewSet, IsAdminRole, cache helpers
+  abstracts/   AbstractBaseModel + ActiveQuerySet, SoftDeleteModelViewSet, SoftDeleteAdminActions, IsAdminRole, cache helpers
   users/       custom user (preferred_language, is_email_verified), StudentProfile, Notification, JWT auth API
   tutoring/    tutor profiles, shared Subject, sessions, bookings, reviews, seed_tutoring command
   library/     study resources, bookmarks: upload, edit, delete, protected download
@@ -552,7 +552,7 @@ Tasks, epics and sprints are in Actarum.
 
 ## Apps in short
 
-**Users.** Roles are `student`, `tutor`, `admin`. Students and tutors can register themselves, admins are created in the admin panel. Every user has a preferred language (en / ru / kk) and an email-verified flag. Students have a `StudentProfile` (student ID, faculty, year). `Notification` keeps in-app notifications from all apps. Login through the API with JWT.
+**Users.** Roles are `student`, `tutor`, `admin`. Students and tutors can register themselves, admins are created in the admin panel. Every user has a preferred language (en / ru / kk) and an email-verified flag. Students have a `StudentProfile` (student ID, faculty, year). `Notification` keeps in-app notifications from all apps. Login through the API with JWT. In the database an email is unique in any letter case, and an unknown role, language or notification kind, a blank student ID or a year outside 1-4 is refused (constraints). The admin shows a student's profile on the user page and has soft delete / restore, "mark emails as verified" and "mark as read / unread" actions.
 
 **Tutoring.** `tutoring.Subject` is the subject table for the whole project (library uses it too). Tutors fill their tutor profile (headline, subjects, rate, "is available") and add sessions to their schedule. A tutor shows in the directory only when "is available" is on. Students book seats, can cancel before the session starts, and leave a review after it ends. Validation: seat capacity, no overlapping bookings, no overlapping sessions for a tutor, sessions only in the future.
 

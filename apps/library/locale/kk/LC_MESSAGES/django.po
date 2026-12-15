@@ -10,24 +10,6 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: .\admin.py:16
-msgid "Soft delete selected rows"
-msgstr "Таңдалған жазбаларды жұмсақ жою"
-
-#: .\admin.py:19
-#, python-format
-msgid "Soft deleted: %(count)d."
-msgstr "Жұмсақ жойылды: %(count)d."
-
-#: .\admin.py:21
-msgid "Restore selected rows"
-msgstr "Таңдалған жазбаларды қалпына келтіру"
-
-#: .\admin.py:24
-#, python-format
-msgid "Restored: %(count)d."
-msgstr "Қалпына келтірілді: %(count)d."
-
 #: .\admin.py:72
 msgid "File"
 msgstr "Файл"

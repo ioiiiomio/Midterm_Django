@@ -9,24 +9,6 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: .\admin.py:16
-msgid "Soft delete selected rows"
-msgstr "Soft delete selected rows"
-
-#: .\admin.py:19
-#, python-format
-msgid "Soft deleted: %(count)d."
-msgstr "Soft deleted: %(count)d."
-
-#: .\admin.py:21
-msgid "Restore selected rows"
-msgstr "Restore selected rows"
-
-#: .\admin.py:24
-#, python-format
-msgid "Restored: %(count)d."
-msgstr "Restored: %(count)d."
-
 #: .\admin.py:72
 msgid "File"
 msgstr "File"

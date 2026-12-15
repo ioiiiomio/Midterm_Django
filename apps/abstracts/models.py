@@ -18,6 +18,10 @@ class ActiveQuerySet(QuerySet):
         now = timezone.now()
         return self.update(deleted_at=now, updated_at=now)
 
+    def restore(self) -> int:
+        """Undo a soft delete with one UPDATE. Returns the row count."""
+        return self.update(deleted_at=None, updated_at=timezone.now())
+
 
 class AbstractBaseModel(Model):
     created_at = DateTimeField(auto_now_add=True)
