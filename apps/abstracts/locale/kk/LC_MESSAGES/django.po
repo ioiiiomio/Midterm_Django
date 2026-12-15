@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 12:18+0500\n"
+"POT-Creation-Date: 2026-12-15 14:47+0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -18,6 +18,24 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n!=1);\n"
 
+#: admin.py:14
+msgid "Soft delete selected rows"
+msgstr "Таңдалған жазбаларды жұмсақ жою"
+
+#: admin.py:17
+#, python-format
+msgid "Soft deleted: %(count)d."
+msgstr "Жұмсақ жойылды: %(count)d."
+
+#: admin.py:19
+msgid "Restore selected rows"
+msgstr "Таңдалған жазбаларды қалпына келтіру"
+
+#: admin.py:22
+#, python-format
+msgid "Restored: %(count)d."
+msgstr "Қалпына келтірілді: %(count)d."
+
 #: exceptions.py:32
 msgid "Some fields are not valid."
 msgstr "Кейбір өрістер қате толтырылған."
@@ -26,7 +44,7 @@ msgstr "Кейбір өрістер қате толтырылған."
 msgid "Only administrators can do this."
 msgstr "Бұл әрекетті тек әкімшілер орындай алады."
 
-#: ratelimit.py:41
+#: ratelimit.py:42
 #, python-format
 msgid "Too many requests. Try again in %(seconds)d second."
 msgid_plural "Too many requests. Try again in %(seconds)d seconds."

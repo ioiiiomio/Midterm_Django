@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 12:18+0500\n"
+"POT-Creation-Date: 2026-12-15 14:47+0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -19,17 +19,68 @@ msgstr ""
 "n%10<=4 && (n%100<12 || n%100>14) ? 1 : n%10==0 || (n%10>=5 && n%10<=9) || "
 "(n%100>=11 && n%100<=14)? 2 : 3);\n"
 
-#: admin.py:53
+#: admin.py:86
 msgid "General information"
 msgstr "Основная информация"
 
-#: admin.py:66
+#: admin.py:99
 msgid "Permissions"
 msgstr "Права доступа"
 
-#: admin.py:70
+#: admin.py:103 admin.py:176 admin.py:197
 msgid "Date and time information"
 msgstr "Дата и время"
+
+#: admin.py:136
+msgid "Soft delete selected rows"
+msgstr "Мягко удалить выбранные записи"
+
+#: admin.py:140
+msgid "Your own account was skipped."
+msgstr "Ваш собственный аккаунт пропущен."
+
+#: admin.py:143
+msgid "Mark selected emails as verified"
+msgstr "Отметить выбранные email как подтверждённые"
+
+#: admin.py:150
+#, python-format
+msgid "Emails verified: %(count)d."
+msgstr "Подтверждено email: %(count)d."
+
+#: admin.py:175
+msgid "Studies"
+msgstr "Учёба"
+
+#: admin.py:196
+msgid "Status"
+msgstr "Статус"
+
+#: admin.py:203
+msgid "Mark selected notifications as read"
+msgstr "Отметить выбранные уведомления как прочитанные"
+
+#: admin.py:208
+#, python-format
+msgid "Marked as read: %(count)d."
+msgstr "Отмечено как прочитанные: %(count)d."
+
+#: admin.py:210
+msgid "Mark selected notifications as unread"
+msgstr "Отметить выбранные уведомления как непрочитанные"
+
+#: admin.py:214
+#, python-format
+msgid "Marked as unread: %(count)d."
+msgstr "Отмечено как непрочитанные: %(count)d."
+
+#: apps.py:8 models.py:191
+msgid "Users"
+msgstr "Пользователи"
+
+#: authentication.py:21 tokens.py:15
+msgid "This token has been revoked. Log in again."
+msgstr "Этот токен отозван. Войдите снова."
 
 #: jwt_messages.py:13
 msgid "No active account found with the given credentials"
@@ -91,143 +142,216 @@ msgstr "Пользователь неактивен."
 msgid "The user's password has been changed."
 msgstr "Пароль пользователя был изменён."
 
-#: models.py:35
+#: models.py:50
 msgid "Email field is required."
 msgstr "Поле email обязательно."
 
-#: models.py:105
+#: models.py:120
 msgid "Student"
 msgstr "Студент"
 
-#: models.py:106
+#: models.py:121
 msgid "Tutor"
 msgstr "Преподаватель"
 
-#: models.py:107
+#: models.py:122
 msgid "Admin"
 msgstr "Администратор"
 
-#: models.py:112
+#: models.py:127
 msgid "English"
 msgstr "Английский"
 
-#: models.py:113
+#: models.py:128
 msgid "Russian"
 msgstr "Русский"
 
-#: models.py:114
+#: models.py:129
 msgid "Kazakh"
 msgstr "Казахский"
 
-#: models.py:117
+#: models.py:132
 msgid "email"
 msgstr "email"
 
-#: models.py:121
+#: models.py:134
+msgid "Used to log in. Saved in lowercase."
+msgstr "Используется для входа. Сохраняется строчными буквами."
+
+#: models.py:137
 msgid "first name"
 msgstr "имя"
 
-#: models.py:125
+#: models.py:139
+msgid "Given name, shown to other users."
+msgstr "Имя, которое видят другие пользователи."
+
+#: models.py:142
 msgid "last name"
 msgstr "фамилия"
 
-#: models.py:129
+#: models.py:144
+msgid "Family name, shown to other users."
+msgstr "Фамилия, которую видят другие пользователи."
+
+#: models.py:147
 msgid "role"
 msgstr "роль"
 
-#: models.py:136
+#: models.py:151
+msgid "Decides what the user can do in every app."
+msgstr "Определяет, что пользователь может делать в каждом приложении."
+
+#: models.py:154
 msgid "active"
 msgstr "активен"
 
-#: models.py:141
+#: models.py:156
+msgid "Turn off to block the login without deleting the account."
+msgstr "Отключите, чтобы запретить вход, не удаляя аккаунт."
+
+#: models.py:159
 msgid "staff status"
 msgstr "статус персонала"
 
-#: models.py:146
+#: models.py:161
+msgid "Lets the user open this admin panel."
+msgstr "Разрешает пользователю открывать эту админ-панель."
+
+#: models.py:164
 msgid "preferred language"
 msgstr "предпочитаемый язык"
 
-#: models.py:153
+#: models.py:168
+msgid "API answers and emails are sent in this language."
+msgstr "На этом языке приходят ответы API и письма."
+
+#: models.py:171
 msgid "email verified"
 msgstr "email подтверждён"
 
-#: models.py:169
+#: models.py:173
+msgid ""
+"Turned on when the user enters the code from the email. Needed to log in."
+msgstr "Включается, когда пользователь вводит код из письма. Нужно для входа."
+
+#: models.py:190
 msgid "User"
 msgstr "Пользователь"
 
-#: models.py:170
-msgid "Users"
-msgstr "Пользователи"
+#: models.py:208 serializers.py:93 serializers.py:183
+msgid "A user with this email already exists."
+msgstr "Пользователь с таким email уже существует."
 
-#: models.py:192 models.py:244
+#: models.py:236
+msgid "Use only Latin letters and digits, for example 24B030001."
+msgstr "Используйте только латинские буквы и цифры, например 24B030001."
+
+#: models.py:253 models.py:323
 msgid "user"
 msgstr "пользователь"
 
-#: models.py:195
+#: models.py:254
+msgid "Account with the student role. One profile per student."
+msgstr "Аккаунт с ролью «Студент». У студента может быть только один профиль."
+
+#: models.py:257
 msgid "student ID"
 msgstr "студенческий ID"
 
-#: models.py:200
+#: models.py:261
+msgid "University ID, for example 24B030001."
+msgstr "Университетский ID, например 24B030001."
+
+#: models.py:264
 msgid "faculty"
 msgstr "факультет"
 
-#: models.py:204
+#: models.py:266
+msgid "School or faculty, for example School of IT and Engineering."
+msgstr "Школа или факультет, например School of IT and Engineering."
+
+#: models.py:269
 msgid "year of study"
 msgstr "курс"
 
-#: models.py:211
+#: models.py:271
+msgid "From 1 to 4."
+msgstr "От 1 до 4."
+
+#: models.py:278
 msgid "Student profile"
 msgstr "Профиль студента"
 
-#: models.py:212
+#: models.py:279
 msgid "Student profiles"
 msgstr "Профили студентов"
 
-#: models.py:218 serializers.py:302
+#: models.py:297 serializers.py:305
 msgid "Only users with the student role can have a student profile."
 msgstr "Профиль студента может быть только у пользователя с ролью «Студент»."
 
-#: models.py:234
+#: models.py:313
 msgid "System"
 msgstr "Система"
 
-#: models.py:235
+#: models.py:314
 msgid "Events"
 msgstr "Мероприятия"
 
-#: models.py:236
+#: models.py:315
 msgid "Clubs"
 msgstr "Клубы"
 
-#: models.py:237
+#: models.py:316
 msgid "Library"
 msgstr "Библиотека"
 
-#: models.py:238
+#: models.py:317
 msgid "Tutoring"
 msgstr "Репетиторство"
 
-#: models.py:247
+#: models.py:324
+msgid "Who receives the notification."
+msgstr "Кто получает уведомление."
+
+#: models.py:327
 msgid "kind"
 msgstr "тип"
 
-#: models.py:253
+#: models.py:331
+msgid "App the notification comes from."
+msgstr "Приложение, от которого пришло уведомление."
+
+#: models.py:334
 msgid "title"
 msgstr "заголовок"
 
-#: models.py:257
+#: models.py:336
+msgid "Same text as the email subject."
+msgstr "Тот же текст, что и в теме письма."
+
+#: models.py:339
 msgid "body"
 msgstr "текст"
 
-#: models.py:262
+#: models.py:341
+msgid "Full text, same as in the email."
+msgstr "Полный текст, такой же, как в письме."
+
+#: models.py:344
 msgid "read at"
 msgstr "прочитано"
 
-#: models.py:272
+#: models.py:347
+msgid "Empty while the notification is unread."
+msgstr "Пусто, пока уведомление не прочитано."
+
+#: models.py:355
 msgid "Notification"
 msgstr "Уведомление"
 
-#: models.py:273
+#: models.py:356
 msgid "Notifications"
 msgstr "Уведомления"
 
@@ -247,11 +371,7 @@ msgstr "Вы можете получить доступ только к свои
 msgid "The two passwords do not match."
 msgstr "Пароли не совпадают."
 
-#: serializers.py:93 serializers.py:183
-msgid "A user with this email already exists."
-msgstr "Пользователь с таким email уже существует."
-
-#: serializers.py:98 serializers.py:299
+#: serializers.py:98 serializers.py:302
 msgid "This field is required."
 msgstr "Обязательное поле."
 
@@ -280,11 +400,11 @@ msgid "Admins only. A student always gets their own profile."
 msgstr ""
 "Только для администраторов. Студент всегда получает свой собственный профиль."
 
-#: serializers.py:306
+#: serializers.py:309
 msgid "This student already has a profile."
 msgstr "У этого студента уже есть профиль."
 
-#: serializers.py:318
+#: serializers.py:321
 msgid "A profile with this student ID already exists."
 msgstr "Профиль с таким студенческим ID уже существует."
 
@@ -343,53 +463,49 @@ msgstr ""
 "Ваш email подтверждён. Теперь вы можете записываться на мероприятия и в "
 "клубы, искать репетиторов и пользоваться библиотекой."
 
-#: tokens.py:15
-msgid "This token has been revoked. Log in again."
-msgstr "Этот токен отозван. Войдите снова."
-
-#: views.py:112
+#: views.py:72
 msgid "Wrong code. Check the email and try again."
 msgstr "Неверный код. Проверьте письмо и попробуйте снова."
 
-#: views.py:114
+#: views.py:74
 msgid "The code has expired or was never sent. Request a new one."
 msgstr "Срок действия кода истёк или код не был отправлен. Запросите новый."
 
-#: views.py:117
+#: views.py:77
 msgid "Too many wrong codes. Request a new one."
 msgstr "Слишком много неверных попыток. Запросите новый код."
 
-#: views.py:258
+#: views.py:235
 msgid "Your email is already confirmed. You can log in."
 msgstr "Ваш email уже подтверждён. Вы можете войти."
 
-#: views.py:269
+#: views.py:246
 msgid "Your email is confirmed. You can log in now."
 msgstr "Ваш email подтверждён. Теперь вы можете войти."
 
-#: views.py:295
+#: views.py:272
 msgid "If this email is registered and not confirmed yet, we sent a new code."
 msgstr ""
 "Если этот email зарегистрирован и ещё не подтверждён, мы отправили новый код."
 
-#: views.py:315
+#: views.py:292
 msgid ""
 "If this email is registered, we sent instructions to reset the password."
 msgstr ""
 "Если этот email зарегистрирован, мы отправили инструкции по сбросу пароля."
 
-#: views.py:334
+#: views.py:311
 msgid "The reset token is invalid or has expired. Request a new one."
 msgstr "Токен сброса недействителен или истёк. Запросите новый."
 
-#: views.py:339
+#: views.py:316
 msgid "Your password has been changed. You can log in now."
 msgstr "Ваш пароль изменён. Теперь вы можете войти."
 
-#: views.py:391
+#: views.py:368
 msgid "You can't delete your own account here. Use deactivate."
 msgstr "Здесь нельзя удалить собственный аккаунт. Используйте деактивацию."
 
-#: views.py:439
+#: views.py:416
 msgid "Your password has been changed."
 msgstr "Ваш пароль изменён."

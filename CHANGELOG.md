@@ -1,13 +1,24 @@
 # CHANGELOG
 
 ## Unreleased - Final, Sprint 1
+### Fixed
+- users: the admin add / edit form kept the email as typed, so `DUP@kbtu.kz` could be saved next to `dup@kbtu.kz` and that user's login was a 500; the form lowercases it now and a unique constraint on `UPPER(email)` refuses the duplicate in the database (E1-01)
+- users: a bulk `User.objects.filter(...).soft_delete()` left `is_active` on; it blocks the login now, same as `user.soft_delete()`
+
 ### Changed
+- users models (E1-01): `help_text` on every field; default ordering for `User` (`id`) and `StudentProfile` (`student_id`), notifications `-created_at, -id`; indexes for the user and profile list filters, "my notifications" and the nightly purge of unverified accounts; CHECK constraints: valid role, language and notification kind, title and student ID not blank, year of study 1-4 (migration 0006)
+- users: student ID accepts only Latin letters and digits, in the admin and in the API
+- users admin (E1-01): student profile inline on the student's page (read-only, with a link), fieldsets, `deleted_at` column and filter, `date_hierarchy`, search by student ID; the add form also asks for the language and "email verified"
+- `SoftDeleteAdminActions` moved from library to `apps/abstracts/admin.py`, so every app can use it; the actions now need the delete / change permission
 - library models (E1-04): `help_text` on every field; ordering `-created_at, -id` so pages stay stable; indexes for the list filters (`subject`, `resource_type`), "my uploads", "my bookmarks", the most-downloaded list and soft delete (`deleted_at`); CHECK constraints: title not blank, valid `resource_type`, `file_size` at least 1 byte (migration 0010)
 - library admin (E1-04): fieldsets, `autocomplete_fields` for subject and uploader, `BookmarkInline` on the resource page, annotated bookmarks count column (sortable, no query per row), `date_hierarchy`
 - library translations: new help texts and admin labels in `en`, `ru`, `kk`
 
 ### Added
-- library admin: soft delete / restore actions on resources and bookmarks (shared `SoftDeleteAdminActions` mixin)
+- users admin: soft delete / restore on all three models (an admin can't delete their own account), "mark emails as verified", "mark notifications as read / unread"
+- abstracts: `.restore()` on `ActiveQuerySet`, the opposite of `.soft_delete()`
+- users tests: every constraint, help text and its translations, admin forms, inline and actions
+- library admin: soft delete / restore actions on resources and bookmarks (`SoftDeleteAdminActions` mixin)
 - library tests: CHECK constraints, help text on every field, admin list query budget, inline, actions
 
 ## Unreleased - Final, Sprint 0
