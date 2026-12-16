@@ -9,6 +9,8 @@ from rest_framework.test import APIClient
 
 from apps.clubs.models import Club, ClubAnnouncement, Membership
 from apps.events.models import Event, EventRegistration, EventWaitlistEntry
+from apps.events.services import cancel_registration
+from apps.events.tasks import promote_from_waitlist
 from apps.library.models import Bookmark, Resource
 from apps.tutoring.models import Booking, TutoringSession
 from apps.users.models import Notification, StudentProfile, User
@@ -91,6 +93,23 @@ class SeedDemoTests(TestCase):
         own = Notification.objects.filter(user__email="demo.student@example.com")
         self.assertTrue(own.filter(read_at__isnull=True).exists())
         self.assertTrue(own.filter(read_at__isnull=False).exists())
+
+    def test_cancelling_a_full_event_promotes_the_waitlisted_student(self) -> None:
+        self.seed()
+        event = Event.objects.get(title="Hackathon kickoff")
+        self.assertEqual(event.available_spots, 0)
+
+        cancel_registration(event.pk, User.objects.get(email="demo.student@example.com").pk)
+        promote_from_waitlist(event.pk)
+
+        promoted = event.registrations.active().filter(student__email="demo.student4@example.com")
+        self.assertTrue(promoted.exists())
+
+        # the next rehearsal starts from the same state
+        self.seed()
+        self.assertEqual(event.registrations.active().count(), 2)
+        self.assertFalse(promoted.exists())
+        self.assertEqual(event.waitlist.active().count(), 1)
 
     def test_second_run_changes_nothing(self) -> None:
         self.seed()

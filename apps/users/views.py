@@ -1,6 +1,5 @@
 from django.db import transaction
-from django.db.models import Count, IntegerField, OuterRef, Prefetch, QuerySet, Subquery
-from django.db.models.functions import Coalesce
+from django.db.models import Prefetch, QuerySet
 from django.shortcuts import get_object_or_404
 from django.utils import timezone, translation
 from django.utils.translation import gettext_lazy as _
@@ -22,6 +21,7 @@ from rest_framework_simplejwt.tokens import AccessToken
 
 from apps.abstracts.middleware import SOURCE_QUERY, normalize_language
 from apps.abstracts.permissions import IsAdminRole, is_admin
+from apps.abstracts.querysets import count_related
 from apps.abstracts.ratelimit import RateLimitExceeded, rate_limit
 from apps.abstracts.viewsets import SoftDeleteModelViewSet
 from apps.clubs.models import Membership
@@ -326,23 +326,6 @@ class AuthViewSet(GenericViewSet):
         return detail_response(_("Your password has been changed. You can log in now."))
 
 
-def count_per_user(rows: QuerySet, user_field: str) -> Coalesce:
-    """Number of `rows` that belong to the user, as a subquery for annotate().
-
-    Three plain Count()s would join memberships x registrations x notifications in
-    one query: 10 clubs, 20 events and 200 notifications = 40,000 joined rows for
-    one user. A subquery per count reads only its own table.
-    """
-    counted = (
-        rows.filter(**{user_field: OuterRef("pk")})
-        .order_by()
-        .values(user_field)
-        .annotate(total=Count("pk"))
-        .values("total")
-    )
-    return Coalesce(Subquery(counted, output_field=IntegerField()), 0)
-
-
 @extend_schema_view(
     list=extend_schema(summary="All users (admin)"),
     create=extend_schema(summary="Create a user (admin)"),
@@ -395,17 +378,17 @@ class UserViewSet(SoftDeleteModelViewSet):
         return queryset.prefetch_related(
             Prefetch("student_profile", queryset=StudentProfile.objects.active())
         ).annotate(
-            clubs_count=count_per_user(
+            clubs_count=count_related(
                 Membership.objects.active().filter(
                     status=Membership.Status.APPROVED, club__deleted_at__isnull=True
                 ),
                 "user",
             ),
-            registrations_count=count_per_user(
+            registrations_count=count_related(
                 EventRegistration.objects.active().filter(event__deleted_at__isnull=True),
                 "student",
             ),
-            unread_notifications=count_per_user(
+            unread_notifications=count_related(
                 Notification.objects.active().filter(read_at__isnull=True), "user"
             ),
         )

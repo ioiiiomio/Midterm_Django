@@ -97,7 +97,7 @@ class EventTranslationTests(TestCase):
                 )
                 response = self.client.get("/api/v1/events/events/", {"date": "bad", "lang": lang})
                 self.assertEqual(
-                    response.data["errors"]["date"], gettext("Enter a valid date.")
+                    response.data["errors"]["date"], [gettext("Enter a valid date.")]
                 )
                 response = self.client.post(self.url + f"join_waitlist/?lang={lang}")
                 self.assertEqual(response.status_code, 400)

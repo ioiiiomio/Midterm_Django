@@ -90,7 +90,7 @@ class MidtermAPIRegressionTests(TestCase):
     def test_create_and_server_assigned_organizer(self) -> None:
         response = self.client.post(self.list_url, self.payload(organizer=self.owner.pk))
         self.assertEqual(response.status_code, 201)
-        self.assertEqual(response.data["organizer"], self.student.pk)
+        self.assertEqual(response.data["organizer"]["id"], self.student.pk)
 
     def test_owner_edits_event(self) -> None:
         self.client.force_authenticate(self.owner)
@@ -150,7 +150,7 @@ class MidtermAPIRegressionTests(TestCase):
         self.client.force_authenticate(self.owner)
         participants = self.client.get(self.action("participants"))
         self.assertEqual(participants.status_code, 200)
-        self.assertEqual(participants.data[0]["student"], self.student.pk)
+        self.assertEqual(participants.data[0]["student"]["id"], self.student.pk)
         self.assertEqual(self.event.available_spots, 1)
 
     def test_duplicate_registration_message(self) -> None:
@@ -274,8 +274,8 @@ class MidtermAPIRegressionTests(TestCase):
     def test_model_relationships_and_strings(self) -> None:
         registration = self.register(self.student).data
         self.assertEqual(str(self.event), self.event.title)
-        self.assertEqual(registration["event"], self.event.pk)
-        self.assertEqual(self.client.get(self.detail).data["organizer"], self.owner.pk)
+        self.assertEqual(registration["event"]["id"], self.event.pk)
+        self.assertEqual(self.client.get(self.detail).data["organizer"]["id"], self.owner.pk)
 
     def test_logged_in_home_navbar_integration(self) -> None:
         response = self.client.get(reverse("events_api:api-root"))

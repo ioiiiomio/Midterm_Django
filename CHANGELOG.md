@@ -2,9 +2,13 @@
 
 ## Unreleased - Final, Sprint 3
 ### Fixed
+- events: free seats in the event detail could be up to 60 s old (Redis key `events:spots:<id>`); they are counted in the query now and the key is gone (E3-03)
+- seed_demo: a tutor was waiting for the full event, so cancelling a seat promoted nobody; now it's a student (`demo.student4@example.com`), and a re-run puts the full event and its waitlist back (E3-04)
 - library: the answer to `POST /resources/<id>/bookmark/` showed the resource as it was before the bookmark (`is_bookmarked: false`, old count); it is read again after saving (E3-07)
 
 ### Changed
+- events (E3-03): `organizer` and `club` are nested objects instead of ids, as are `event` and `student` in registrations and waitlist entries; bodies still send ids. `available_spots` comes from an annotation; new `registrations_count` everywhere, `waitlist_count` and `is_registered` in the detail
+- abstracts: `count_related()` in `querysets.py`, the subquery count shared by users and events
 - users (E3-01): `GET /users/<id>/`, `GET/PATCH /users/me/` and `set-language` also return the nested `student_profile` and `clubs_count`, `registrations_count`, `unread_notifications`, all from one annotated query plus one `Prefetch`
 - users (E3-01): student profiles nest `user` (`{id, full_name, email}`) instead of the id; `user_email` removed. Writes still send `user` as an id
 - seed_demo (E3-02): notifications of every kind, read and unread; a re-run puts `read_at` back
@@ -12,6 +16,8 @@
 - library views (E3-07): `bookmarks_count` annotated with one `Count` (soft-deleted bookmarks don't count) next to the `Exists` for `is_bookmarked`; the bookmark list loads its resources with one annotated `Prefetch`
 
 ### Added
+- events (E3-04): no `Any` left; the `apps/events/**` line is gone from `ruff.toml`, so `ANN401` is on for the whole project
+- events tests (E3-03): query budgets (1 row vs 21) for every list and detail, nested fields, counts, `is_registered` per user
 - users (E3-02): no `Any` left; the `apps/users/**` line is gone from `ruff.toml`
 - users tests (E3-01): query budgets (1 row vs 21) for every list and detail, nested profile, counts
 - library: `bookmarks_count` on resources, `?ordering=-bookmarks_count`
@@ -20,6 +26,7 @@
 
 ## Unreleased - Final, Sprint 2
 ### Changed
+- events serializers (E2-02): `EventSerializer` split into list / detail / create / update; `EventViewSet` is off `PENDING_SPLIT`. Swagger shows no body for `register`, `cancel_registration`, `join_waitlist` and `check_in`
 - users serializers (E2-01): `AdminUserSerializer`, `MeSerializer` and `StudentProfileSerializer` split into list / detail / create / update; `PATCH /me/` has its own `MeUpdateSerializer`. `UserViewSet` and `StudentProfileViewSet` are off `PENDING_SPLIT`
 - users: `?unread=false` on notifications now returns only read ones (it used to be ignored)
 - library serializers (E2-04): `ResourceSerializer` split into `ResourceListSerializer` (short row), `ResourceDetailSerializer` (every field, also the answer to upload and edit), `ResourceCreateSerializer` (multipart upload, file checked by `validators.py`) and `ResourceUpdateSerializer` (file optional, a new file is checked again); `SubjectSerializer` split into list / detail / write. `ResourceViewSet` and `SubjectViewSet` are off `PENDING_SPLIT`
@@ -27,6 +34,7 @@
 - library: `PUT` on a resource no longer needs the file again
 
 ### Added
+- events filters (E2-02): `EventFilterSet` (`date`, `date_from`, `date_to`, `category`, `organizer`, `club`, `has_spots`) for the list, `upcoming` and `organized`, `RegistrationFilterSet` (`event`, `attended`), `WaitlistFilterSet` (`event`); search and ordering; labels in `en`, `ru`, `kk`
 - users filters (E2-01): `UserFilterSet` (role, language, verified, active, `joined_from` / `joined_to`), `StudentProfileFilterSet`, `NotificationFilterSet` (`kind`, `unread`); search and ordering on notifications; labels in `en`, `ru`, `kk`
 - library filters (E2-04): `ResourceFilterSet` (`q`, `subject`, `type`, `uploader`, `uploaded_from`, `uploaded_to`, plus `created_after` / `created_before`), `BookmarkFilterSet` (`subject`, `type`), `SubjectFilterSet` (`q`); `?ordering=` by `download_count`, `created_at`, `title`; `my-uploads` takes the same filters; a filtered subject list skips the cache
 - library tests: list / detail / write shapes, each filter, bad filter values are a 400, ordering, bookmark and subject filters

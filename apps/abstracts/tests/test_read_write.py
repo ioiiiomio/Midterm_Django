@@ -81,7 +81,6 @@ class ReadWriteSerializerMixinTests(TestCase):
 # The test fails both when a new ViewSet shares a serializer and when one in this
 # list has been split but not removed from it.
 PENDING_SPLIT = {
-    "EventViewSet",
     "BookingViewSet",
 }
 

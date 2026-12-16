@@ -299,3 +299,24 @@ msgstr "Место в очереди. Свободное место первым
 
 msgid "The event is on again."
 msgstr "Мероприятие снова состоится."
+
+msgid "On this day (YYYY-MM-DD)"
+msgstr "В этот день (ГГГГ-ММ-ДД)"
+
+msgid "On this day or later (YYYY-MM-DD)"
+msgstr "Не раньше этого дня (ГГГГ-ММ-ДД)"
+
+msgid "On this day or earlier (YYYY-MM-DD)"
+msgstr "Не позже этого дня (ГГГГ-ММ-ДД)"
+
+msgid "Organizer ID"
+msgstr "ID организатора"
+
+msgid "Club ID"
+msgstr "ID клуба"
+
+msgid "Event ID"
+msgstr "ID мероприятия"
+
+msgid "true: only events with free seats, false: only full ones"
+msgstr "true: только со свободными местами, false: только заполненные"
