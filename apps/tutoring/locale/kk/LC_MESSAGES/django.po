@@ -111,3 +111,132 @@ msgstr "Сабақ туралы пікір қалдырыңыз"
 
 msgid "Hello, %(name)s!\n\nYour tutoring session \"%(title)s\" has ended. Please leave a review."
 msgstr "Сәлеметсіз бе, %(name)s!\n\n«%(title)s» сабағы аяқталды. Пікір қалдыруыңызды сұраймыз."
+
+msgid "The unique display name of this subject."
+msgstr "Пәннің бірегей көрсетілетін атауы."
+
+msgid "A short description of the subject."
+msgstr "Пәннің қысқаша сипаттамасы."
+
+msgid "The account that owns this tutor profile."
+msgstr "Осы репетитор профилінің иесі болып табылатын аккаунт."
+
+msgid "A short introduction shown in tutor search."
+msgstr "Репетиторларды іздеуде көрсетілетін қысқаша таныстыру."
+
+msgid "Details about the tutor and their teaching style."
+msgstr "Репетитор және оның оқыту әдісі туралы мәлімет."
+
+msgid "Subjects this tutor can teach."
+msgstr "Осы репетитор оқыта алатын пәндер."
+
+msgid "Hourly tutoring rate in the project's currency."
+msgstr "Жоба валютасындағы сабақтың сағаттық бағасы."
+
+msgid "Whole years of tutoring or teaching experience."
+msgstr "Репетиторлық немесе оқытушылық тәжірибе, толық жылмен."
+
+msgid "Whether students can find and book this tutor."
+msgstr "Студенттер бұл репетиторды тауып, сабаққа жазыла ала ма."
+
+msgid "Tutor who hosts this session."
+msgstr "Осы сабақты өткізетін репетитор."
+
+msgid "Subject covered by the session."
+msgstr "Сабақта оқытылатын пән."
+
+msgid "A concise title for the session."
+msgstr "Сабақтың қысқаша атауы."
+
+msgid "Topics and preparation details for students."
+msgstr "Студенттерге арналған тақырыптар мен дайындық мәліметтері."
+
+msgid "Session start time, including timezone."
+msgstr "Уақыт белдеуін қоса алғандағы сабақтың басталу уақыты."
+
+msgid "Session end time, later than the start time."
+msgstr "Басталу уақытынан кейінгі сабақтың аяқталу уақыты."
+
+msgid "Room or online meeting location."
+msgstr "Аудитория немесе онлайн-кездесу орны."
+
+msgid "Private meeting link shown only to the tutor and confirmed students."
+msgstr "Тек репетитор мен жазылуы расталған студенттерге көрсетілетін жеке сілтеме."
+
+msgid "Maximum number of confirmed student bookings."
+msgstr "Расталған студент жазылымдарының ең көп саны."
+
+msgid "Whether the session has been cancelled."
+msgstr "Сабақтың тоқтатылғанын көрсетеді."
+
+msgid "Internal timestamp used to avoid sending the reminder twice."
+msgstr "Еске салуды қайталап жібермеуге арналған қызметтік уақыт белгісі."
+
+msgid "Student who reserved a place."
+msgstr "Орынға жазылған студент."
+
+msgid "Tutoring session being booked."
+msgstr "Жазылып жатқан репетитор сабағы."
+
+msgid "Current state of the booking."
+msgstr "Жазылымның ағымдағы күйі."
+
+msgid "Internal timestamp used to avoid duplicate review requests."
+msgstr "Пікірді қайталап сұрамауға арналған қызметтік уақыт белгісі."
+
+msgid "Confirmed, completed booking being reviewed."
+msgstr "Пікір қалдырылатын расталған аяқталған жазылым."
+
+msgid "Whole-number rating from 1 to 5."
+msgstr "1 мен 5 арасындағы бүтін санмен берілген баға."
+
+msgid "Optional feedback for the tutor."
+msgstr "Репетиторға арналған қосымша пікір."
+
+msgid "tutoring subject"
+msgstr "репетиторлық пән"
+
+msgid "tutoring subjects"
+msgstr "репетиторлық пәндер"
+
+msgid "tutor profile"
+msgstr "репетитор профилі"
+
+msgid "tutor profiles"
+msgstr "репетитор профильдері"
+
+msgid "tutoring session"
+msgstr "репетитор сабағы"
+
+msgid "tutoring sessions"
+msgstr "репетитор сабақтары"
+
+msgid "tutoring booking"
+msgstr "сабаққа жазылу"
+
+msgid "tutoring bookings"
+msgstr "сабақтарға жазылулар"
+
+msgid "tutoring review"
+msgstr "сабақ туралы пікір"
+
+msgid "tutoring reviews"
+msgstr "сабақтар туралы пікірлер"
+
+msgid "Record dates"
+msgstr "Жазба күндері"
+
+msgid "Tutoring details"
+msgstr "Репетиторлық мәліметтер"
+
+msgid "Schedule and access"
+msgstr "Кесте және қолжетімділік"
+
+msgid "System fields"
+msgstr "Жүйелік өрістер"
+
+msgid "Cancel selected future sessions"
+msgstr "Таңдалған болашақ сабақтардан бас тарту"
+
+msgid "Cancelled %(count)d future sessions."
+msgstr "%(count)d болашақ сабақ тоқтатылды."

@@ -78,19 +78,15 @@ class ReadWriteSerializerMixinTests(TestCase):
 
 
 # ViewSets that still use one serializer for GET and POST/PUT/PATCH.
-# Epic 2 removes them one by one (E2-01 users, E2-02 events, E2-03 clubs,
-# E2-04 library, E2-05 tutoring). The test fails both when a new ViewSet shares
-# a serializer and when one in this list has been split but not removed from it.
+# The test fails both when a new ViewSet shares a serializer and when one in this
+# list has been split but not removed from it.
 PENDING_SPLIT = {
     "UserViewSet",
     "StudentProfileViewSet",
     "EventViewSet",
     "ResourceViewSet",
     "SubjectViewSet",
-    "TutorProfileViewSet",
-    "TutoringSessionViewSet",
     "BookingViewSet",
-    "ReviewViewSet",
 }
 
 READ_FOR_WRITE = {"create": "list", "update": "retrieve", "partial_update": "retrieve"}
