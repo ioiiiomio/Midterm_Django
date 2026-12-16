@@ -1,5 +1,3 @@
-from typing import Any
-
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.utils.translation import gettext_lazy as _
@@ -26,7 +24,7 @@ def check_password_rules(password: str, user: User | None, field: str) -> None:
         raise serializers.ValidationError({field: list(error.messages)}) from error
 
 
-def check_new_password(attrs: dict[str, Any], user: User | None) -> None:
+def check_new_password(attrs: dict[str, object], user: User | None) -> None:
 
     if attrs["new_password"] != attrs.pop("new_password_confirm"):
         raise serializers.ValidationError(
@@ -36,15 +34,16 @@ def check_new_password(attrs: dict[str, Any], user: User | None) -> None:
 
 
 class PasswordField(serializers.CharField):
-    def __init__(self, **kwargs: Any) -> None:
+    def __init__(self, **kwargs: object) -> None:
         kwargs.setdefault("write_only", True)
         kwargs.setdefault("trim_whitespace", False)
         kwargs.setdefault("style", {"input_type": "password"})
         super().__init__(**kwargs)
 
 
-# users
+# users: read
 class UserSerializer(serializers.ModelSerializer):
+    """The account itself, without counts. Answer of register and login."""
 
     full_name = serializers.CharField(read_only=True)
     role_display = serializers.CharField(source="get_role_display", read_only=True)
@@ -66,23 +65,83 @@ class UserSerializer(serializers.ModelSerializer):
         read_only_fields = fields
 
 
-class MeSerializer(UserSerializer):
+class UserShortSerializer(serializers.ModelSerializer):
+    """A user nested inside another object."""
+
+    class Meta:
+        model = User
+        fields = ("id", "full_name", "email")
+        read_only_fields = fields
+
+
+class NestedStudentProfileSerializer(serializers.ModelSerializer):
+    """Student profile inside its user, so no `user` field here."""
+
+    class Meta:
+        model = StudentProfile
+        fields = ("id", "student_id", "faculty", "year_of_study")
+        read_only_fields = fields
+
+
+class UserListSerializer(UserSerializer):
+    """Row of the admin user list."""
 
     class Meta(UserSerializer.Meta):
-        read_only_fields = tuple(
-            field
-            for field in UserSerializer.Meta.fields
-            if field not in ("first_name", "last_name", "preferred_language")
+        fields = (*UserSerializer.Meta.fields, "is_active")
+        read_only_fields = fields
+
+
+class UserDetailSerializer(UserListSerializer):
+    """One user: GET /<id>/ and /me/, and the answer to every write on a user.
+
+    The profile is prefetched and the counts are annotated in
+    UserViewSet.get_queryset(), so nothing here runs a query of its own.
+    """
+
+    # null for tutors, admins and students who haven't filled it in yet
+    student_profile = NestedStudentProfileSerializer(read_only=True, allow_null=True)
+    clubs_count = serializers.IntegerField(read_only=True)
+    registrations_count = serializers.IntegerField(read_only=True)
+    unread_notifications = serializers.IntegerField(read_only=True)
+
+    class Meta(UserListSerializer.Meta):
+        fields = (
+            *UserListSerializer.Meta.fields,
+            "updated_at",
+            "student_profile",
+            "clubs_count",
+            "registrations_count",
+            "unread_notifications",
         )
+        read_only_fields = fields
 
 
-class AdminUserSerializer(UserSerializer):
+# users: write
+class MeUpdateSerializer(serializers.ModelSerializer):
+    """Body of PATCH /me/. Email and role are not here, so they can't be changed."""
 
-    password = PasswordField(required=False)
+    class Meta:
+        model = User
+        fields = ("first_name", "last_name", "preferred_language")
 
-    class Meta(UserSerializer.Meta):
-        fields = (*UserSerializer.Meta.fields, "is_active", "password")
-        read_only_fields = ("id", "full_name", "role_display", "created_at")
+
+class AdminUserCreateSerializer(serializers.ModelSerializer):
+    """Body of POST /users/ (admins only)."""
+
+    password = PasswordField()
+
+    class Meta:
+        model = User
+        fields = (
+            "email",
+            "first_name",
+            "last_name",
+            "role",
+            "preferred_language",
+            "is_email_verified",
+            "is_active",
+            "password",
+        )
 
     def validate_email(self, value: str) -> str:
         email = value.lower()
@@ -93,18 +152,22 @@ class AdminUserSerializer(UserSerializer):
             raise serializers.ValidationError(_("A user with this email already exists."))
         return email
 
-    def validate(self, attrs: dict[str, Any]) -> dict[str, Any]:
-        if self.instance is None and not attrs.get("password"):
-            raise serializers.ValidationError({"password": _("This field is required.")})
-        if attrs.get("password"):
+    def validate(self, attrs: dict[str, object]) -> dict[str, object]:
+        if "password" in attrs:
             check_password_rules(attrs["password"], self.instance, "password")
         return attrs
 
-    def create(self, validated_data: dict[str, Any]) -> User:
+    def create(self, validated_data: dict[str, object]) -> User:
         password = validated_data.pop("password")
         return User.objects.create_user(password=password, **validated_data)
 
-    def update(self, instance: User, validated_data: dict[str, Any]) -> User:
+
+class AdminUserUpdateSerializer(AdminUserCreateSerializer):
+    """Body of PUT / PATCH /users/<id>/ (admins only). No password = keep the old one."""
+
+    password = PasswordField(required=False)
+
+    def update(self, instance: User, validated_data: dict[str, object]) -> User:
         password = validated_data.pop("password", None)
         user = super().update(instance, validated_data)
         if password:
@@ -115,10 +178,10 @@ class AdminUserSerializer(UserSerializer):
 
 class LanguageField(serializers.ChoiceField):
 
-    def __init__(self, **kwargs: Any) -> None:
+    def __init__(self, **kwargs: object) -> None:
         super().__init__(choices=User.Language.choices, **kwargs)
 
-    def to_internal_value(self, data: Any) -> str:
+    def to_internal_value(self, data: object) -> str:
         if isinstance(data, str):
             data = LANGUAGE_ALIASES.get(data.strip().lower(), data.strip().lower())
         return super().to_internal_value(data)
@@ -138,7 +201,7 @@ class ChangePasswordSerializer(serializers.Serializer):
             raise serializers.ValidationError(_("The current password is wrong."))
         return value
 
-    def validate(self, attrs: dict[str, Any]) -> dict[str, Any]:
+    def validate(self, attrs: dict[str, object]) -> dict[str, object]:
         check_new_password(attrs, self.context["request"].user)
         return attrs
 
@@ -183,7 +246,7 @@ class RegisterSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError(_("A user with this email already exists."))
         return email
 
-    def validate(self, attrs: dict[str, Any]) -> dict[str, Any]:
+    def validate(self, attrs: dict[str, object]) -> dict[str, object]:
         if attrs["password"] != attrs.pop("password_confirm"):
             raise serializers.ValidationError(
                 {"password_confirm": _("The two passwords do not match.")}
@@ -192,14 +255,14 @@ class RegisterSerializer(serializers.ModelSerializer):
         validate_password(attrs["password"], user=candidate)
         return attrs
 
-    def create(self, validated_data: dict[str, Any]) -> User:
+    def create(self, validated_data: dict[str, object]) -> User:
         password = validated_data.pop("password")
         return User.objects.create_user(password=password, **validated_data)
 
 
 class LoginSerializer(TokenObtainPairSerializer):
 
-    def validate(self, attrs: dict[str, Any]) -> dict[str, Any]:
+    def validate(self, attrs: dict[str, object]) -> dict[str, object]:
         data = super().validate(attrs)
         if not (self.user.is_email_verified or self.user.is_superuser):
             raise PermissionDenied(
@@ -238,7 +301,7 @@ class PasswordResetConfirmSerializer(serializers.Serializer):
     new_password = PasswordField()
     new_password_confirm = PasswordField()
 
-    def validate(self, attrs: dict[str, Any]) -> dict[str, Any]:
+    def validate(self, attrs: dict[str, object]) -> dict[str, object]:
         check_new_password(attrs, user=None)
         return attrs
 
@@ -260,15 +323,41 @@ class DetailSerializer(serializers.Serializer):
 
     detail = serializers.CharField()
 
-# student profiles
-class StudentProfileSerializer(serializers.ModelSerializer):
 
-    user = serializers.PrimaryKeyRelatedField(
-        queryset=User.objects.active().filter(role=User.Role.STUDENT),
-        required=False,
-        help_text=_("Admins only. A student always gets their own profile."),
-    )
-    user_email = serializers.EmailField(source="user.email", read_only=True)
+# student profiles: read
+class StudentProfileListSerializer(serializers.ModelSerializer):
+    """Row of the profile list. `user` comes with the same query (select_related)."""
+
+    user = UserShortSerializer(read_only=True)
+
+    class Meta:
+        model = StudentProfile
+        fields = ("id", "user", "student_id", "faculty", "year_of_study")
+        read_only_fields = fields
+
+
+class StudentProfileDetailSerializer(StudentProfileListSerializer):
+    """One profile, also the answer to create and update."""
+
+    class Meta(StudentProfileListSerializer.Meta):
+        fields = (*StudentProfileListSerializer.Meta.fields, "created_at", "updated_at")
+        read_only_fields = fields
+
+
+# student profiles: write
+def check_student_id_is_free(student_id: str, own_profile: StudentProfile | None) -> None:
+    """Deleted profiles count too: the column is unique in the database."""
+    taken = StudentProfile.objects.filter(student_id=student_id)
+    if own_profile is not None:
+        taken = taken.exclude(pk=own_profile.pk)
+    if taken.exists():
+        raise serializers.ValidationError(
+            {"student_id": _("A profile with this student ID already exists.")}
+        )
+
+
+class StudentProfileUpdateSerializer(serializers.ModelSerializer):
+    """Body of PUT / PATCH. No `user`: a profile can't be moved to someone else."""
 
     # declared here, so the model's validator has to be passed by hand
     student_id = serializers.CharField(
@@ -277,53 +366,45 @@ class StudentProfileSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = StudentProfile
-        fields = (
-            "id",
-            "user",
-            "user_email",
-            "student_id",
-            "faculty",
-            "year_of_study",
-            "created_at",
-            "updated_at",
-        )
-        read_only_fields = ("id", "user_email", "created_at", "updated_at")
+        fields = ("student_id", "faculty", "year_of_study")
 
-    def validate(self, attrs: dict[str, Any]) -> dict[str, Any]:
-        request = self.context["request"]
-        old_profile = None
-        if self.instance is not None:
-            attrs.pop("user", None)
-        else:
-            if not is_admin(request.user):
-                attrs["user"] = request.user
-            user = attrs.get("user")
-            if user is None:
-                raise serializers.ValidationError({"user": _("This field is required.")})
-            if user.role != User.Role.STUDENT:
-                raise serializers.ValidationError(
-                    {"user": _("Only users with the student role can have a student profile.")}
-                )
-            if StudentProfile.objects.active().filter(user=user).exists():
-                raise serializers.ValidationError(
-                    {"user": _("This student already has a profile.")}
-                )
-            old_profile = StudentProfile.objects.deleted().filter(user=user).first()
-
-        student_id = attrs.get("student_id")
-        if student_id is not None:
-            taken = StudentProfile.objects.filter(student_id=student_id)
-            for own in (self.instance, old_profile):
-                if own is not None:
-                    taken = taken.exclude(pk=own.pk)
-            if taken.exists():
-                raise serializers.ValidationError(
-                    {"student_id": _("A profile with this student ID already exists.")}
-                )
-        self._old_profile = old_profile
+    def validate(self, attrs: dict[str, object]) -> dict[str, object]:
+        if "student_id" in attrs:
+            check_student_id_is_free(attrs["student_id"], self.instance)
         return attrs
 
-    def create(self, validated_data: dict[str, Any]) -> StudentProfile:
+
+class StudentProfileCreateSerializer(StudentProfileUpdateSerializer):
+    """Body of POST. Creating again after a delete brings the old row back."""
+
+    user = serializers.PrimaryKeyRelatedField(
+        queryset=User.objects.active().filter(role=User.Role.STUDENT),
+        required=False,
+        help_text=_("Admins only. A student always gets their own profile."),
+    )
+
+    class Meta(StudentProfileUpdateSerializer.Meta):
+        fields = ("user", *StudentProfileUpdateSerializer.Meta.fields)
+
+    def validate(self, attrs: dict[str, object]) -> dict[str, object]:
+        author = self.context["request"].user
+        if not is_admin(author):
+            attrs["user"] = author
+        user = attrs.get("user")
+        if user is None:
+            raise serializers.ValidationError({"user": _("This field is required.")})
+        if user.role != User.Role.STUDENT:
+            raise serializers.ValidationError(
+                {"user": _("Only users with the student role can have a student profile.")}
+            )
+        if StudentProfile.objects.active().filter(user=user).exists():
+            raise serializers.ValidationError({"user": _("This student already has a profile.")})
+
+        self._old_profile = StudentProfile.objects.deleted().filter(user=user).first()
+        check_student_id_is_free(attrs["student_id"], self._old_profile)
+        return attrs
+
+    def create(self, validated_data: dict[str, object]) -> StudentProfile:
 
         old = self._old_profile
         if old is None:
@@ -334,8 +415,11 @@ class StudentProfileSerializer(serializers.ModelSerializer):
         old.save()
         return old
 
+
 # notifications
 class NotificationSerializer(serializers.ModelSerializer):
+    """Read only: notifications are created by notify(), never through the API."""
+
     kind_display = serializers.CharField(source="get_kind_display", read_only=True)
     is_read = serializers.BooleanField(read_only=True)
 

@@ -84,6 +84,14 @@ class SeedDemoTests(TestCase):
         self.assertTrue(any(event.has_started for event in Event.objects.all()))
         self.assertTrue(Membership.objects.filter(status=Membership.Status.PENDING).exists())
 
+    def test_notifications_of_every_kind_read_and_unread(self) -> None:
+        self.seed()
+        kinds = set(Notification.objects.values_list("kind", flat=True))
+        self.assertEqual(kinds, set(Notification.Kind.values))
+        own = Notification.objects.filter(user__email="demo.student@example.com")
+        self.assertTrue(own.filter(read_at__isnull=True).exists())
+        self.assertTrue(own.filter(read_at__isnull=False).exists())
+
     def test_second_run_changes_nothing(self) -> None:
         self.seed()
         first = self.counts()

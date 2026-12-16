@@ -139,19 +139,22 @@ class Command(BaseCommand):
     @staticmethod
     def _notifications(users: dict[str, User]) -> None:
         # in-app only: notify() would also send emails
-        system, clubs = Notification.Kind.SYSTEM, Notification.Kind.CLUBS
-        events, library = Notification.Kind.EVENTS, Notification.Kind.LIBRARY
+        kinds = Notification.Kind
+        now = timezone.now()
+        # One notification per kind, read and unread, so ?kind= and ?unread= both have
+        # something to show. A re-run puts read_at back to what it is here.
         notices = (
-            ("student", system, "Welcome to CampusHub", "Your email is confirmed."),
-            ("student", clubs, "New join request", "Timur asked to join Chess Club."),
-            ("student2", events, "Event reminder", "Chess night starts tomorrow."),
-            ("student3", library, "New material", "New notes in Algebra and Calculus."),
+            ("student", kinds.SYSTEM, "Welcome to CampusHub", "Your email is confirmed.", now),
+            ("student", kinds.CLUBS, "New join request", "Timur asked to join Chess Club.", None),
+            ("student", kinds.TUTORING, "Booking confirmed", "Your seat is reserved.", None),
+            ("student2", kinds.EVENTS, "Event reminder", "Chess night starts tomorrow.", None),
+            ("student3", kinds.LIBRARY, "New material", "New notes in Algebra and Calculus.", None),
         )
-        for key, kind, title, body in notices:
+        for key, kind, title, body, read_at in notices:
             Notification.objects.update_or_create(
                 user=users[key],
                 title=title,
-                defaults={"kind": kind, "body": body, "deleted_at": None},
+                defaults={"kind": kind, "body": body, "read_at": read_at, "deleted_at": None},
             )
 
     # ---- clubs ----------------------------------------------------------------

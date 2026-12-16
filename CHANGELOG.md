@@ -5,21 +5,29 @@
 - library: the answer to `POST /resources/<id>/bookmark/` showed the resource as it was before the bookmark (`is_bookmarked: false`, old count); it is read again after saving (E3-07)
 
 ### Changed
+- users (E3-01): `GET /users/<id>/`, `GET/PATCH /users/me/` and `set-language` also return the nested `student_profile` and `clubs_count`, `registrations_count`, `unread_notifications`, all from one annotated query plus one `Prefetch`
+- users (E3-01): student profiles nest `user` (`{id, full_name, email}`) instead of the id; `user_email` removed. Writes still send `user` as an id
+- seed_demo (E3-02): notifications of every kind, read and unread; a re-run puts `read_at` back
 - library serializers (E3-07): `subject` and `uploader` are nested objects (`{id, name}` and `{id, full_name, role}`, no email) instead of ids; `subject_name` / `uploader_name` removed. Uploads still send `subject` as an id
 - library views (E3-07): `bookmarks_count` annotated with one `Count` (soft-deleted bookmarks don't count) next to the `Exists` for `is_bookmarked`; the bookmark list loads its resources with one annotated `Prefetch`
 
 ### Added
+- users (E3-02): no `Any` left; the `apps/users/**` line is gone from `ruff.toml`
+- users tests (E3-01): query budgets (1 row vs 21) for every list and detail, nested profile, counts
 - library: `bookmarks_count` on resources, `?ordering=-bookmarks_count`
 - library (E3-08): no `Any` left (`*args` / `**kwargs` and cached rows typed as `object`); the `apps/library/**` line is gone from `ruff.toml`, so `ANN401` checks library like the rest of the project. Already in place from earlier sprints and checked again: `viewsets.py` merged into `views.py`, the `en` catalog, the library block of `seed_demo` (resources with real files and bookmarks)
 - library tests (E3-07): query budgets (1 row vs 21) for the resource list (also filtered and ordered), `my-uploads`, detail with many bookmarks, bookmark list and subject list; nested fields, counts, per-user `is_bookmarked`
 
 ## Unreleased - Final, Sprint 2
 ### Changed
+- users serializers (E2-01): `AdminUserSerializer`, `MeSerializer` and `StudentProfileSerializer` split into list / detail / create / update; `PATCH /me/` has its own `MeUpdateSerializer`. `UserViewSet` and `StudentProfileViewSet` are off `PENDING_SPLIT`
+- users: `?unread=false` on notifications now returns only read ones (it used to be ignored)
 - library serializers (E2-04): `ResourceSerializer` split into `ResourceListSerializer` (short row), `ResourceDetailSerializer` (every field, also the answer to upload and edit), `ResourceCreateSerializer` (multipart upload, file checked by `validators.py`) and `ResourceUpdateSerializer` (file optional, a new file is checked again); `SubjectSerializer` split into list / detail / write. `ResourceViewSet` and `SubjectViewSet` are off `PENDING_SPLIT`
 - library views (E2-04): the hand-written `?q=` / `?subject=` / `?type=` parsing replaced by `ResourceFilterSet`; the bookmark list nests the short resource row
 - library: `PUT` on a resource no longer needs the file again
 
 ### Added
+- users filters (E2-01): `UserFilterSet` (role, language, verified, active, `joined_from` / `joined_to`), `StudentProfileFilterSet`, `NotificationFilterSet` (`kind`, `unread`); search and ordering on notifications; labels in `en`, `ru`, `kk`
 - library filters (E2-04): `ResourceFilterSet` (`q`, `subject`, `type`, `uploader`, `uploaded_from`, `uploaded_to`, plus `created_after` / `created_before`), `BookmarkFilterSet` (`subject`, `type`), `SubjectFilterSet` (`q`); `?ordering=` by `download_count`, `created_at`, `title`; `my-uploads` takes the same filters; a filtered subject list skips the cache
 - library tests: list / detail / write shapes, each filter, bad filter values are a 400, ordering, bookmark and subject filters
 - library translations: filter labels in `en`, `ru`, `kk`

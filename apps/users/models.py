@@ -1,5 +1,3 @@
-from typing import Any
-
 from django.contrib.auth.models import (
     AbstractBaseUser,
     BaseUserManager,
@@ -53,7 +51,7 @@ class UserManager(BaseUserManager.from_queryset(UserQuerySet)):
         self,
         email: str,
         password: str | None,
-        **kwargs: Any,
+        **kwargs: object,
     ) -> "User":
         """Validate email and build (not save) a user instance."""
         if not email:
@@ -73,7 +71,7 @@ class UserManager(BaseUserManager.from_queryset(UserQuerySet)):
         self,
         email: str,
         password: str | None = None,
-        **kwargs: Any,
+        **kwargs: object,
     ) -> "User":
         """Create a regular user."""
         new_user: User = self.__obtain_user_instance(
@@ -88,7 +86,7 @@ class UserManager(BaseUserManager.from_queryset(UserQuerySet)):
         self,
         email: str,
         password: str,
-        **kwargs: Any,
+        **kwargs: object,
     ) -> "User":
         """Create superuser. Used by manage.py createsuperuser."""
         new_user: User = self.__obtain_user_instance(

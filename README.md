@@ -184,13 +184,25 @@ Base URL `/api/v1/users/`.
 | `POST auth/logout/` | anyone | - | blacklists the refresh token and the Bearer access token in Redis |
 | `POST auth/password-reset-request/` | anyone | ip 3/m | emails a one-time token (15 min) |
 | `POST auth/password-reset-confirm/` | anyone | ip 5/m | token + new password twice |
-| `GET/PATCH me/` | logged in | - | own profile; email and role read-only |
+| `GET/PATCH me/` | logged in | - | own account with the nested profile and counts; PATCH changes the name and language only |
 | `POST set-language/` | logged in | - | `en` / `ru` / `kk`; clears the Redis language key |
 | `POST change-password/` | logged in | user 5/m | old password required |
 | `POST deactivate/` | logged in | user 5/m | closes own account (password to confirm) |
-| `GET/POST/PUT/PATCH/DELETE /` , `/<id>/` | admin | - | all users; DELETE = soft delete + deactivate |
-| `student-profiles/` | student: own, admin: all | - | CRUD |
-| `notifications/` | owner | - | list (`?unread=true`), retrieve, delete; `mark-read`, `mark-all-read`, `unread-count` |
+| `GET/POST/PUT/PATCH/DELETE /` , `/<id>/` | admin (`GET /<id>/`: also yourself) | - | all users; `?role=`, `?preferred_language=`, `?is_email_verified=`, `?is_active=`, `?joined_from=` / `?joined_to=` (YYYY-MM-DD); DELETE = soft delete + deactivate |
+| `student-profiles/` | student: own, admin: all | - | CRUD; `?faculty=`, `?year_of_study=` |
+| `notifications/` | owner | - | list (`?unread=true` / `false`, `?kind=events`), retrieve, delete; `mark-read`, `mark-all-read`, `unread-count` |
+
+Every list also takes `?search=`, `?ordering=`, `?created_after=` and `?created_before=` (filters: `apps/users/filters.py`).
+
+Serializers (GET and POST never share one):
+
+| Model | List | Detail (also the answer to a write) | Create | Update |
+|---|---|---|---|---|
+| User | `UserListSerializer` | `UserDetailSerializer` | `AdminUserCreateSerializer` | `AdminUserUpdateSerializer`, own account: `MeUpdateSerializer` |
+| StudentProfile | `StudentProfileListSerializer` | `StudentProfileDetailSerializer` | `StudentProfileCreateSerializer` | `StudentProfileUpdateSerializer` |
+| Notification | `NotificationSerializer` | `NotificationSerializer` | - (created by `notify()`) | - |
+
+A user's detail nests `student_profile` (`null` when there is none or it was deleted) and has `clubs_count` (approved memberships), `registrations_count` (not cancelled) and `unread_notifications`. On top of the JWT user lookup it takes 2 queries, however many clubs, events and notifications the user has: one for the user with the three counts as subqueries, one `Prefetch` for the profile. Three plain `Count()`s in one query would multiply each other's rows (2 clubs x 2 events x 3 notifications = 12 for every count). Student profiles nest `user` with `select_related`.
 
 Celery tasks (`apps/users/tasks.py`):
 
