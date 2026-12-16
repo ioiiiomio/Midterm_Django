@@ -2,6 +2,19 @@ from django.contrib import admin
 from django.db.models import Model, QuerySet
 from django.http import HttpRequest
 from django.utils.translation import gettext_lazy as _
+from unfold.admin import ModelAdmin
+
+
+class CampusModelAdmin(ModelAdmin):
+    """Base of every model admin: unfold's look with the same options in every app.
+
+    Inlines come from `unfold.admin` too (TabularInline, StackedInline).
+    """
+
+    # "leave the page?" question when a form has unsaved changes
+    warn_unsaved_form = True
+    # filters are applied with one button, not one page load per click
+    list_filter_submit = True
 
 
 class ReadOnlyInlineMixin:
@@ -31,7 +44,7 @@ class SoftDeleteAdminActions:
     Both are one UPDATE, so post_save signals don't run. If yours do something
     important on delete, save row by row instead (see apps/events/admin.py).
 
-    class BookmarkAdmin(SoftDeleteAdminActions, admin.ModelAdmin):
+    class BookmarkAdmin(SoftDeleteAdminActions, CampusModelAdmin):
         actions = ("soft_delete_selected", "restore_selected")
     """
 

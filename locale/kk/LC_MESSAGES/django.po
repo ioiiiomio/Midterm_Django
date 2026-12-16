@@ -29,3 +29,183 @@ msgstr "Орыс тілі"
 #: settings/base.py:125
 msgid "Kazakh"
 msgstr "Қазақ тілі"
+
+#: settings/admin_theme.py
+msgid "API docs"
+msgstr "API құжаттамасы"
+
+#: settings/admin_theme.py
+msgid "Groups"
+msgstr "Топтар"
+
+#: settings/admin_theme.py
+msgid "Memberships"
+msgstr "Клуб мүшеліктері"
+
+#: settings/admin_theme.py
+msgid "Subjects"
+msgstr "Пәндер"
+
+#: settings/admin_theme.py
+msgid "Tutor profiles"
+msgstr "Репетитор профильдері"
+
+#: settings/admin_theme.py
+msgid "Tutoring sessions"
+msgstr "Репетитор сабақтары"
+
+#: settings/admin_theme.py
+msgid "Bookings"
+msgstr "Сабақтарға жазылулар"
+
+#: settings/admin_theme.py
+msgid "Reviews"
+msgstr "Пікірлер"
+
+#: settings/admin_theme.py
+msgid "Administration"
+msgstr "Әкімшілендіру"
+
+#: settings/admin_theme.py
+msgid "Search apps and models..."
+msgstr "Бөлімдерден іздеу..."
+
+#: settings/admin_theme.py
+msgid "Type to search"
+msgstr "Іздеу"
+
+#: settings/admin_theme.py
+msgid "Apply Filters"
+msgstr "Сүзгілерді қолдану"
+
+#: settings/admin_theme.py
+msgid "Clear all filters"
+msgstr "Барлық сүзгілерді тазалау"
+
+#: settings/admin_theme.py
+msgid "Reset filters"
+msgstr "Сүзгілерді тазалау"
+
+#: settings/admin_theme.py
+msgid "No results found"
+msgstr "Ештеңе табылмады"
+
+#: settings/admin_theme.py
+msgid "This page yielded into no results."
+msgstr "Бұл бетте ештеңе жоқ."
+
+#: settings/admin_theme.py
+msgid "Nothing matched your search"
+msgstr "Ештеңе табылмады"
+
+#: settings/admin_theme.py
+msgid "Recent searches"
+msgstr "Соңғы іздеулер"
+
+#: settings/admin_theme.py
+msgid "Select action to run"
+msgstr "Әрекетті таңдаңыз"
+
+#: settings/admin_theme.py
+msgid "Select action"
+msgstr "Әрекетті таңдаңыз"
+
+#: settings/admin_theme.py
+msgid "Run"
+msgstr "Орындау"
+
+#: settings/admin_theme.py
+msgid "Select record"
+msgstr "Жазбаны таңдау"
+
+#: settings/admin_theme.py
+msgid "Select"
+msgstr "Таңдау"
+
+#: settings/admin_theme.py
+msgid "Navigate"
+msgstr "Өту"
+
+#: settings/admin_theme.py
+msgid "Cancel"
+msgstr "Бас тарту"
+
+#: settings/admin_theme.py
+msgid "Close"
+msgstr "Жабу"
+
+#: settings/admin_theme.py
+msgid "General"
+msgstr "Негізгі"
+
+#: settings/admin_theme.py
+msgid "Choose file to upload"
+msgstr "Файлды таңдаңыз"
+
+#: settings/admin_theme.py
+msgid "Welcome back to"
+msgstr "Қош келдіңіз:"
+
+#: settings/admin_theme.py
+msgid "Return to site"
+msgstr "Сайтқа оралу"
+
+#: settings/admin_theme.py
+msgid "View site"
+msgstr "Сайтты ашу"
+
+#: settings/admin_theme.py
+msgid "Light"
+msgstr "Жарық"
+
+#: settings/admin_theme.py
+msgid "Dark"
+msgstr "Қараңғы"
+
+#: settings/admin_theme.py
+msgid "True"
+msgstr "Иә"
+
+#: settings/admin_theme.py
+msgid "False"
+msgstr "Жоқ"
+
+#: settings/admin_theme.py
+msgid "Recent actions"
+msgstr "Соңғы әрекеттер"
+
+#: settings/admin_theme.py
+msgid "Toggle sorting"
+msgstr "Сұрыптауды өзгерту"
+
+#: settings/admin_theme.py
+msgid "Remove from sorting"
+msgstr "Сұрыптаудан алып тастау"
+
+#: settings/admin_theme.py
+msgid "Yes, I’m sure"
+msgstr "Иә, сенімдімін"
+
+#: settings/admin_theme.py
+msgid "No, take me back"
+msgstr "Жоқ, кері қайту"
+
+#: settings/admin_theme.py
+msgid "Summary"
+msgstr "Қысқаша мәлімет"
+
+#: settings/admin_theme.py
+msgid "Objects"
+msgstr "Нысандар"
+
+#: settings/admin_theme.py
+msgid "This item will be deleted."
+msgstr "Бұл жазба жойылады."
+
+#: settings/admin_theme.py
+msgid "Click to cancel"
+msgstr "Бас тарту үшін басыңыз"
+
+#: settings/admin_theme.py
+msgid "You have been successfully logged out from the administration"
+msgstr "Әкімші панелінен шықтыңыз"

@@ -2,6 +2,7 @@
 
 ## Unreleased - Final, Sprint 3
 ### Fixed
+- admin: logging in at `/admin/login/` without `?next=` opens the admin (`LOGIN_REDIRECT_URL`)
 - events: free seats in the event detail could be up to 60 s old (Redis key `events:spots:<id>`); they are counted in the query now and the key is gone (E3-03)
 - seed_demo: a tutor was waiting for the full event, so cancelling a seat promoted nobody; now it's a student (`demo.student4@example.com`), and a re-run puts the full event and its waitlist back (E3-04)
 - library: the answer to `POST /resources/<id>/bookmark/` showed the resource as it was before the bookmark (`is_bookmarked: false`, old count); it is read again after saving (E3-07)
@@ -23,6 +24,7 @@
 - library: `bookmarks_count` on resources, `?ordering=-bookmarks_count`
 - library (E3-08): no `Any` left (`*args` / `**kwargs` and cached rows typed as `object`); the `apps/library/**` line is gone from `ruff.toml`, so `ANN401` checks library like the rest of the project. Already in place from earlier sprints and checked again: `viewsets.py` merged into `views.py`, the `en` catalog, the library block of `seed_demo` (resources with real files and bookmarks)
 - users (E3-11): new notifications are published to the Redis channel `notifications:<user_id>`; `python manage.py listen_notifications --user <id or email>` prints them live
+- admin: django-unfold theme with a sidebar per app (icons, only the models the user may view), `CampusModelAdmin` as the shared base class, sidebar and unfold texts in `ru` and `kk`. New package: run `uv pip install -r requirements/dev.txt`, or `docker compose build`
 - library tests (E3-07): query budgets (1 row vs 21) for the resource list (also filtered and ordered), `my-uploads`, detail with many bookmarks, bookmark list and subject list; nested fields, counts, per-user `is_bookmarked`
 
 ## Unreleased - Final, Sprint 2

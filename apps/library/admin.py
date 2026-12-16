@@ -2,8 +2,9 @@ from django.contrib import admin
 from django.db.models import Count, Q, QuerySet
 from django.http import HttpRequest
 from django.utils.translation import gettext_lazy as _
+from unfold.admin import TabularInline
 
-from apps.abstracts.admin import SoftDeleteAdminActions
+from apps.abstracts.admin import CampusModelAdmin, SoftDeleteAdminActions
 
 from .models import Bookmark, Resource
 
@@ -11,7 +12,7 @@ from .models import Bookmark, Resource
 # Subject is shared and registered in apps/tutoring/admin.py
 
 
-class BookmarkInline(admin.TabularInline):
+class BookmarkInline(TabularInline):
     """Who saved this resource, right on the resource page."""
 
     model = Bookmark
@@ -26,7 +27,7 @@ class BookmarkInline(admin.TabularInline):
 
 
 @admin.register(Resource)
-class ResourceAdmin(SoftDeleteAdminActions, admin.ModelAdmin):
+class ResourceAdmin(SoftDeleteAdminActions, CampusModelAdmin):
     """Admin settings for resources."""
 
     list_display = (
@@ -81,7 +82,7 @@ class ResourceAdmin(SoftDeleteAdminActions, admin.ModelAdmin):
 
 
 @admin.register(Bookmark)
-class BookmarkAdmin(SoftDeleteAdminActions, admin.ModelAdmin):
+class BookmarkAdmin(SoftDeleteAdminActions, CampusModelAdmin):
     """Admin settings for bookmarks."""
 
     list_display = ("user", "resource", "created_at", "deleted_at")
