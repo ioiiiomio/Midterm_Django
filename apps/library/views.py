@@ -19,16 +19,39 @@ from apps.abstracts.viewsets import SoftDeleteModelViewSet
 from apps.tutoring.models import Subject
 
 from .cache import count_download, get_popular_ids, get_subjects
+from .filters import BookmarkFilterSet, ResourceFilterSet, SubjectFilterSet
 from .models import Bookmark, Resource
 from .permissions import CanUploadResource, IsBookmarkOwner, IsUploaderOrAdmin
-from .serializers import BookmarkSerializer, ResourceSerializer, SubjectSerializer
+from .serializers import (
+    BookmarkSerializer,
+    ResourceCreateSerializer,
+    ResourceDetailSerializer,
+    ResourceListSerializer,
+    ResourceUpdateSerializer,
+    SubjectDetailSerializer,
+    SubjectListSerializer,
+    SubjectWriteSerializer,
+)
 from .tasks import process_uploaded_file
 
 
 class ResourceViewSet(SoftDeleteModelViewSet):
     """CRUD and custom actions for library study resources."""
 
-    serializer_class = ResourceSerializer
+    # GET and POST/PUT/PATCH never share a serializer (ReadWriteSerializerMixin);
+    # upload and edit answer with the detail shape
+    serializer_classes = {
+        "list": ResourceListSerializer,
+        "retrieve": ResourceDetailSerializer,
+        "create": ResourceCreateSerializer,
+        "update": ResourceUpdateSerializer,
+        "partial_update": ResourceUpdateSerializer,
+    }
+    # my-uploads and popular are lists too
+    serializer_class = ResourceListSerializer
+    filterset_class = ResourceFilterSet
+    ordering_fields = ("created_at", "download_count", "title")
+    ordering = ("-created_at", "-id")
     permission_classes = (CanUploadResource, IsUploaderOrAdmin)
     parser_classes = (MultiPartParser, FormParser, JSONParser)
 
@@ -38,11 +61,7 @@ class ResourceViewSet(SoftDeleteModelViewSet):
         return [permission() for permission in self.permission_classes]
 
     def get_queryset(self) -> QuerySet[Resource]:
-        qs = (
-            Resource.objects.active()
-            .select_related("subject", "uploader")
-            .order_by("-created_at")
-        )
+        qs = Resource.objects.active().select_related("subject", "uploader")
         user = getattr(self.request, "user", None)
         if user and user.is_authenticated:
             qs = qs.annotate(
@@ -52,18 +71,7 @@ class ResourceViewSet(SoftDeleteModelViewSet):
                     )
                 )
             )
-
-        query = self.request.query_params.get("q", "").strip()
-        subject_id = self.request.query_params.get("subject", "").strip()
-        resource_type = self.request.query_params.get("type", "").strip()
-
-        if query:
-            qs = qs.filter(title__icontains=query)
-        if subject_id.isdigit():
-            qs = qs.filter(subject_id=int(subject_id))
-        if resource_type:
-            qs = qs.filter(resource_type=resource_type)
-
+        # filtering (?q=, ?subject=, ?type=, ...) is done by ResourceFilterSet
         return qs
 
     @rate_limit("user", "10/m")
@@ -71,28 +79,18 @@ class ResourceViewSet(SoftDeleteModelViewSet):
         """Upload a resource. 10 uploads per minute per user (files are up to 10 MB)."""
         return super().create(request, *args, **kwargs)
 
-    def perform_create(self, serializer: ResourceSerializer) -> None:
+    def perform_create(self, serializer: ResourceCreateSerializer) -> None:
         resource = serializer.save(uploader=self.request.user)
         # check the real file type in the background, after the row is saved
         transaction.on_commit(lambda: process_uploaded_file.delay(resource.pk))
 
-    def perform_update(self, serializer: ResourceSerializer) -> None:
+    def perform_update(self, serializer: ResourceUpdateSerializer) -> None:
         if "file" not in serializer.validated_data:
             serializer.save()
             return
         # a new file must be checked again, like a new upload
         resource = serializer.save(file_size=None, page_count=None)
         transaction.on_commit(lambda: process_uploaded_file.delay(resource.pk))
-
-    @extend_schema(
-        parameters=[
-            OpenApiParameter(name="q", type=str, description="Search by title"),
-            OpenApiParameter(name="subject", type=int, description="Filter by subject ID"),
-            OpenApiParameter(name="type", type=str, description="Filter by resource_type"),
-        ]
-    )
-    def list(self, request: Request, *args: Any, **kwargs: Any) -> Response:
-        return super().list(request, *args, **kwargs)
 
     @action(detail=True, methods=["get"], url_path="download")
     @rate_limit("user", "20/m")
@@ -152,7 +150,8 @@ class ResourceViewSet(SoftDeleteModelViewSet):
 
     @action(detail=False, methods=["get"], url_path="my-uploads")
     def my_uploads(self, request: Request) -> Response:
-        queryset = self.get_queryset().filter(uploader=request.user)
+        """The current user's uploads; takes the same filters as the list."""
+        queryset = self.filter_queryset(self.get_queryset().filter(uploader=request.user))
         page = self.paginate_queryset(queryset)
         if page is not None:
             serializer = self.get_serializer(page, many=True)
@@ -167,7 +166,7 @@ class ResourceViewSet(SoftDeleteModelViewSet):
             ),
         ]
     )
-    @action(detail=False, methods=["get"], url_path="popular")
+    @action(detail=False, methods=["get"], url_path="popular", filterset_class=None)
     def popular(self, request: Request) -> Response:
         """Top 10 resources. The ids come from Redis, the resources from the database."""
         subject_id = request.query_params.get("subject", "").strip()
@@ -187,6 +186,8 @@ class BookmarkViewSet(
     """List and remove the current user's bookmarked resources."""
 
     serializer_class = BookmarkSerializer
+    filterset_class = BookmarkFilterSet
+    ordering_fields = ("created_at",)
     permission_classes = (IsAuthenticated, IsBookmarkOwner)
 
     def get_queryset(self) -> QuerySet[Bookmark]:
@@ -200,7 +201,7 @@ class BookmarkViewSet(
                 resource__in=Resource.objects.active(),
             )
             .select_related("resource", "resource__subject", "resource__uploader")
-            .order_by("-created_at")
+            .order_by("-created_at", "-id")
         )
 
     def get_serializer_context(self) -> dict[str, object]:
@@ -215,7 +216,16 @@ class BookmarkViewSet(
 class SubjectViewSet(SoftDeleteModelViewSet):
     """Shared subjects: readable by all users, writable by admins only."""
 
-    serializer_class = SubjectSerializer
+    serializer_classes = {
+        "list": SubjectListSerializer,
+        "retrieve": SubjectDetailSerializer,
+        "create": SubjectWriteSerializer,
+        "update": SubjectWriteSerializer,
+        "partial_update": SubjectWriteSerializer,
+    }
+    serializer_class = SubjectListSerializer
+    filterset_class = SubjectFilterSet
+    ordering_fields = ("name", "created_at")
 
     def get_queryset(self) -> QuerySet[Subject]:
         return Subject.objects.active().order_by("name")
@@ -226,7 +236,14 @@ class SubjectViewSet(SoftDeleteModelViewSet):
         return [IsAuthenticated(), IsAdminRole()]
 
     def list(self, request: Request, *args: Any, **kwargs: Any) -> Response:
-        """Subject list from Redis (1 h). Cleared by a signal whenever a subject changes."""
+        """Subject list from Redis (1 h). Cleared by a signal whenever a subject changes.
+
+        A filtered list (?q=, ?ordering=, ...) skips the cache and asks the database.
+        """
+        filter_params = {*SubjectFilterSet.base_filters, "ordering"}
+        if filter_params & set(request.query_params):
+            return super().list(request, *args, **kwargs)
+
         subjects = get_subjects(
             lambda: list(self.get_serializer(self.get_queryset(), many=True).data)
         )

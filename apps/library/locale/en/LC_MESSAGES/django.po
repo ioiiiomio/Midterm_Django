@@ -2,28 +2,56 @@ msgid ""
 msgstr ""
 "Project-Id-Version: KBTU CampusHub\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-14 21:05+0500\n"
+"POT-Creation-Date: 2026-12-16 03:51+0500\n"
 "Language: en\n"
 "MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=ASCII\n"
+"Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: .\admin.py:72
+#: .\admin.py:59
 msgid "File"
 msgstr "File"
 
-#: .\admin.py:73
+#: .\admin.py:60
 msgid "Ownership and stats"
 msgstr "Ownership and stats"
 
-#: .\admin.py:74 .\admin.py:109
+#: .\admin.py:61 .\admin.py:96
 msgid "Dates"
 msgstr "Dates"
 
-#: .\admin.py:91
+#: .\admin.py:78
 msgid "bookmarks"
 msgstr "bookmarks"
+
+#: .\filters.py:16
+msgid "Search by title"
+msgstr "Search by title"
+
+#: .\filters.py:20 .\filters.py:52
+msgid "Subject ID"
+msgstr "Subject ID"
+
+#: .\filters.py:25 .\filters.py:57
+msgid "Resource type"
+msgstr "Resource type"
+
+#: .\filters.py:29
+msgid "Uploader ID"
+msgstr "Uploader ID"
+
+#: .\filters.py:34
+msgid "Uploaded on or after (YYYY-MM-DD)"
+msgstr "Uploaded on or after (YYYY-MM-DD)"
+
+#: .\filters.py:39
+msgid "Uploaded on or before (YYYY-MM-DD)"
+msgstr "Uploaded on or before (YYYY-MM-DD)"
+
+#: .\filters.py:71
+msgid "Search by name"
+msgstr "Search by name"
 
 #: .\models.py:27
 msgid "Textbook"
@@ -158,7 +186,7 @@ msgstr "Only the uploader or an administrator can modify this resource."
 msgid "You do not have permission to access this bookmark."
 msgstr "You do not have permission to access this bookmark."
 
-#: .\serializers.py:83
+#: .\serializers.py:129
 msgid "Selected subject does not exist."
 msgstr "Selected subject does not exist."
 
@@ -194,10 +222,10 @@ msgstr "Unsupported file type. Allowed types: %(allowed)s"
 msgid "File is too large. Maximum size is 10 MB."
 msgstr "File is too large. Maximum size is 10 MB."
 
-#: .\views.py:105
+#: .\views.py:103
 msgid "File not found."
 msgstr "File not found."
 
-#: .\views.py:147
+#: .\views.py:145
 msgid "Bookmark not found."
 msgstr "Bookmark not found."
