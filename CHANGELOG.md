@@ -1,16 +1,16 @@
 # CHANGELOG
 
-## Unreleased - Final, Tutoring rubric
+## Unreleased - Final, Sprint 3
+### Fixed
+- library: the answer to `POST /resources/<id>/bookmark/` showed the resource as it was before the bookmark (`is_bookmarked: false`, old count); it is read again after saving (E3-07)
+
 ### Changed
-- tutoring (E1-05): added translated help text, stable model ordering, indexes and database constraints; migration 0004
-- tutoring admin (E1-05): added fieldsets, soft-delete actions, a read-only booking inline, and an action to cancel future sessions
-- tutoring API (E2-05): split serializers by list/detail/create/update actions and added TutorFilterSet / SessionFilterSet with search and ordering
-- tutoring API (E3-09): nested tutor/subject/session output now uses select_related, Prefetch and aggregate annotations
-- tutoring typing (E3-10): removed `Any` annotations and the tutoring ANN401 exception
-- tutoring docs (E4-09): updated README and local defense/demo walkthrough; external Actarum and recording tasks remain out of scope
+- library serializers (E3-07): `subject` and `uploader` are nested objects (`{id, name}` and `{id, full_name, role}`, no email) instead of ids; `subject_name` / `uploader_name` removed. Uploads still send `subject` as an id
+- library views (E3-07): `bookmarks_count` annotated with one `Count` (soft-deleted bookmarks don't count) next to the `Exists` for `is_bookmarked`; the bookmark list loads its resources with one annotated `Prefetch`
 
 ### Added
-- tutoring: tests for filter behavior, nested response shapes, model metadata, and constant list/detail query budgets
+- library: `bookmarks_count` on resources, `?ordering=-bookmarks_count`
+- library tests (E3-07): query budgets (1 row vs 21) for the resource list (also filtered and ordered), `my-uploads`, detail with many bookmarks, bookmark list and subject list; nested fields, counts, per-user `is_bookmarked`
 
 ## Unreleased - Final, Sprint 2
 ### Changed

@@ -76,7 +76,7 @@ class UploadTests(LibraryAPITestCase):
         self.client.force_authenticate(user=self.tutor)
         response = self.client.post(reverse(LIST_URL), self.upload_payload(), format="multipart")
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
-        self.assertEqual(response.data["uploader"], self.tutor.pk)
+        self.assertEqual(response.data["uploader"]["id"], self.tutor.pk)
         self.assertNotIn("file", response.data)  # no public file link
 
     def test_admin_can_upload(self) -> None:
