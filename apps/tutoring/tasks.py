@@ -1,6 +1,5 @@
 from datetime import timedelta
 from smtplib import SMTPException
-from typing import Any
 
 from celery import shared_task
 from django.core.mail import send_mail
@@ -26,7 +25,7 @@ def _send_tutoring_message(
     subject_message: str,
     body_message: str,
     template_name: str,
-    context: dict[str, Any],
+    context: dict[str, str],
 ) -> None:
     with translation.override(user.preferred_language):
         subject = gettext(subject_message)
@@ -190,6 +189,7 @@ def request_reviews() -> int:
                     review__isnull=True,
                     student__in=User.objects.active().filter(is_active=True),
                 )
+                .select_for_update(of=("self",))
                 .select_related("student", "session")
                 .first()
             )

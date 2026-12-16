@@ -1,6 +1,5 @@
 from argparse import ArgumentParser
 from datetime import datetime, timedelta
-from typing import Any
 
 from django.core.management.base import BaseCommand
 from django.db import transaction
@@ -24,8 +23,8 @@ class Command(BaseCommand):
         )
 
     @transaction.atomic
-    def handle(self, *args: Any, **options: Any) -> None:
-        password = options["password"]
+    def handle(self, *args: object, **options: object) -> None:
+        password = str(options["password"])
         self._user(
             "demo.admin@example.com",
             "Demo",
