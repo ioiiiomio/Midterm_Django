@@ -132,3 +132,37 @@ class TranslatedAuthErrorsTests(RedisTestMixin, APITestCase):
         )
         self.assertEqual(response.data["detail"], "Некоторые поля заполнены неверно.")
         self.assertEqual(response.data["errors"]["email"], ["Обязательное поле."])
+
+
+class AccountSafetyTests(CeleryEagerMixin, RedisTestMixin, APITestCase):
+    login_url = reverse("users_api:auth-login")
+
+    def test_refused_login_does_not_count_as_a_login(self) -> None:
+        """Otherwise purge_unverified_users would keep the account forever."""
+        user = make_user(is_email_verified=False)
+
+        response = self.client.post(
+            self.login_url, {"email": user.email, "password": PASSWORD}, format="json"
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+        user.refresh_from_db()
+        self.assertIsNone(user.last_login)
+
+    def test_new_password_makes_old_tokens_invalid(self) -> None:
+        user = make_user()
+        tokens = self.client.post(
+            self.login_url, {"email": user.email, "password": PASSWORD}, format="json"
+        ).data
+        user.set_password("Other-Pass-2026!")
+        user.save()
+
+        # refresh still answers, but the new access token carries the old password's hash
+        refreshed = self.client.post(
+            reverse("users_api:auth-refresh"), {"refresh": tokens["refresh"]}, format="json"
+        ).data
+        for access in (tokens["access"], refreshed["access"]):
+            me = self.client.get(
+                reverse("users_api:user-me"), HTTP_AUTHORIZATION=f"Bearer {access}"
+            )
+            self.assertEqual(me.status_code, status.HTTP_401_UNAUTHORIZED)
