@@ -351,10 +351,10 @@ class MembershipViewSet(
     GenericViewSet,
 ):
     queryset = Membership.objects.all()
+    serializer_class = MembershipDetailSerializer
     serializer_classes = {
         "list": MembershipListSerializer,
         "retrieve": MembershipDetailSerializer,
-        "create": MembershipDecisionSerializer,
     }
     permission_classes = (IsAuthenticated,)
     filterset_class = MembershipFilterSet

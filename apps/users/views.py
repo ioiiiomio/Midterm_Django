@@ -192,7 +192,8 @@ class AuthViewSet(GenericViewSet):
             raise InvalidToken(error.args[0]) from error
         return Response(serializer.validated_data, status=status.HTTP_200_OK)
 
-    @extend_schema(responses={status.HTTP_204_NO_CONTENT: None})
+    # auth: Swagger sends the Bearer token here too, so logout can revoke it
+    @extend_schema(responses={status.HTTP_204_NO_CONTENT: None}, auth=[{"jwtAuth": []}])
     @action(detail=False, methods=["post"])
     def logout(self, request: Request) -> Response:
         """Revoke the refresh token from the body and, when the request carries one,

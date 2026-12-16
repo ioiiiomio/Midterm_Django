@@ -12,7 +12,7 @@ from rest_framework.serializers import BaseSerializer
 from rest_framework.viewsets import GenericViewSet
 
 from apps.abstracts.ratelimit import rate_limit
-from apps.abstracts.viewsets import ReadWriteSerializerMixin, SoftDeleteModelViewSet
+from apps.abstracts.viewsets import ReadWriteCreateMixin, SoftDeleteModelViewSet
 from apps.tutoring.cache import (
     TUTOR_DIRECTORY_TTL,
     TUTOR_RATING_TTL,
@@ -341,10 +341,9 @@ class TutoringSessionViewSet(SoftDeleteModelViewSet):
 
 
 class BookingViewSet(
-    ReadWriteSerializerMixin,
+    ReadWriteCreateMixin,
     mixins.ListModelMixin,
     mixins.RetrieveModelMixin,
-    mixins.CreateModelMixin,
     GenericViewSet,
 ):
     queryset = Booking.objects.all()
