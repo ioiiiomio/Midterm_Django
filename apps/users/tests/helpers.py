@@ -1,5 +1,3 @@
-from typing import Any
-
 from rest_framework_simplejwt.tokens import RefreshToken
 
 from apps.users.models import User
@@ -9,7 +7,7 @@ from settings.celery import app as celery_app
 PASSWORD = "Campus-Hub-2026!"
 
 
-def make_user(email: str = "student@kbtu.kz", **kwargs: Any) -> User:
+def make_user(email: str = "student@kbtu.kz", **kwargs: object) -> User:
 
     kwargs.setdefault("is_email_verified", True)
     return User.objects.create_user(

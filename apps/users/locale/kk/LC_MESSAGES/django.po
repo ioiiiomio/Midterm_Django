@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-15 14:47+0500\n"
+"POT-Creation-Date: 2026-12-16 22:35+0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -16,68 +16,80 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: admin.py:86
+#: admin.py:75
 msgid "General information"
 msgstr "Негізгі ақпарат"
 
-#: admin.py:99
+#: admin.py:88
 msgid "Permissions"
 msgstr "Қол жеткізу құқықтары"
 
-#: admin.py:103 admin.py:176 admin.py:197
+#: admin.py:92 admin.py:165 admin.py:186
 msgid "Date and time information"
 msgstr "Күні мен уақыты"
 
-#: admin.py:136
+#: admin.py:125
 msgid "Soft delete selected rows"
 msgstr "Таңдалған жазбаларды жұмсақ жою"
 
-#: admin.py:140
+#: admin.py:129
 msgid "Your own account was skipped."
 msgstr "Өз аккаунтыңыз өткізіп жіберілді."
 
-#: admin.py:143
+#: admin.py:132
 msgid "Mark selected emails as verified"
 msgstr "Таңдалған email-дерді расталған деп белгілеу"
 
-#: admin.py:150
+#: admin.py:139
 #, python-format
 msgid "Emails verified: %(count)d."
 msgstr "Расталған email саны: %(count)d."
 
-#: admin.py:175
+#: admin.py:164
 msgid "Studies"
 msgstr "Оқу"
 
-#: admin.py:196
+#: admin.py:185
 msgid "Status"
 msgstr "Күйі"
 
-#: admin.py:203
+#: admin.py:192
 msgid "Mark selected notifications as read"
 msgstr "Таңдалған хабарландыруларды оқылған деп белгілеу"
 
-#: admin.py:208
+#: admin.py:197
 #, python-format
 msgid "Marked as read: %(count)d."
 msgstr "Оқылған деп белгіленді: %(count)d."
 
-#: admin.py:210
+#: admin.py:199
 msgid "Mark selected notifications as unread"
 msgstr "Таңдалған хабарландыруларды оқылмаған деп белгілеу"
 
-#: admin.py:214
+#: admin.py:203
 #, python-format
 msgid "Marked as unread: %(count)d."
 msgstr "Оқылмаған деп белгіленді: %(count)d."
 
-#: apps.py:8 models.py:191
+#: apps.py:8 models.py:189
 msgid "Users"
 msgstr "Пайдаланушылар"
 
-#: authentication.py:21 tokens.py:15
+#: authentication.py:21 tokens.py:13
 msgid "This token has been revoked. Log in again."
 msgstr "Бұл токеннің күші жойылды. Қайта кіріңіз."
+
+#: filters.py:14
+msgid "Joined on or after (YYYY-MM-DD)"
+msgstr "Осы күннен бастап тіркелген (ЖЖЖЖ-АА-КК)"
+
+#: filters.py:19
+msgid "Joined on or before (YYYY-MM-DD)"
+msgstr "Осы күнге дейін тіркелген (ЖЖЖЖ-АА-КК)"
+
+#: filters.py:41
+msgid "true: only unread, false: only read"
+msgstr "true: тек оқылмағандар, false: тек оқылғандар"
 
 #: jwt_messages.py:13
 msgid "No active account found with the given credentials"
@@ -139,216 +151,216 @@ msgstr "Пайдаланушы белсенді емес."
 msgid "The user's password has been changed."
 msgstr "Пайдаланушының құпиясөзі өзгертілді."
 
-#: models.py:50
+#: models.py:48
 msgid "Email field is required."
 msgstr "Email өрісі міндетті."
 
-#: models.py:120
+#: models.py:118
 msgid "Student"
 msgstr "Студент"
 
-#: models.py:121
+#: models.py:119
 msgid "Tutor"
 msgstr "Оқытушы"
 
-#: models.py:122
+#: models.py:120
 msgid "Admin"
 msgstr "Әкімші"
 
-#: models.py:127
+#: models.py:125
 msgid "English"
 msgstr "Ағылшын"
 
-#: models.py:128
+#: models.py:126
 msgid "Russian"
 msgstr "Орыс"
 
-#: models.py:129
+#: models.py:127
 msgid "Kazakh"
 msgstr "Қазақ"
 
-#: models.py:132
+#: models.py:130
 msgid "email"
 msgstr "email"
 
-#: models.py:134
+#: models.py:132
 msgid "Used to log in. Saved in lowercase."
 msgstr "Жүйеге кіру үшін қолданылады. Кіші әріптермен сақталады."
 
-#: models.py:137
+#: models.py:135
 msgid "first name"
 msgstr "аты"
 
-#: models.py:139
+#: models.py:137
 msgid "Given name, shown to other users."
 msgstr "Басқа пайдаланушыларға көрінетін аты."
 
-#: models.py:142
+#: models.py:140
 msgid "last name"
 msgstr "тегі"
 
-#: models.py:144
+#: models.py:142
 msgid "Family name, shown to other users."
 msgstr "Басқа пайдаланушыларға көрінетін тегі."
 
-#: models.py:147
+#: models.py:145
 msgid "role"
 msgstr "рөлі"
 
-#: models.py:151
+#: models.py:149
 msgid "Decides what the user can do in every app."
 msgstr "Пайдаланушының әр қолданбада не істей алатынын анықтайды."
 
-#: models.py:154
+#: models.py:152
 msgid "active"
 msgstr "белсенді"
 
-#: models.py:156
+#: models.py:154
 msgid "Turn off to block the login without deleting the account."
 msgstr "Аккаунтты жоймай, кіруге тыйым салу үшін өшіріңіз."
 
-#: models.py:159
+#: models.py:157
 msgid "staff status"
 msgstr "қызметкер мәртебесі"
 
-#: models.py:161
+#: models.py:159
 msgid "Lets the user open this admin panel."
 msgstr "Пайдаланушыға осы әкімші панелін ашуға рұқсат береді."
 
-#: models.py:164
+#: models.py:162
 msgid "preferred language"
 msgstr "қалаулы тіл"
 
-#: models.py:168
+#: models.py:166
 msgid "API answers and emails are sent in this language."
 msgstr "API жауаптары мен хаттар осы тілде жіберіледі."
 
-#: models.py:171
+#: models.py:169
 msgid "email verified"
 msgstr "email расталған"
 
-#: models.py:173
+#: models.py:171
 msgid ""
 "Turned on when the user enters the code from the email. Needed to log in."
 msgstr "Пайдаланушы хаттағы кодты енгізгенде қосылады. Жүйеге кіру үшін қажет."
 
-#: models.py:190
+#: models.py:188
 msgid "User"
 msgstr "Пайдаланушы"
 
-#: models.py:208 serializers.py:93 serializers.py:183
+#: models.py:206 serializers.py:152 serializers.py:246
 msgid "A user with this email already exists."
 msgstr "Бұл email-мен пайдаланушы бұрыннан бар."
 
-#: models.py:236
+#: models.py:234
 msgid "Use only Latin letters and digits, for example 24B030001."
 msgstr "Тек латын әріптері мен сандарды қолданыңыз, мысалы 24B030001."
 
-#: models.py:253 models.py:323
+#: models.py:251 models.py:321
 msgid "user"
 msgstr "пайдаланушы"
 
-#: models.py:254
+#: models.py:252
 msgid "Account with the student role. One profile per student."
 msgstr "«Студент» рөлі бар аккаунт. Бір студентке бір профиль."
 
-#: models.py:257
+#: models.py:255
 msgid "student ID"
 msgstr "студенттік ID"
 
-#: models.py:261
+#: models.py:259
 msgid "University ID, for example 24B030001."
 msgstr "Университеттік ID, мысалы 24B030001."
 
-#: models.py:264
+#: models.py:262
 msgid "faculty"
 msgstr "факультет"
 
-#: models.py:266
+#: models.py:264
 msgid "School or faculty, for example School of IT and Engineering."
 msgstr "Мектеп немесе факультет, мысалы School of IT and Engineering."
 
-#: models.py:269
+#: models.py:267
 msgid "year of study"
 msgstr "оқу курсы"
 
-#: models.py:271
+#: models.py:269
 msgid "From 1 to 4."
 msgstr "1-ден 4-ке дейін."
 
-#: models.py:278
+#: models.py:276
 msgid "Student profile"
 msgstr "Студент профилі"
 
-#: models.py:279
+#: models.py:277
 msgid "Student profiles"
 msgstr "Студент профильдері"
 
-#: models.py:297 serializers.py:305
+#: models.py:295 serializers.py:398
 msgid "Only users with the student role can have a student profile."
 msgstr "Студент профилі тек «Студент» рөлі бар пайдаланушыда болады."
 
-#: models.py:313
+#: models.py:311
 msgid "System"
 msgstr "Жүйе"
 
-#: models.py:314
+#: models.py:312
 msgid "Events"
 msgstr "Іс-шаралар"
 
-#: models.py:315
+#: models.py:313
 msgid "Clubs"
 msgstr "Клубтар"
 
-#: models.py:316
+#: models.py:314
 msgid "Library"
 msgstr "Кітапхана"
 
-#: models.py:317
+#: models.py:315
 msgid "Tutoring"
 msgstr "Репетиторлық"
 
-#: models.py:324
+#: models.py:322
 msgid "Who receives the notification."
 msgstr "Хабарландыруды кім алады."
 
-#: models.py:327
+#: models.py:325
 msgid "kind"
 msgstr "түрі"
 
-#: models.py:331
+#: models.py:329
 msgid "App the notification comes from."
 msgstr "Хабарландыру келген қолданба."
 
-#: models.py:334
+#: models.py:332
 msgid "title"
 msgstr "тақырып"
 
-#: models.py:336
+#: models.py:334
 msgid "Same text as the email subject."
 msgstr "Хат тақырыбындағы мәтінмен бірдей."
 
-#: models.py:339
+#: models.py:337
 msgid "body"
 msgstr "мәтін"
 
-#: models.py:341
+#: models.py:339
 msgid "Full text, same as in the email."
 msgstr "Толық мәтін, хаттағымен бірдей."
 
-#: models.py:344
+#: models.py:342
 msgid "read at"
 msgstr "оқылған уақыты"
 
-#: models.py:347
+#: models.py:345
 msgid "Empty while the notification is unread."
 msgstr "Хабарландыру оқылмағанша бос болады."
 
-#: models.py:355
+#: models.py:353
 msgid "Notification"
 msgstr "Хабарландыру"
 
-#: models.py:356
+#: models.py:354
 msgid "Notifications"
 msgstr "Хабарландырулар"
 
@@ -364,45 +376,45 @@ msgstr "Сіз тек өз студенттік профиліңізге қол 
 msgid "You can only access your own notifications."
 msgstr "Сіз тек өз хабарландыруларыңызға қол жеткізе аласыз."
 
-#: serializers.py:33 serializers.py:189
+#: serializers.py:31 serializers.py:252
 msgid "The two passwords do not match."
 msgstr "Құпиясөздер сәйкес келмейді."
 
-#: serializers.py:98 serializers.py:302
-msgid "This field is required."
-msgstr "Міндетті өріс."
-
-#: serializers.py:138
+#: serializers.py:201
 msgid "The current password is wrong."
 msgstr "Ағымдағы құпиясөз қате."
 
-#: serializers.py:147
+#: serializers.py:210
 msgid "Your password, to confirm."
 msgstr "Растау үшін құпиясөзіңіз."
 
-#: serializers.py:151
+#: serializers.py:214
 msgid "The password is wrong."
 msgstr "Құпиясөз қате."
 
-#: serializers.py:206
+#: serializers.py:269
 msgid "Confirm your email first: enter the code we sent you."
 msgstr "Алдымен email-ді растаңыз: біз жіберген кодты енгізіңіз."
 
-#: serializers.py:232
+#: serializers.py:295
 msgid "The code is 6 digits."
 msgstr "Код 6 саннан тұрады."
 
-#: serializers.py:269
+#: serializers.py:355
+msgid "A profile with this student ID already exists."
+msgstr "Осындай студенттік ID-мен профиль бұрыннан бар."
+
+#: serializers.py:383
 msgid "Admins only. A student always gets their own profile."
 msgstr "Тек әкімшілер үшін. Студент әрқашан өз профилін алады."
 
-#: serializers.py:309
+#: serializers.py:395
+msgid "This field is required."
+msgstr "Міндетті өріс."
+
+#: serializers.py:401
 msgid "This student already has a profile."
 msgstr "Бұл студенттің профилі бұрыннан бар."
-
-#: serializers.py:321
-msgid "A profile with this student ID already exists."
-msgstr "Осындай студенттік ID-мен профиль бұрыннан бар."
 
 #: templates/emails/users/otp.txt:1
 msgid "Your KBTU CampusHub verification code"
@@ -457,50 +469,50 @@ msgstr ""
 "Email расталды. Енді іс-шаралар мен клубтарға қосылып, тьютор тауып, "
 "кітапхананы пайдалана аласыз."
 
-#: views.py:72
+#: views.py:82
 msgid "Wrong code. Check the email and try again."
 msgstr "Код қате. Хатты тексеріп, қайталап көріңіз."
 
-#: views.py:74
+#: views.py:84
 msgid "The code has expired or was never sent. Request a new one."
 msgstr "Кодтың мерзімі өтті немесе ол жіберілмеген. Жаңасын сұраңыз."
 
-#: views.py:77
+#: views.py:87
 msgid "Too many wrong codes. Request a new one."
 msgstr "Тым көп қате код енгізілді. Жаңасын сұраңыз."
 
-#: views.py:235
+#: views.py:245
 msgid "Your email is already confirmed. You can log in."
 msgstr "Email бұрыннан расталған. Жүйеге кіре аласыз."
 
-#: views.py:246
+#: views.py:256
 msgid "Your email is confirmed. You can log in now."
 msgstr "Email расталды. Енді жүйеге кіре аласыз."
 
-#: views.py:272
+#: views.py:282
 msgid "If this email is registered and not confirmed yet, we sent a new code."
 msgstr ""
 "Егер бұл email тіркелген және әлі расталмаған болса, біз жаңа код жібердік."
 
-#: views.py:292
+#: views.py:302
 msgid ""
 "If this email is registered, we sent instructions to reset the password."
 msgstr ""
 "Егер бұл email тіркелген болса, біз құпиясөзді қалпына келтіру нұсқауларын "
 "жібердік."
 
-#: views.py:311
+#: views.py:321
 msgid "The reset token is invalid or has expired. Request a new one."
 msgstr "Қалпына келтіру токені жарамсыз немесе мерзімі өткен. Жаңасын сұраңыз."
 
-#: views.py:316
+#: views.py:326
 msgid "Your password has been changed. You can log in now."
 msgstr "Құпиясөзіңіз өзгертілді. Енді жүйеге кіре аласыз."
 
-#: views.py:368
+#: views.py:420
 msgid "You can't delete your own account here. Use deactivate."
 msgstr "Мұнда өз аккаунтыңызды жоя алмайсыз. Деактивацияны пайдаланыңыз."
 
-#: views.py:416
+#: views.py:473
 msgid "Your password has been changed."
 msgstr "Құпиясөзіңіз өзгертілді."

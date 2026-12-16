@@ -16,8 +16,6 @@ transaction: if SMTP fails the row is rolled back, so when Celery retries the ta
 the user doesn't get two notifications.
 """
 
-from typing import Any
-
 from django.core.mail import send_mail
 from django.db import transaction
 from django.template.loader import render_to_string
@@ -26,7 +24,7 @@ from django.utils import translation
 from apps.users.models import Notification, User
 
 
-def render_email(kind: str, context: dict[str, Any], language: str) -> tuple[str, str]:
+def render_email(kind: str, context: dict[str, object], language: str) -> tuple[str, str]:
     """Render templates/emails/<kind>.txt in the given language -> (subject, body)."""
     with translation.override(language):
         text = render_to_string(f"emails/{kind}.txt", context).strip()
@@ -45,7 +43,7 @@ def recipient(user_id: int) -> User | None:
     return User.objects.active().filter(pk=user_id, is_active=True).first()
 
 
-def email_user(user: User, kind: str, context: dict[str, Any]) -> None:
+def email_user(user: User, kind: str, context: dict[str, object]) -> None:
     """Email only, no Notification row. For OTP codes and password resets: the user
     can't open the app yet, and a code shouldn't stay in a list in the app."""
     subject, body = render_email(kind, {"user": user, **context}, user.preferred_language)
@@ -53,7 +51,7 @@ def email_user(user: User, kind: str, context: dict[str, Any]) -> None:
 
 
 def notify(
-    user_id: int, kind: str, context: dict[str, Any] | None = None, *, email: bool = True
+    user_id: int, kind: str, context: dict[str, object] | None = None, *, email: bool = True
 ) -> Notification | None:
     """Notification row + email in the user's language. Returns None for a missing,
     deleted or deactivated user (nobody to tell)."""

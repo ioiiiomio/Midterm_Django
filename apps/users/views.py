@@ -1,10 +1,11 @@
 from django.db import transaction
-from django.db.models import QuerySet
+from django.db.models import Count, IntegerField, OuterRef, Prefetch, QuerySet, Subquery
+from django.db.models.functions import Coalesce
+from django.shortcuts import get_object_or_404
 from django.utils import timezone, translation
 from django.utils.translation import gettext_lazy as _
 from drf_spectacular.utils import (
     OpenApiExample,
-    OpenApiParameter,
     extend_schema,
     extend_schema_view,
 )
@@ -23,6 +24,8 @@ from apps.abstracts.middleware import SOURCE_QUERY, normalize_language
 from apps.abstracts.permissions import IsAdminRole, is_admin
 from apps.abstracts.ratelimit import RateLimitExceeded, rate_limit
 from apps.abstracts.viewsets import SoftDeleteModelViewSet
+from apps.clubs.models import Membership
+from apps.events.models import EventRegistration
 from apps.users.authentication import CampusJWTAuthentication
 from apps.users.cache import (
     OtpResult,
@@ -32,10 +35,12 @@ from apps.users.cache import (
     start_otp_cooldown,
     use_password_reset_token,
 )
+from apps.users.filters import NotificationFilterSet, StudentProfileFilterSet, UserFilterSet
 from apps.users.models import Notification, StudentProfile, User
 from apps.users.permissions import IsNotificationOwner, IsProfileOwnerOrAdmin, IsSelfOrAdmin
 from apps.users.serializers import (
-    AdminUserSerializer,
+    AdminUserCreateSerializer,
+    AdminUserUpdateSerializer,
     ChangePasswordSerializer,
     DeactivateSerializer,
     DetailSerializer,
@@ -43,16 +48,21 @@ from apps.users.serializers import (
     LoginSerializer,
     LogoutSerializer,
     MarkAllReadSerializer,
-    MeSerializer,
+    MeUpdateSerializer,
     NotificationSerializer,
     PasswordResetConfirmSerializer,
     RefreshSerializer,
     RegisterSerializer,
     SetLanguageSerializer,
-    StudentProfileSerializer,
+    StudentProfileCreateSerializer,
+    StudentProfileDetailSerializer,
+    StudentProfileListSerializer,
+    StudentProfileUpdateSerializer,
     TokenPairResponseSerializer,
     TokenRefreshResponseSerializer,
     UnreadCountSerializer,
+    UserDetailSerializer,
+    UserListSerializer,
     UserSerializer,
     VerifyOtpSerializer,
 )
@@ -316,6 +326,23 @@ class AuthViewSet(GenericViewSet):
         return detail_response(_("Your password has been changed. You can log in now."))
 
 
+def count_per_user(rows: QuerySet, user_field: str) -> Coalesce:
+    """Number of `rows` that belong to the user, as a subquery for annotate().
+
+    Three plain Count()s would join memberships x registrations x notifications in
+    one query: 10 clubs, 20 events and 200 notifications = 40,000 joined rows for
+    one user. A subquery per count reads only its own table.
+    """
+    counted = (
+        rows.filter(**{user_field: OuterRef("pk")})
+        .order_by()
+        .values(user_field)
+        .annotate(total=Count("pk"))
+        .values("total")
+    )
+    return Coalesce(Subquery(counted, output_field=IntegerField()), 0)
+
+
 @extend_schema_view(
     list=extend_schema(summary="All users (admin)"),
     create=extend_schema(summary="Create a user (admin)"),
@@ -325,15 +352,29 @@ class AuthViewSet(GenericViewSet):
     destroy=extend_schema(summary="Delete = soft delete + deactivate (admin)"),
 )
 class UserViewSet(SoftDeleteModelViewSet):
+    """Accounts: admins manage everyone, a regular user sees only their own."""
 
     queryset = User.objects.order_by("id")
     lookup_value_regex = r"\d+"
+    serializer_classes = {
+        "list": UserListSerializer,
+        "retrieve": UserDetailSerializer,
+        "create": AdminUserCreateSerializer,
+        "update": AdminUserUpdateSerializer,
+        "partial_update": AdminUserUpdateSerializer,
+        "me": UserDetailSerializer,
+        "update_me": MeUpdateSerializer,
+        "set_language": SetLanguageSerializer,
+        "change_password": ChangePasswordSerializer,
+        "deactivate": DeactivateSerializer,
+    }
+    serializer_class = UserDetailSerializer
+    filterset_class = UserFilterSet
     search_fields = ("email", "first_name", "last_name")
-    filterset_fields = ("role", "preferred_language", "is_email_verified", "is_active")
     ordering_fields = ("id", "email", "created_at")
 
     ADMIN_ACTIONS = ("list", "create", "update", "partial_update", "destroy")
-    OWN_ACCOUNT_ACTIONS = ("me", "set_language", "change_password", "deactivate")
+    OWN_ACCOUNT_ACTIONS = ("me", "update_me", "set_language", "change_password", "deactivate")
 
     def get_permissions(self) -> list[BasePermission]:
         if self.action in self.ADMIN_ACTIONS:
@@ -347,20 +388,32 @@ class UserViewSet(SoftDeleteModelViewSet):
         if not is_admin(self.request.user):
             # Other people's accounts don't exist for a regular user: 404, not 403.
             queryset = queryset.filter(pk=self.request.user.pk)
-        return queryset
+        if self.action == "list":
+            return queryset
+        # What UserDetailSerializer shows: the profile (a deleted one stays hidden)
+        # and the counts.
+        return queryset.prefetch_related(
+            Prefetch("student_profile", queryset=StudentProfile.objects.active())
+        ).annotate(
+            clubs_count=count_per_user(
+                Membership.objects.active().filter(
+                    status=Membership.Status.APPROVED, club__deleted_at__isnull=True
+                ),
+                "user",
+            ),
+            registrations_count=count_per_user(
+                EventRegistration.objects.active().filter(event__deleted_at__isnull=True),
+                "student",
+            ),
+            unread_notifications=count_per_user(
+                Notification.objects.active().filter(read_at__isnull=True), "user"
+            ),
+        )
 
-    def get_serializer_class(self) -> type[Serializer]:
-        if self.action == "me":
-            return MeSerializer
-        if self.action == "set_language":
-            return SetLanguageSerializer
-        if self.action == "change_password":
-            return ChangePasswordSerializer
-        if self.action == "deactivate":
-            return DeactivateSerializer
-        if self.action in self.ADMIN_ACTIONS or is_admin(self.request.user):
-            return AdminUserSerializer
-        return UserSerializer
+    def get_read_instance(self, instance: User) -> User:
+        """request.user has no counts, so the answer is always read through
+        get_queryset()."""
+        return get_object_or_404(self.get_queryset(), pk=instance.pk)
 
     def perform_destroy(self, instance: User) -> None:
         if instance.pk == self.request.user.pk:
@@ -370,20 +423,25 @@ class UserViewSet(SoftDeleteModelViewSet):
             )
         instance.soft_delete()
 
-    @extend_schema(methods=["GET"], responses=MeSerializer)
-    @extend_schema(methods=["PATCH"], request=MeSerializer, responses=MeSerializer)
-    @action(detail=False, methods=["get", "patch"])
+    @extend_schema(summary="Your own account", responses=UserDetailSerializer)
+    @action(detail=False, methods=["get"])
     def me(self, request: Request) -> Response:
+        return self.read_response(request.user)
 
-        if request.method == "GET":
-            return Response(self.get_serializer(request.user).data)
+    @extend_schema(
+        summary="Edit your name or language",
+        request=MeUpdateSerializer,
+        responses=UserDetailSerializer,
+    )
+    @me.mapping.patch
+    def update_me(self, request: Request) -> Response:
         serializer = self.get_serializer(request.user, data=request.data, partial=True)
         serializer.is_valid(raise_exception=True)
         serializer.save()
-        return Response(serializer.data)
+        return self.read_response(request.user)
 
     @extend_schema(
-        responses=MeSerializer,
+        responses=UserDetailSerializer,
         examples=[OpenApiExample("Kazakh", request_only=True, value={"language": "kk"})],
     )
     @action(detail=False, methods=["post"], url_path="set-language")
@@ -400,7 +458,7 @@ class UserViewSet(SoftDeleteModelViewSet):
 
         # answer in the new language right away (labels like role_display)
         with translation.override(language):
-            response = Response(MeSerializer(user).data)
+            response = self.read_response(user)
         response["Content-Language"] = language
         return response
 
@@ -427,12 +485,21 @@ class UserViewSet(SoftDeleteModelViewSet):
 
 
 class StudentProfileViewSet(SoftDeleteModelViewSet):
+    """Student profiles: a student works with their own, admins with all of them."""
 
     queryset = StudentProfile.objects.select_related("user").order_by("id")
-    serializer_class = StudentProfileSerializer
+    serializer_classes = {
+        "list": StudentProfileListSerializer,
+        "retrieve": StudentProfileDetailSerializer,
+        "create": StudentProfileCreateSerializer,
+        "update": StudentProfileUpdateSerializer,
+        "partial_update": StudentProfileUpdateSerializer,
+    }
+    serializer_class = StudentProfileDetailSerializer
     permission_classes = (IsProfileOwnerOrAdmin,)
+    filterset_class = StudentProfileFilterSet
     search_fields = ("student_id", "user__email", "user__first_name", "user__last_name")
-    filterset_fields = ("faculty", "year_of_study")
+    ordering_fields = ("id", "student_id", "faculty", "year_of_study", "created_at")
 
     def get_queryset(self) -> QuerySet[StudentProfile]:
         if getattr(self, "swagger_fake_view", False):
@@ -443,30 +510,24 @@ class StudentProfileViewSet(SoftDeleteModelViewSet):
         return queryset
 
 
-@extend_schema_view(
-    list=extend_schema(
-        parameters=[
-            OpenApiParameter("unread", bool, description="true: only unread notifications")
-        ]
-    )
-)
 class NotificationViewSet(
     mixins.ListModelMixin,
     mixins.RetrieveModelMixin,
     mixins.DestroyModelMixin,
     GenericViewSet,
 ):
+    """Your own notifications. Nobody else sees them, admins included."""
 
     serializer_class = NotificationSerializer
     permission_classes = (IsNotificationOwner,)
+    filterset_class = NotificationFilterSet
+    search_fields = ("title", "body")
+    ordering_fields = ("id", "kind", "read_at", "created_at")
 
     def get_queryset(self) -> QuerySet[Notification]:
         if getattr(self, "swagger_fake_view", False):
             return Notification.objects.none()
-        queryset = Notification.objects.active().filter(user=self.request.user)
-        if self.action == "list" and self.request.query_params.get("unread") == "true":
-            queryset = queryset.filter(read_at__isnull=True)
-        return queryset
+        return Notification.objects.active().filter(user=self.request.user)
 
     def perform_destroy(self, instance: Notification) -> None:
         instance.soft_delete()
