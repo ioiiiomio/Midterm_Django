@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 12:18+0500\n"
+"POT-Creation-Date: 2026-12-15 14:47+0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -20,6 +20,24 @@ msgstr ""
 "n%10<=4 && (n%100<12 || n%100>14) ? 1 : n%10==0 || (n%10>=5 && n%10<=9) || "
 "(n%100>=11 && n%100<=14)? 2 : 3);\n"
 
+#: admin.py:14
+msgid "Soft delete selected rows"
+msgstr "Мягко удалить выбранные записи"
+
+#: admin.py:17
+#, python-format
+msgid "Soft deleted: %(count)d."
+msgstr "Мягко удалено: %(count)d."
+
+#: admin.py:19
+msgid "Restore selected rows"
+msgstr "Восстановить выбранные записи"
+
+#: admin.py:22
+#, python-format
+msgid "Restored: %(count)d."
+msgstr "Восстановлено: %(count)d."
+
 #: exceptions.py:32
 msgid "Some fields are not valid."
 msgstr "Некоторые поля заполнены неверно."
@@ -28,7 +46,7 @@ msgstr "Некоторые поля заполнены неверно."
 msgid "Only administrators can do this."
 msgstr "Это действие доступно только администраторам."
 
-#: ratelimit.py:41
+#: ratelimit.py:42
 #, python-format
 msgid "Too many requests. Try again in %(seconds)d second."
 msgid_plural "Too many requests. Try again in %(seconds)d seconds."

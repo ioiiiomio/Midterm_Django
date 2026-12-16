@@ -1,107 +1,203 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: KBTU CampusHub\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-14 21:05+0500\n"
 "Language: en\n"
 "MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Type: text/plain; charset=ASCII\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
+#: .\admin.py:72
+msgid "File"
+msgstr "File"
+
+#: .\admin.py:73
+msgid "Ownership and stats"
+msgstr "Ownership and stats"
+
+#: .\admin.py:74 .\admin.py:109
+msgid "Dates"
+msgstr "Dates"
+
+#: .\admin.py:91
+msgid "bookmarks"
+msgstr "bookmarks"
+
+#: .\models.py:27
 msgid "Textbook"
-msgstr ""
+msgstr "Textbook"
 
+#: .\models.py:28
 msgid "Lecture notes"
-msgstr ""
+msgstr "Lecture notes"
 
+#: .\models.py:29
 msgid "Presentation"
-msgstr ""
+msgstr "Presentation"
 
+#: .\models.py:30
 msgid "Study guide"
-msgstr ""
+msgstr "Study guide"
 
+#: .\models.py:33
 msgid "title"
-msgstr ""
+msgstr "title"
 
+#: .\models.py:35
+msgid "Short name shown in the resource list."
+msgstr "Short name shown in the resource list."
+
+#: .\models.py:38
 msgid "description"
-msgstr ""
+msgstr "description"
 
+#: .\models.py:40
+msgid "Optional: what the material covers."
+msgstr "Optional: what the material covers."
+
+#: .\models.py:43
 msgid "file"
-msgstr ""
+msgstr "file"
 
+#: .\models.py:46
+msgid "PDF, DOC, DOCX, PPT, PPTX or TXT, up to 10 MB."
+msgstr "PDF, DOC, DOCX, PPT, PPTX or TXT, up to 10 MB."
+
+#: .\models.py:49
 msgid "resource type"
-msgstr ""
+msgstr "resource type"
 
+#: .\models.py:52
+msgid "Kind of material: textbook, lecture notes, presentation or study guide."
+msgstr ""
+"Kind of material: textbook, lecture notes, presentation or study guide."
+
+#: .\models.py:60
 msgid "subject"
-msgstr ""
+msgstr "subject"
 
+#: .\models.py:61
+msgid "Course the material belongs to."
+msgstr "Course the material belongs to."
+
+#: .\models.py:67
 msgid "uploader"
-msgstr ""
+msgstr "uploader"
 
+#: .\models.py:68
+msgid "User who uploaded the file."
+msgstr "User who uploaded the file."
+
+#: .\models.py:72
 msgid "download count"
-msgstr ""
+msgstr "download count"
 
+#: .\models.py:75
+msgid "Copied from Redis by a periodic task, so it can lag a few minutes."
+msgstr "Copied from Redis by a periodic task, so it can lag a few minutes."
+
+#: .\models.py:79
 msgid "file size"
-msgstr ""
+msgstr "file size"
 
+#: .\models.py:83
+msgid "Size in bytes. Empty until the uploaded file is checked."
+msgstr "Size in bytes. Empty until the uploaded file is checked."
+
+#: .\models.py:86
 msgid "page count"
-msgstr ""
+msgstr "page count"
 
+#: .\models.py:90
+msgid "Number of pages, for PDF files only."
+msgstr "Number of pages, for PDF files only."
+
+#: .\models.py:96
 msgid "Resource"
-msgstr ""
+msgstr "Resource"
 
+#: .\models.py:97
 msgid "Resources"
-msgstr ""
+msgstr "Resources"
 
+#: .\models.py:134
 msgid "user"
-msgstr ""
+msgstr "user"
 
+#: .\models.py:135
+msgid "User who saved the resource."
+msgstr "User who saved the resource."
+
+#: .\models.py:141
 msgid "resource"
-msgstr ""
+msgstr "resource"
 
+#: .\models.py:142
+msgid "Saved resource."
+msgstr "Saved resource."
+
+#: .\models.py:147
 msgid "Bookmark"
-msgstr ""
+msgstr "Bookmark"
 
+#: .\models.py:148
 msgid "Bookmarks"
-msgstr ""
+msgstr "Bookmarks"
 
+#: .\permissions.py:40
 msgid "Only tutors and administrators can upload resources."
-msgstr ""
+msgstr "Only tutors and administrators can upload resources."
 
+#: .\permissions.py:60
 msgid "Only the uploader or an administrator can modify this resource."
-msgstr ""
+msgstr "Only the uploader or an administrator can modify this resource."
 
+#: .\permissions.py:78
 msgid "You do not have permission to access this bookmark."
-msgstr ""
+msgstr "You do not have permission to access this bookmark."
 
+#: .\serializers.py:83
 msgid "Selected subject does not exist."
-msgstr ""
+msgstr "Selected subject does not exist."
 
+#: .\tasks.py:119
 msgid "Your file was rejected"
-msgstr ""
+msgstr "Your file was rejected"
 
+#: .\tasks.py:121
 #, python-format
 msgid ""
 "The file of \"%(title)s\" is not a real %(type)s file, so it was removed "
 "from the library."
 msgstr ""
+"The file of \"%(title)s\" is not a real %(type)s file, so it was removed "
+"from the library."
 
+#: .\tasks.py:163
 #, python-format
 msgid "New material in %(subject)s"
-msgstr ""
+msgstr "New material in %(subject)s"
 
+#: .\tasks.py:164
 #, python-format
 msgid "\"%(title)s\" was added to %(subject)s in the library."
-msgstr ""
+msgstr "\"%(title)s\" was added to %(subject)s in the library."
 
+#: .\validators.py:17
 #, python-format
 msgid "Unsupported file type. Allowed types: %(allowed)s"
-msgstr ""
+msgstr "Unsupported file type. Allowed types: %(allowed)s"
 
+#: .\validators.py:24
 msgid "File is too large. Maximum size is 10 MB."
-msgstr ""
+msgstr "File is too large. Maximum size is 10 MB."
 
+#: .\views.py:105
 msgid "File not found."
-msgstr ""
+msgstr "File not found."
 
+#: .\views.py:147
 msgid "Bookmark not found."
-msgstr ""
+msgstr "Bookmark not found."

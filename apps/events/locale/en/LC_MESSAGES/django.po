@@ -196,3 +196,106 @@ msgstr "Select an active hosting club."
 
 msgid "You do not have permission to perform this action."
 msgstr "You do not have permission to perform this action."
+
+msgid "Place and time"
+msgstr "Place and time"
+
+msgid "Who runs it"
+msgstr "Who runs it"
+
+msgid "Date and time information"
+msgstr "Date and time information"
+
+msgid "registered"
+msgstr "registered"
+
+msgid "waiting"
+msgstr "waiting"
+
+msgid "Cancel selected events and tell the participants"
+msgstr "Cancel selected events and tell the participants"
+
+#, python-format
+msgid "Events cancelled: %(count)d."
+msgstr "Events cancelled: %(count)d."
+
+msgid "Restore selected events and tell the participants"
+msgstr "Restore selected events and tell the participants"
+
+#, python-format
+msgid "Events restored: %(count)d."
+msgstr "Events restored: %(count)d."
+
+msgid "Emails"
+msgstr "Emails"
+
+msgid "Cancel selected registrations and free the seats"
+msgstr "Cancel selected registrations and free the seats"
+
+#, python-format
+msgid "Registrations cancelled: %(count)d."
+msgstr "Registrations cancelled: %(count)d."
+
+msgid "Remove selected students from the waitlist"
+msgstr "Remove selected students from the waitlist"
+
+#, python-format
+msgid "Removed from the waitlist: %(count)d."
+msgstr "Removed from the waitlist: %(count)d."
+
+msgid "Short name shown in the event list."
+msgstr "Short name shown in the event list."
+
+msgid "What happens at the event and what to bring."
+msgstr "What happens at the event and what to bring."
+
+msgid "When the event starts. Registration closes at this time."
+msgstr "When the event starts. Registration closes at this time."
+
+msgid "Room or place on campus."
+msgstr "Room or place on campus."
+
+msgid "Used to filter the event list."
+msgstr "Used to filter the event list."
+
+msgid "User who created the event. Can edit it and check people in."
+msgstr "User who created the event. Can edit it and check people in."
+
+msgid "Number of seats. When they are taken, students join the waitlist."
+msgstr "Number of seats. When they are taken, students join the waitlist."
+
+msgid "Optional: the student club that hosts the event."
+msgstr "Optional: the student club that hosts the event."
+
+msgid "Set by the reminder task, so nobody is reminded twice."
+msgstr "Set by the reminder task, so nobody is reminded twice."
+
+msgid "Event the student goes to."
+msgstr "Event the student goes to."
+
+msgid "Student who takes the seat."
+msgstr "Student who takes the seat."
+
+msgid "Updated when the student cancels and registers again."
+msgstr "Updated when the student cancels and registers again."
+
+msgid "confirmation sent at"
+msgstr "confirmation sent at"
+
+msgid "Set by the confirmation task, so the email goes out once."
+msgstr "Set by the confirmation task, so the email goes out once."
+
+msgid "Marked by the organizer at the event (check-in)."
+msgstr "Marked by the organizer at the event (check-in)."
+
+msgid "Full event the student is waiting for."
+msgstr "Full event the student is waiting for."
+
+msgid "Student who waits for a seat."
+msgstr "Student who waits for a seat."
+
+msgid "Place in the queue. The lowest position gets a free seat first."
+msgstr "Place in the queue. The lowest position gets a free seat first."
+
+msgid "The event is on again."
+msgstr "The event is on again."

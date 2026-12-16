@@ -40,11 +40,15 @@ class ClubAdmin(admin.ModelAdmin):
 @admin.register(Membership)
 class MembershipAdmin(admin.ModelAdmin):
     list_display = ("club", "user", "status", "role", "joined_at", "deleted_at")
-    list_filter = ("status", "role", "joined_at")
+    list_filter = ("status", "role", "joined_at", "deleted_at")
     search_fields = ("club__name", "user__email")
     readonly_fields = ("joined_at", "created_at", "updated_at", "deleted_at")
     list_select_related = ("club", "user")
     autocomplete_fields = ("club", "user")
+    fieldsets = (
+        (None, {"fields": ("club", "user", "status", "role")}),
+        (_("Dates"), {"fields": ("joined_at", "created_at", "updated_at", "deleted_at")}),
+    )
     actions = ("approve_requests", "reject_requests")
 
     def _decide(self, request: HttpRequest, queryset: QuerySet, status: str) -> None:
@@ -81,9 +85,24 @@ class MembershipAdmin(admin.ModelAdmin):
 
 @admin.register(ClubAnnouncement)
 class ClubAnnouncementAdmin(admin.ModelAdmin):
-    list_display = ("title", "club", "author", "is_pinned", "created_at")
-    list_filter = ("is_pinned", "club")
+    list_display = ("title", "club", "author", "is_pinned", "created_at", "deleted_at")
+    list_filter = ("is_pinned", "club", "deleted_at")
     search_fields = ("title", "body", "club__name", "author__email")
     list_select_related = ("club", "author")
     autocomplete_fields = ("club", "author")
     readonly_fields = ("created_at", "updated_at", "deleted_at")
+    fieldsets = (
+        (None, {"fields": ("club", "author", "title", "body", "is_pinned")}),
+        (_("Dates"), {"fields": ("created_at", "updated_at", "deleted_at")}),
+    )
+    actions = ("pin_announcements", "unpin_announcements")
+
+    @admin.action(description=_("Pin selected announcements"))
+    def pin_announcements(self, request: HttpRequest, queryset: QuerySet) -> None:
+        updated = queryset.active().update(is_pinned=True)
+        self.message_user(request, _("Pinned announcements: %(count)d.") % {"count": updated})
+
+    @admin.action(description=_("Unpin selected announcements"))
+    def unpin_announcements(self, request: HttpRequest, queryset: QuerySet) -> None:
+        updated = queryset.active().update(is_pinned=False)
+        self.message_user(request, _("Unpinned announcements: %(count)d.") % {"count": updated})

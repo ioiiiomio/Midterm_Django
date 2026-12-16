@@ -4,6 +4,7 @@
 {% trans "Date" %}: {{ date|date:"DATETIME_FORMAT" }}
 {% trans "Location" %}: {{ location }}
 {% if change.deleted_at %}{% trans "Event cancelled" %}
+{% endif %}{% if change.restored %}{% trans "The event is on again." %}
 {% endif %}{% if change.date %}{% trans "New date" %}: {{ change.date }}
 {% endif %}{% if change.location %}{% trans "New location" %}: {{ change.location }}
 {% endif %}

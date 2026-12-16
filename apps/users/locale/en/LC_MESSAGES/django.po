@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 12:18+0500\n"
+"POT-Creation-Date: 2026-12-15 14:47+0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -18,17 +18,68 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: admin.py:53
+#: admin.py:86
 msgid "General information"
 msgstr "General information"
 
-#: admin.py:66
+#: admin.py:99
 msgid "Permissions"
 msgstr "Permissions"
 
-#: admin.py:70
+#: admin.py:103 admin.py:176 admin.py:197
 msgid "Date and time information"
 msgstr "Date and time information"
+
+#: admin.py:136
+msgid "Soft delete selected rows"
+msgstr "Soft delete selected rows"
+
+#: admin.py:140
+msgid "Your own account was skipped."
+msgstr "Your own account was skipped."
+
+#: admin.py:143
+msgid "Mark selected emails as verified"
+msgstr "Mark selected emails as verified"
+
+#: admin.py:150
+#, python-format
+msgid "Emails verified: %(count)d."
+msgstr "Emails verified: %(count)d."
+
+#: admin.py:175
+msgid "Studies"
+msgstr "Studies"
+
+#: admin.py:196
+msgid "Status"
+msgstr "Status"
+
+#: admin.py:203
+msgid "Mark selected notifications as read"
+msgstr "Mark selected notifications as read"
+
+#: admin.py:208
+#, python-format
+msgid "Marked as read: %(count)d."
+msgstr "Marked as read: %(count)d."
+
+#: admin.py:210
+msgid "Mark selected notifications as unread"
+msgstr "Mark selected notifications as unread"
+
+#: admin.py:214
+#, python-format
+msgid "Marked as unread: %(count)d."
+msgstr "Marked as unread: %(count)d."
+
+#: apps.py:8 models.py:191
+msgid "Users"
+msgstr "Users"
+
+#: authentication.py:21 tokens.py:15
+msgid "This token has been revoked. Log in again."
+msgstr "This token has been revoked. Log in again."
 
 #: jwt_messages.py:13
 msgid "No active account found with the given credentials"
@@ -90,143 +141,217 @@ msgstr "User is inactive"
 msgid "The user's password has been changed."
 msgstr "The user's password has been changed."
 
-#: models.py:35
+#: models.py:50
 msgid "Email field is required."
 msgstr "Email field is required."
 
-#: models.py:105
+#: models.py:120
 msgid "Student"
 msgstr "Student"
 
-#: models.py:106
+#: models.py:121
 msgid "Tutor"
 msgstr "Tutor"
 
-#: models.py:107
+#: models.py:122
 msgid "Admin"
 msgstr "Admin"
 
-#: models.py:112
+#: models.py:127
 msgid "English"
 msgstr "English"
 
-#: models.py:113
+#: models.py:128
 msgid "Russian"
 msgstr "Russian"
 
-#: models.py:114
+#: models.py:129
 msgid "Kazakh"
 msgstr "Kazakh"
 
-#: models.py:117
+#: models.py:132
 msgid "email"
 msgstr "email"
 
-#: models.py:121
+#: models.py:134
+msgid "Used to log in. Saved in lowercase."
+msgstr "Used to log in. Saved in lowercase."
+
+#: models.py:137
 msgid "first name"
 msgstr "first name"
 
-#: models.py:125
+#: models.py:139
+msgid "Given name, shown to other users."
+msgstr "Given name, shown to other users."
+
+#: models.py:142
 msgid "last name"
 msgstr "last name"
 
-#: models.py:129
+#: models.py:144
+msgid "Family name, shown to other users."
+msgstr "Family name, shown to other users."
+
+#: models.py:147
 msgid "role"
 msgstr "role"
 
-#: models.py:136
+#: models.py:151
+msgid "Decides what the user can do in every app."
+msgstr "Decides what the user can do in every app."
+
+#: models.py:154
 msgid "active"
 msgstr "active"
 
-#: models.py:141
+#: models.py:156
+msgid "Turn off to block the login without deleting the account."
+msgstr "Turn off to block the login without deleting the account."
+
+#: models.py:159
 msgid "staff status"
 msgstr "staff status"
 
-#: models.py:146
+#: models.py:161
+msgid "Lets the user open this admin panel."
+msgstr "Lets the user open this admin panel."
+
+#: models.py:164
 msgid "preferred language"
 msgstr "preferred language"
 
-#: models.py:153
+#: models.py:168
+msgid "API answers and emails are sent in this language."
+msgstr "API answers and emails are sent in this language."
+
+#: models.py:171
 msgid "email verified"
 msgstr "email verified"
 
-#: models.py:169
+#: models.py:173
+msgid ""
+"Turned on when the user enters the code from the email. Needed to log in."
+msgstr ""
+"Turned on when the user enters the code from the email. Needed to log in."
+
+#: models.py:190
 msgid "User"
 msgstr "User"
 
-#: models.py:170
-msgid "Users"
-msgstr "Users"
+#: models.py:208 serializers.py:93 serializers.py:183
+msgid "A user with this email already exists."
+msgstr "A user with this email already exists."
 
-#: models.py:192 models.py:244
+#: models.py:236
+msgid "Use only Latin letters and digits, for example 24B030001."
+msgstr "Use only Latin letters and digits, for example 24B030001."
+
+#: models.py:253 models.py:323
 msgid "user"
 msgstr "user"
 
-#: models.py:195
+#: models.py:254
+msgid "Account with the student role. One profile per student."
+msgstr "Account with the student role. One profile per student."
+
+#: models.py:257
 msgid "student ID"
 msgstr "student ID"
 
-#: models.py:200
+#: models.py:261
+msgid "University ID, for example 24B030001."
+msgstr "University ID, for example 24B030001."
+
+#: models.py:264
 msgid "faculty"
 msgstr "faculty"
 
-#: models.py:204
+#: models.py:266
+msgid "School or faculty, for example School of IT and Engineering."
+msgstr "School or faculty, for example School of IT and Engineering."
+
+#: models.py:269
 msgid "year of study"
 msgstr "year of study"
 
-#: models.py:211
+#: models.py:271
+msgid "From 1 to 4."
+msgstr "From 1 to 4."
+
+#: models.py:278
 msgid "Student profile"
 msgstr "Student profile"
 
-#: models.py:212
+#: models.py:279
 msgid "Student profiles"
 msgstr "Student profiles"
 
-#: models.py:218 serializers.py:302
+#: models.py:297 serializers.py:305
 msgid "Only users with the student role can have a student profile."
 msgstr "Only users with the student role can have a student profile."
 
-#: models.py:234
+#: models.py:313
 msgid "System"
 msgstr "System"
 
-#: models.py:235
+#: models.py:314
 msgid "Events"
 msgstr "Events"
 
-#: models.py:236
+#: models.py:315
 msgid "Clubs"
 msgstr "Clubs"
 
-#: models.py:237
+#: models.py:316
 msgid "Library"
 msgstr "Library"
 
-#: models.py:238
+#: models.py:317
 msgid "Tutoring"
 msgstr "Tutoring"
 
-#: models.py:247
+#: models.py:324
+msgid "Who receives the notification."
+msgstr "Who receives the notification."
+
+#: models.py:327
 msgid "kind"
 msgstr "kind"
 
-#: models.py:253
+#: models.py:331
+msgid "App the notification comes from."
+msgstr "App the notification comes from."
+
+#: models.py:334
 msgid "title"
 msgstr "title"
 
-#: models.py:257
+#: models.py:336
+msgid "Same text as the email subject."
+msgstr "Same text as the email subject."
+
+#: models.py:339
 msgid "body"
 msgstr "body"
 
-#: models.py:262
+#: models.py:341
+msgid "Full text, same as in the email."
+msgstr "Full text, same as in the email."
+
+#: models.py:344
 msgid "read at"
 msgstr "read at"
 
-#: models.py:272
+#: models.py:347
+msgid "Empty while the notification is unread."
+msgstr "Empty while the notification is unread."
+
+#: models.py:355
 msgid "Notification"
 msgstr "Notification"
 
-#: models.py:273
+#: models.py:356
 msgid "Notifications"
 msgstr "Notifications"
 
@@ -246,11 +371,7 @@ msgstr "You can only access your own notifications."
 msgid "The two passwords do not match."
 msgstr "The two passwords do not match."
 
-#: serializers.py:93 serializers.py:183
-msgid "A user with this email already exists."
-msgstr "A user with this email already exists."
-
-#: serializers.py:98 serializers.py:299
+#: serializers.py:98 serializers.py:302
 msgid "This field is required."
 msgstr "This field is required."
 
@@ -278,11 +399,11 @@ msgstr "The code is 6 digits."
 msgid "Admins only. A student always gets their own profile."
 msgstr "Admins only. A student always gets their own profile."
 
-#: serializers.py:306
+#: serializers.py:309
 msgid "This student already has a profile."
 msgstr "This student already has a profile."
 
-#: serializers.py:318
+#: serializers.py:321
 msgid "A profile with this student ID already exists."
 msgstr "A profile with this student ID already exists."
 
@@ -340,52 +461,48 @@ msgstr ""
 "Your email is confirmed. You can now join events and clubs, find tutors and "
 "use the library."
 
-#: tokens.py:15
-msgid "This token has been revoked. Log in again."
-msgstr "This token has been revoked. Log in again."
-
-#: views.py:112
+#: views.py:72
 msgid "Wrong code. Check the email and try again."
 msgstr "Wrong code. Check the email and try again."
 
-#: views.py:114
+#: views.py:74
 msgid "The code has expired or was never sent. Request a new one."
 msgstr "The code has expired or was never sent. Request a new one."
 
-#: views.py:117
+#: views.py:77
 msgid "Too many wrong codes. Request a new one."
 msgstr "Too many wrong codes. Request a new one."
 
-#: views.py:258
+#: views.py:235
 msgid "Your email is already confirmed. You can log in."
 msgstr "Your email is already confirmed. You can log in."
 
-#: views.py:269
+#: views.py:246
 msgid "Your email is confirmed. You can log in now."
 msgstr "Your email is confirmed. You can log in now."
 
-#: views.py:295
+#: views.py:272
 msgid "If this email is registered and not confirmed yet, we sent a new code."
 msgstr "If this email is registered and not confirmed yet, we sent a new code."
 
-#: views.py:315
+#: views.py:292
 msgid ""
 "If this email is registered, we sent instructions to reset the password."
 msgstr ""
 "If this email is registered, we sent instructions to reset the password."
 
-#: views.py:334
+#: views.py:311
 msgid "The reset token is invalid or has expired. Request a new one."
 msgstr "The reset token is invalid or has expired. Request a new one."
 
-#: views.py:339
+#: views.py:316
 msgid "Your password has been changed. You can log in now."
 msgstr "Your password has been changed. You can log in now."
 
-#: views.py:391
+#: views.py:368
 msgid "You can't delete your own account here. Use deactivate."
 msgstr "You can't delete your own account here. Use deactivate."
 
-#: views.py:439
+#: views.py:416
 msgid "Your password has been changed."
 msgstr "Your password has been changed."
