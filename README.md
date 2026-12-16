@@ -477,6 +477,14 @@ Each owner adds their app's rows here.
 | `abstracts:ping:last` | 30 min | Celery heartbeat, written every 10 min |
 | `rl:<scope>:<ident>:<view>.<action>:<window>s:<window_start>` | one window | rate-limit counter (`INCR` + `EXPIRE` on the first hit) |
 
+### Live notifications (Redis pub/sub)
+
+Every new `Notification`, from any app, is also published to the channel `notifications:<user_id>` as `{"id", "kind", "title"}` (`apps/users/pubsub.py`, called from a `post_save` signal after the commit). Listen in a second terminal:
+```bash
+docker compose exec web python manage.py listen_notifications --user demo.student@example.com
+```
+Pub/sub stores nothing: whoever is not subscribed at that moment misses the message. That's fine, the row in the database stays and `GET notifications/` shows it. If Redis is down, the notification is still saved and only a warning is logged.
+
 ## Celery
 
 Tasks go into `apps/<app>/tasks.py` with `@shared_task`, they are found automatically.
