@@ -16,6 +16,7 @@ from pathlib import Path
 from celery.schedules import crontab
 from django.utils.translation import gettext_lazy as _
 
+from settings.admin_theme import UNFOLD  # noqa: F401
 from settings.conf import *
 
 
@@ -28,6 +29,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # Application definition
 
 DJANGO_DEFAULT_APPS = [
+    "unfold",  # admin theme; before django.contrib.admin, its templates win
     "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
@@ -71,6 +73,7 @@ AUTH_USER_MODEL = "users.User"
 
 # Only the admin has an HTML login page; the API uses JWT.
 LOGIN_URL = "admin:login"
+LOGIN_REDIRECT_URL = "admin:index"  # after logging in at /admin/login/ without ?next=
 
 TEMPLATES = [
     {

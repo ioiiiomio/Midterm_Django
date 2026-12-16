@@ -29,3 +29,183 @@ msgstr "Русский"
 #: settings/base.py:125
 msgid "Kazakh"
 msgstr "Казахский"
+
+#: settings/admin_theme.py
+msgid "API docs"
+msgstr "Документация API"
+
+#: settings/admin_theme.py
+msgid "Groups"
+msgstr "Группы"
+
+#: settings/admin_theme.py
+msgid "Memberships"
+msgstr "Участие в клубах"
+
+#: settings/admin_theme.py
+msgid "Subjects"
+msgstr "Предметы"
+
+#: settings/admin_theme.py
+msgid "Tutor profiles"
+msgstr "Профили репетиторов"
+
+#: settings/admin_theme.py
+msgid "Tutoring sessions"
+msgstr "Занятия с репетитором"
+
+#: settings/admin_theme.py
+msgid "Bookings"
+msgstr "Записи на занятия"
+
+#: settings/admin_theme.py
+msgid "Reviews"
+msgstr "Отзывы"
+
+#: settings/admin_theme.py
+msgid "Administration"
+msgstr "Администрирование"
+
+#: settings/admin_theme.py
+msgid "Search apps and models..."
+msgstr "Поиск по разделам..."
+
+#: settings/admin_theme.py
+msgid "Type to search"
+msgstr "Поиск"
+
+#: settings/admin_theme.py
+msgid "Apply Filters"
+msgstr "Применить фильтры"
+
+#: settings/admin_theme.py
+msgid "Clear all filters"
+msgstr "Сбросить все фильтры"
+
+#: settings/admin_theme.py
+msgid "Reset filters"
+msgstr "Сбросить фильтры"
+
+#: settings/admin_theme.py
+msgid "No results found"
+msgstr "Ничего не найдено"
+
+#: settings/admin_theme.py
+msgid "This page yielded into no results."
+msgstr "На этой странице ничего нет."
+
+#: settings/admin_theme.py
+msgid "Nothing matched your search"
+msgstr "Ничего не найдено"
+
+#: settings/admin_theme.py
+msgid "Recent searches"
+msgstr "Недавние запросы"
+
+#: settings/admin_theme.py
+msgid "Select action to run"
+msgstr "Выберите действие"
+
+#: settings/admin_theme.py
+msgid "Select action"
+msgstr "Выберите действие"
+
+#: settings/admin_theme.py
+msgid "Run"
+msgstr "Выполнить"
+
+#: settings/admin_theme.py
+msgid "Select record"
+msgstr "Выбрать запись"
+
+#: settings/admin_theme.py
+msgid "Select"
+msgstr "Выбрать"
+
+#: settings/admin_theme.py
+msgid "Navigate"
+msgstr "Перейти"
+
+#: settings/admin_theme.py
+msgid "Cancel"
+msgstr "Отмена"
+
+#: settings/admin_theme.py
+msgid "Close"
+msgstr "Закрыть"
+
+#: settings/admin_theme.py
+msgid "General"
+msgstr "Основное"
+
+#: settings/admin_theme.py
+msgid "Choose file to upload"
+msgstr "Выберите файл"
+
+#: settings/admin_theme.py
+msgid "Welcome back to"
+msgstr "Добро пожаловать в"
+
+#: settings/admin_theme.py
+msgid "Return to site"
+msgstr "Вернуться на сайт"
+
+#: settings/admin_theme.py
+msgid "View site"
+msgstr "Открыть сайт"
+
+#: settings/admin_theme.py
+msgid "Light"
+msgstr "Светлая"
+
+#: settings/admin_theme.py
+msgid "Dark"
+msgstr "Тёмная"
+
+#: settings/admin_theme.py
+msgid "True"
+msgstr "Да"
+
+#: settings/admin_theme.py
+msgid "False"
+msgstr "Нет"
+
+#: settings/admin_theme.py
+msgid "Recent actions"
+msgstr "Последние действия"
+
+#: settings/admin_theme.py
+msgid "Toggle sorting"
+msgstr "Изменить сортировку"
+
+#: settings/admin_theme.py
+msgid "Remove from sorting"
+msgstr "Убрать из сортировки"
+
+#: settings/admin_theme.py
+msgid "Yes, I’m sure"
+msgstr "Да, я уверен"
+
+#: settings/admin_theme.py
+msgid "No, take me back"
+msgstr "Нет, отменить и вернуться"
+
+#: settings/admin_theme.py
+msgid "Summary"
+msgstr "Краткая статистика"
+
+#: settings/admin_theme.py
+msgid "Objects"
+msgstr "Объекты"
+
+#: settings/admin_theme.py
+msgid "This item will be deleted."
+msgstr "Эта запись будет удалена."
+
+#: settings/admin_theme.py
+msgid "Click to cancel"
+msgstr "Нажмите, чтобы отменить"
+
+#: settings/admin_theme.py
+msgid "You have been successfully logged out from the administration"
+msgstr "Вы вышли из панели администратора"

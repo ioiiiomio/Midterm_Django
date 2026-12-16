@@ -3,14 +3,15 @@ from django.db.models import QuerySet
 from django.http import HttpRequest
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
+from unfold.admin import TabularInline
 
-from apps.abstracts.admin import ReadOnlyInlineMixin, SoftDeleteAdminActions
+from apps.abstracts.admin import CampusModelAdmin, ReadOnlyInlineMixin, SoftDeleteAdminActions
 from apps.tutoring.models import Booking, Review, Subject, TutoringSession, TutorProfile
 from apps.tutoring.services import cancel_session
 
 
 @admin.register(Subject)
-class SubjectAdmin(SoftDeleteAdminActions, admin.ModelAdmin):
+class SubjectAdmin(SoftDeleteAdminActions, CampusModelAdmin):
     list_display = ("name", "created_at", "updated_at", "deleted_at")
     list_filter = ("deleted_at",)
     search_fields = ("name", "description")
@@ -23,13 +24,13 @@ class SubjectAdmin(SoftDeleteAdminActions, admin.ModelAdmin):
     )
 
 
-class BookingInline(ReadOnlyInlineMixin, admin.TabularInline):
+class BookingInline(ReadOnlyInlineMixin, TabularInline):
     model = Booking
     fields = ("student", "status", "created_at", "review_requested_at")
 
 
 @admin.register(TutorProfile)
-class TutorProfileAdmin(SoftDeleteAdminActions, admin.ModelAdmin):
+class TutorProfileAdmin(SoftDeleteAdminActions, CampusModelAdmin):
     list_display = (
         "user",
         "headline",
@@ -54,7 +55,7 @@ class TutorProfileAdmin(SoftDeleteAdminActions, admin.ModelAdmin):
 
 
 @admin.register(TutoringSession)
-class TutoringSessionAdmin(SoftDeleteAdminActions, admin.ModelAdmin):
+class TutoringSessionAdmin(SoftDeleteAdminActions, CampusModelAdmin):
     list_display = (
         "title",
         "tutor",
@@ -117,7 +118,7 @@ class TutoringSessionAdmin(SoftDeleteAdminActions, admin.ModelAdmin):
 
 
 @admin.register(Booking)
-class BookingAdmin(SoftDeleteAdminActions, admin.ModelAdmin):
+class BookingAdmin(SoftDeleteAdminActions, CampusModelAdmin):
     list_display = ("student", "session", "status", "created_at", "deleted_at")
     list_filter = ("status", "session__subject", "session__starts_at", "deleted_at")
     search_fields = ("student__email", "student__first_name", "session__title")
@@ -136,7 +137,7 @@ class BookingAdmin(SoftDeleteAdminActions, admin.ModelAdmin):
 
 
 @admin.register(Review)
-class ReviewAdmin(SoftDeleteAdminActions, admin.ModelAdmin):
+class ReviewAdmin(SoftDeleteAdminActions, CampusModelAdmin):
     list_display = ("booking", "rating", "created_at", "deleted_at")
     list_filter = ("rating", "created_at", "deleted_at")
     search_fields = ("booking__student__email", "booking__session__tutor__user__email", "comment")

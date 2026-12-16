@@ -1,14 +1,27 @@
 from django.contrib import messages
-from django.contrib.admin import ModelAdmin, StackedInline, action, register
+from django.contrib.admin import action, register, site
 from django.contrib.admin.options import InlineModelAdmin
+from django.contrib.auth.admin import GroupAdmin as BaseGroupAdmin
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
+from django.contrib.auth.models import Group
 from django.db.models import QuerySet
 from django.http import HttpRequest
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
+from unfold.admin import StackedInline
+from unfold.forms import AdminPasswordChangeForm, UserChangeForm, UserCreationForm
 
-from apps.abstracts.admin import ReadOnlyInlineMixin, SoftDeleteAdminActions
+from apps.abstracts.admin import CampusModelAdmin, ReadOnlyInlineMixin, SoftDeleteAdminActions
 from apps.users.models import Notification, StudentProfile, User
+
+
+# Django registers Group with the plain admin
+site.unregister(Group)
+
+
+@register(Group)
+class GroupAdmin(BaseGroupAdmin, CampusModelAdmin):
+    """Django's group admin in the same look."""
 
 
 class StudentProfileInline(ReadOnlyInlineMixin, StackedInline):
@@ -24,8 +37,13 @@ class StudentProfileInline(ReadOnlyInlineMixin, StackedInline):
 
 
 @register(User)
-class UserAdmin(SoftDeleteAdminActions, BaseUserAdmin):
+class UserAdmin(SoftDeleteAdminActions, BaseUserAdmin, CampusModelAdmin):
     """User model admin configuration class."""
+
+    # Django's forms with unfold's inputs
+    form = UserChangeForm
+    add_form = UserCreationForm
+    change_password_form = AdminPasswordChangeForm
 
     list_display = (
         "id",
@@ -140,7 +158,7 @@ class UserAdmin(SoftDeleteAdminActions, BaseUserAdmin):
 
 
 @register(StudentProfile)
-class StudentProfileAdmin(SoftDeleteAdminActions, ModelAdmin):
+class StudentProfileAdmin(SoftDeleteAdminActions, CampusModelAdmin):
     """Student profile admin configuration class."""
 
     list_display = (
@@ -170,7 +188,7 @@ class StudentProfileAdmin(SoftDeleteAdminActions, ModelAdmin):
 
 
 @register(Notification)
-class NotificationAdmin(SoftDeleteAdminActions, ModelAdmin):
+class NotificationAdmin(SoftDeleteAdminActions, CampusModelAdmin):
     """Notification admin configuration class."""
 
     list_display = ("id", "user", "kind", "title", "read_at", "created_at", "deleted_at")

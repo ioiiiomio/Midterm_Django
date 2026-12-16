@@ -11,6 +11,7 @@ If you change something in the project (new app, new setting, new package) - upd
 - Django 5.2
 - Django REST Framework + simplejwt (JWT login) + drf-spectacular (Swagger) + django-filter
 - Redis (cache, rate limits, OTP, tokens) and Celery (background and periodic tasks)
+- django-unfold for the look of `/admin/`
 - Docker + docker-compose for the full stack (Postgres, Redis, Celery, Mailpit)
 - gettext for translations (`makemessages` / `compilemessages`)
 - uv for venv and packages - https://github.com/astral-sh/uv
@@ -435,6 +436,7 @@ class EventQueryTests(RedisTestMixin, QueryBudgetMixin, TestCase):
 - **Soft delete.** Every `AbstractBaseModel` has `Model.objects.active()`, `.deleted()` and `.soft_delete()`.
   Rows are **not** hidden by default (admin and "restore a cancelled registration" need them), so always call `.active()` in API querysets.
 - **`SoftDeleteModelViewSet`** (`apps/abstracts/viewsets.py`): hides deleted rows, `DELETE` calls `soft_delete()`. If you override `get_queryset()`, start from `super().get_queryset()`.
+- **`CampusModelAdmin`** (`apps/abstracts/admin.py`): base of every model admin instead of `admin.ModelAdmin`, inlines come from `unfold.admin`. Colors and the sidebar are in `settings/admin_theme.py`: add a line there for a new model (a test fails without it). The sidebar only shows models the staff user may view. The admin speaks the user's `preferred_language`; `?lang=` doesn't work on admin lists, Django drops parameters it doesn't know.
 - **`IsAdminRole`** (`apps/abstracts/permissions.py`): role `admin` or superuser. Use it for admin-only writes.
 - **`notify(user_id, kind, context)`** (`apps/users/notifications.py`): in-app `Notification` + email, both in the recipient's language. Call it from your Celery task:
   ```python
@@ -542,7 +544,7 @@ Each user has `preferred_language` (en / ru / kk); the API answers in it - see "
 ```
 apps/
   __init__.py  (needed, without it `manage.py test` finds 0 tests)
-  abstracts/   AbstractBaseModel + ActiveQuerySet, SoftDeleteModelViewSet, SoftDeleteAdminActions, ReadOnlyInlineMixin, IsAdminRole, cache helpers
+  abstracts/   AbstractBaseModel + ActiveQuerySet, SoftDeleteModelViewSet, CampusModelAdmin, SoftDeleteAdminActions, ReadOnlyInlineMixin, IsAdminRole, cache helpers
   users/       custom user (preferred_language, is_email_verified), StudentProfile, Notification, JWT auth API
   tutoring/    tutor profiles, shared Subject, sessions, bookings, reviews, seed_tutoring command
   library/     study resources, bookmarks: upload, edit, delete, protected download
@@ -654,7 +656,7 @@ Changed translatable strings? `makemessages` + fill + `compilemessages`, commit 
 - `TemplateDoesNotExist` - check file name and folder: `apps/<app>/templates/<app>/file.html` (`.html`, not `.htm`)
 - `NoReverseMatch` - forgot the namespace (`users:login`, not `login`), app not included in `settings/urls.py`, `app_name` missing, or someone renamed a url (`grep -rn "old_name" templates/ apps/`)
 - `CAMPUS_ENV_ID not found` - `settings/.env` is missing (git can delete it when switching branches) - copy it again from `.env.example`
-- `Cannot use ImageField because Pillow is not installed` / `No module named 'celery'` / `'rest_framework'` - `uv pip install -r requirements/dev.txt`
+- `Cannot use ImageField because Pillow is not installed` / `No module named 'celery'` / `'rest_framework'` / `'unfold'` - `uv pip install -r requirements/dev.txt`
 - `Error 111 connecting to 127.0.0.1:6379. Connection refused` - Redis is not running: `docker compose up -d redis`
 - `401 Authentication credentials were not provided` - no `Authorization: Bearer <access>` header, or the access token expired (15 min) - log in again or call `auth/refresh/`
 - `Can't find msgfmt` - gettext is not installed (see "What we use")

@@ -4,13 +4,16 @@ from django.db.models import QuerySet
 from django.http import HttpRequest
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
+from unfold.admin import TabularInline
+
+from apps.abstracts.admin import CampusModelAdmin
 
 from .cache import invalidate_club_lists
 from .models import Club, ClubAnnouncement, Membership
 from .tasks import notify_applicant_decision
 
 
-class MembershipInline(admin.TabularInline):
+class MembershipInline(TabularInline):
     """Members and requests right on the club page."""
 
     model = Membership
@@ -22,7 +25,7 @@ class MembershipInline(admin.TabularInline):
 
 
 @admin.register(Club)
-class ClubAdmin(admin.ModelAdmin):
+class ClubAdmin(CampusModelAdmin):
     list_display = ("name", "category", "president", "created_at", "deleted_at")
     list_filter = ("category", "created_at", "deleted_at")
     search_fields = ("name", "description", "president__email")
@@ -38,7 +41,7 @@ class ClubAdmin(admin.ModelAdmin):
 
 
 @admin.register(Membership)
-class MembershipAdmin(admin.ModelAdmin):
+class MembershipAdmin(CampusModelAdmin):
     list_display = ("club", "user", "status", "role", "joined_at", "deleted_at")
     list_filter = ("status", "role", "joined_at", "deleted_at")
     search_fields = ("club__name", "user__email")
@@ -84,7 +87,7 @@ class MembershipAdmin(admin.ModelAdmin):
 
 
 @admin.register(ClubAnnouncement)
-class ClubAnnouncementAdmin(admin.ModelAdmin):
+class ClubAnnouncementAdmin(CampusModelAdmin):
     list_display = ("title", "club", "author", "is_pinned", "created_at", "deleted_at")
     list_filter = ("is_pinned", "club", "deleted_at")
     search_fields = ("title", "body", "club__name", "author__email")

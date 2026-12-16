@@ -6,12 +6,25 @@ from django.contrib.admin.options import InlineModelAdmin
 from django.db import transaction
 from django.db.models import Count, Q, QuerySet
 from django.http import HttpRequest, HttpResponse
+from django.utils.text import capfirst
 from django.utils.translation import gettext_lazy as _
+from unfold.admin import TabularInline
+from unfold.widgets import UnfoldAdminTextareaWidget, UnfoldAdminTextInputWidget
 
-from apps.abstracts.admin import ReadOnlyInlineMixin
+from apps.abstracts.admin import CampusModelAdmin, ReadOnlyInlineMixin
 
 from .models import Event, EventRegistration, EventWaitlistEntry
 from .services import cancel_registration, lock_event
+
+
+class EventDateInput(UnfoldAdminTextInputWidget, forms.DateTimeInput):
+    """One browser date-and-time picker in unfold's style."""
+
+    input_type = "datetime-local"
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.format = "%Y-%m-%dT%H:%M"
 
 
 class EventAdminForm(forms.ModelForm):
@@ -20,11 +33,8 @@ class EventAdminForm(forms.ModelForm):
     # Declare the field so admin does not replace it with SplitDateTimeField
     # while retaining our single datetime-local widget.
     date = forms.DateTimeField(
-        label=_("date"),
-        widget=forms.DateTimeInput(
-            format="%Y-%m-%dT%H:%M",
-            attrs={"type": "datetime-local"},
-        ),
+        label=capfirst(_("date")),
+        widget=EventDateInput(),
         help_text=_("Enter local campus time (Asia/Almaty)."),
     )
 
@@ -41,11 +51,11 @@ class EventAdminForm(forms.ModelForm):
         model = Event
         fields = ("title", "description", "date", "location", "category", "capacity")
         widgets = {
-            "description": forms.Textarea(attrs={"rows": 5}),
+            "description": UnfoldAdminTextareaWidget(attrs={"rows": 5}),
         }
 
 
-class EventPeopleInline(ReadOnlyInlineMixin, admin.TabularInline):
+class EventPeopleInline(ReadOnlyInlineMixin, TabularInline):
     """Read-only: seats are given out and freed only inside the event lock (services.py)."""
 
     show_change_link = True
@@ -65,7 +75,7 @@ class EventWaitlistInline(EventPeopleInline):
 
 
 @admin.register(Event)
-class EventAdmin(admin.ModelAdmin):
+class EventAdmin(CampusModelAdmin):
     form = EventAdminForm
     list_display = (
         "title",
@@ -186,7 +196,7 @@ class EventAdmin(admin.ModelAdmin):
 
 
 @admin.register(EventRegistration)
-class EventRegistrationAdmin(admin.ModelAdmin):
+class EventRegistrationAdmin(CampusModelAdmin):
     list_display = ("event", "student", "registered_at", "attended", "deleted_at")
     search_fields = ("event__title", "student__email", "student__first_name", "student__last_name")
     list_filter = ("event__category", "attended", "registered_at", "deleted_at")
@@ -229,7 +239,7 @@ class EventRegistrationAdmin(admin.ModelAdmin):
 
 
 @admin.register(EventWaitlistEntry)
-class EventWaitlistEntryAdmin(admin.ModelAdmin):
+class EventWaitlistEntryAdmin(CampusModelAdmin):
     list_display = ("event", "position", "student", "created_at", "deleted_at")
     search_fields = ("event__title", "student__email", "student__first_name", "student__last_name")
     list_filter = ("event__category", "created_at", "deleted_at")
