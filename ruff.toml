@@ -18,6 +18,5 @@ known-first-party = ["apps", "settings"]
 # use `Any`; each owner deletes their line in Epic 3 (E3-02, E3-04, E3-06, E3-08, E3-10).
 "apps/users/**" = ["ANN401"]
 "apps/events/**" = ["ANN401"]
-"apps/clubs/**" = ["ANN401"]
 "apps/library/**" = ["ANN401"]
 "apps/tutoring/**" = ["ANN401"]

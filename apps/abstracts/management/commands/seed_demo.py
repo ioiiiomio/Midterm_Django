@@ -198,6 +198,7 @@ class Command(BaseCommand):
                     "Bring your own clock if you have one."
                 ),
                 "is_pinned": True,
+                "deleted_at": None,
             },
         )
         ClubAnnouncement.objects.update_or_create(
@@ -207,6 +208,7 @@ class Command(BaseCommand):
                 "author": users["student2"],
                 "body": "We are ordering servos this week; tell us what your team needs.",
                 "is_pinned": False,
+                "deleted_at": None,
             },
         )
         return {"chess": chess, "robotics": robotics}
