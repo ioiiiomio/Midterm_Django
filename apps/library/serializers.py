@@ -4,6 +4,7 @@ from django.utils.translation import gettext_lazy as _
 from rest_framework import serializers
 
 from apps.tutoring.models import Subject
+from apps.users.models import User
 
 from .models import Bookmark, Resource
 
@@ -36,24 +37,42 @@ class SubjectWriteSerializer(serializers.ModelSerializer):
         model = Subject
         fields = ("name", "description")
 
-
 # --- Resources: read --------------------------------------------------------
+
+
+class UploaderSerializer(serializers.ModelSerializer):
+    """Who uploaded a resource. No email: the list must not leak contacts."""
+
+    class Meta:
+        model = User
+        fields = ("id", "full_name", "role")
+        read_only_fields = fields
 
 
 class ResourceReadSerializer(serializers.ModelSerializer):
     """Shared fields of the list and detail serializers. Not used on its own.
 
-    The file itself is never returned, only its name: downloads go through
-    the rate-limited /download/ action.
+    subject and uploader are nested objects (one JOIN, select_related in the
+    ViewSet); bookmarks_count and is_bookmarked come from annotations, so a page
+    of 20 rows costs the same number of queries as a page of 1. The file itself
+    is never returned, only its name: downloads go through /download/.
     """
 
+    subject = SubjectListSerializer(read_only=True)
+    uploader = UploaderSerializer(read_only=True)
     file_name = serializers.SerializerMethodField()
-    subject_name = serializers.CharField(source="subject.name", read_only=True)
-    uploader_name = serializers.CharField(source="uploader.full_name", read_only=True)
+    bookmarks_count = serializers.SerializerMethodField()
     is_bookmarked = serializers.SerializerMethodField()
 
     def get_file_name(self, obj: Resource) -> str:
         return Path(obj.file.name).name if obj.file else ""
+
+    def get_bookmarks_count(self, obj: Resource) -> int:
+        # annotated by the ViewSet with Count(); query only as a fallback
+        annotated = getattr(obj, "bookmarks_count", None)
+        if annotated is not None:
+            return annotated
+        return Bookmark.objects.active().filter(resource=obj).count()
 
     def get_is_bookmarked(self, obj: Resource) -> bool:
         request = self.context.get("request")
@@ -68,7 +87,7 @@ class ResourceReadSerializer(serializers.ModelSerializer):
 
 
 class ResourceListSerializer(ResourceReadSerializer):
-    """Resource in a list: short fields only."""
+    """Resource in a list: short fields, subject and uploader nested."""
 
     class Meta:
         model = Resource
@@ -77,10 +96,10 @@ class ResourceListSerializer(ResourceReadSerializer):
             "title",
             "resource_type",
             "subject",
-            "subject_name",
-            "uploader_name",
+            "uploader",
             "file_name",
             "download_count",
+            "bookmarks_count",
             "is_bookmarked",
             "created_at",
         )
@@ -99,10 +118,9 @@ class ResourceDetailSerializer(ResourceReadSerializer):
             "file_name",
             "resource_type",
             "subject",
-            "subject_name",
             "uploader",
-            "uploader_name",
             "download_count",
+            "bookmarks_count",
             "file_size",
             "page_count",
             "is_bookmarked",
@@ -110,7 +128,6 @@ class ResourceDetailSerializer(ResourceReadSerializer):
             "updated_at",
         )
         read_only_fields = fields
-
 
 # --- Resources: write -------------------------------------------------------
 

@@ -21,16 +21,15 @@ LIST_FIELDS = {
     "title",
     "resource_type",
     "subject",
-    "subject_name",
-    "uploader_name",
+    "uploader",
     "file_name",
     "download_count",
+    "bookmarks_count",
     "is_bookmarked",
     "created_at",
 }
 DETAIL_FIELDS = LIST_FIELDS | {
     "description",
-    "uploader",
     "file_size",
     "page_count",
     "updated_at",
@@ -69,7 +68,7 @@ class ResourceSerializerTests(LibraryAPITestCase):
 
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
         self.assertEqual(set(response.data), DETAIL_FIELDS)
-        self.assertEqual(response.data["uploader_name"], self.tutor.full_name)
+        self.assertEqual(response.data["uploader"]["full_name"], self.tutor.full_name)
         self.assertFalse(response.data["is_bookmarked"])
 
     def test_uploader_in_the_body_is_ignored(self) -> None:
@@ -78,7 +77,7 @@ class ResourceSerializerTests(LibraryAPITestCase):
 
         response = self.client.post(reverse(LIST_URL), payload, format="multipart")
 
-        self.assertEqual(response.data["uploader"], self.tutor.pk)
+        self.assertEqual(response.data["uploader"]["id"], self.tutor.pk)
 
     def test_upload_needs_a_file(self) -> None:
         self.client.force_authenticate(user=self.tutor)

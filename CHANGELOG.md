@@ -1,5 +1,17 @@
 # CHANGELOG
 
+## Unreleased - Final, Sprint 3
+### Fixed
+- library: the answer to `POST /resources/<id>/bookmark/` showed the resource as it was before the bookmark (`is_bookmarked: false`, old count); it is read again after saving (E3-07)
+
+### Changed
+- library serializers (E3-07): `subject` and `uploader` are nested objects (`{id, name}` and `{id, full_name, role}`, no email) instead of ids; `subject_name` / `uploader_name` removed. Uploads still send `subject` as an id
+- library views (E3-07): `bookmarks_count` annotated with one `Count` (soft-deleted bookmarks don't count) next to the `Exists` for `is_bookmarked`; the bookmark list loads its resources with one annotated `Prefetch`
+
+### Added
+- library: `bookmarks_count` on resources, `?ordering=-bookmarks_count`
+- library tests (E3-07): query budgets (1 row vs 21) for the resource list (also filtered and ordered), `my-uploads`, detail with many bookmarks, bookmark list and subject list; nested fields, counts, per-user `is_bookmarked`
+
 ## Unreleased - Final, Sprint 2
 ### Changed
 - library serializers (E2-04): `ResourceSerializer` split into `ResourceListSerializer` (short row), `ResourceDetailSerializer` (every field, also the answer to upload and edit), `ResourceCreateSerializer` (multipart upload, file checked by `validators.py`) and `ResourceUpdateSerializer` (file optional, a new file is checked again); `SubjectSerializer` split into list / detail / write. `ResourceViewSet` and `SubjectViewSet` are off `PENDING_SPLIT`

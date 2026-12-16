@@ -1,7 +1,7 @@
 from typing import Any
 
 from django.db import transaction
-from django.db.models import Exists, F, OuterRef, QuerySet
+from django.db.models import Count, Exists, F, OuterRef, Prefetch, Q, QuerySet
 from django.http import FileResponse, Http404
 from django.utils.translation import gettext_lazy as _
 from drf_spectacular.utils import OpenApiParameter, extend_schema
@@ -35,6 +35,15 @@ from .serializers import (
 from .tasks import process_uploaded_file
 
 
+def active_bookmarks_count() -> Count:
+    """How many users saved a resource. Soft-deleted bookmarks don't count."""
+    return Count(
+        "bookmarks",
+        filter=Q(bookmarks__deleted_at__isnull=True),
+        distinct=True,
+    )
+
+
 class ResourceViewSet(SoftDeleteModelViewSet):
     """CRUD and custom actions for library study resources."""
 
@@ -50,7 +59,7 @@ class ResourceViewSet(SoftDeleteModelViewSet):
     # my-uploads and popular are lists too
     serializer_class = ResourceListSerializer
     filterset_class = ResourceFilterSet
-    ordering_fields = ("created_at", "download_count", "title")
+    ordering_fields = ("created_at", "download_count", "bookmarks_count", "title")
     ordering = ("-created_at", "-id")
     permission_classes = (CanUploadResource, IsUploaderOrAdmin)
     parser_classes = (MultiPartParser, FormParser, JSONParser)
@@ -61,7 +70,13 @@ class ResourceViewSet(SoftDeleteModelViewSet):
         return [permission() for permission in self.permission_classes]
 
     def get_queryset(self) -> QuerySet[Resource]:
-        qs = Resource.objects.active().select_related("subject", "uploader")
+        # nested subject + uploader: one JOIN; bookmarks_count: one COUNT in the
+        # same query; is_bookmarked: one EXISTS subquery. No query per row.
+        qs = (
+            Resource.objects.active()
+            .select_related("subject", "uploader")
+            .annotate(bookmarks_count=active_bookmarks_count())
+        )
         user = getattr(self.request, "user", None)
         if user and user.is_authenticated:
             qs = qs.annotate(
@@ -125,6 +140,9 @@ class ResourceViewSet(SoftDeleteModelViewSet):
             bookmark.save(update_fields=["deleted_at", "updated_at"])
             created = True
 
+        # the resource was loaded before the bookmark existed: read it again so
+        # bookmarks_count and is_bookmarked in the answer are up to date
+        bookmark.resource = self.get_queryset().get(pk=resource.pk)
         serializer = BookmarkSerializer(bookmark, context={"request": request})
         return Response(
             serializer.data,
@@ -194,13 +212,19 @@ class BookmarkViewSet(
         # drf-spectacular builds the schema with an anonymous user
         if getattr(self, "swagger_fake_view", False):
             return Bookmark.objects.none()
+        # the nested resource needs bookmarks_count too: select_related can't
+        # annotate a related row, so the resources come in one extra query
+        resources = (
+            Resource.objects.select_related("subject", "uploader")
+            .annotate(bookmarks_count=active_bookmarks_count())
+        )
         return (
             Bookmark.objects.active()
             .filter(
                 user=self.request.user,
                 resource__in=Resource.objects.active(),
             )
-            .select_related("resource", "resource__subject", "resource__uploader")
+            .prefetch_related(Prefetch("resource", queryset=resources))
             .order_by("-created_at", "-id")
         )
 
