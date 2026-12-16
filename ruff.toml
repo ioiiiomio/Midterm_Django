@@ -14,6 +14,3 @@ known-first-party = ["apps", "settings"]
 
 [lint.per-file-ignores]
 "settings/*" = ["F403", "F405"]
-# ANN401 (no `Any` in annotations) is on for the whole project. The remaining apps
-# have scoped Epic 3 cleanup tasks.
-"apps/events/**" = ["ANN401"]

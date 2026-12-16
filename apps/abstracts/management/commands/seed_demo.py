@@ -86,7 +86,8 @@ class Command(BaseCommand):
         self.stdout.write(
             "Live demo ideas: approve demo.student3's request to Chess Club "
             "(log in as demo.student), register for 'Hackathon kickoff' (full, "
-            "shows waitlist_available), check in at 'Campus cleanup' (already started)."
+            "shows waitlist_available), cancel demo.student's seat there (demo.student4 gets "
+            "it from the waitlist), check in at 'Campus cleanup' (already started)."
         )
 
     # ---- users ----------------------------------------------------------------
@@ -102,11 +103,16 @@ class Command(BaseCommand):
         third = TutoringSeed._user(
             "demo.student3@example.com", "Timur", "Student", User.Role.STUDENT, password
         )
+        # waits for a seat at the full event
+        fourth = TutoringSeed._user(
+            "demo.student4@example.com", "Dana", "Student", User.Role.STUDENT, password
+        )
         users = {
             "admin": by_email["demo.admin@example.com"],
             "student": by_email["demo.student@example.com"],
             "student2": by_email["demo.student2@example.com"],
             "student3": third,
+            "student4": fourth,
             "tutor": by_email["demo.programming.tutor@example.com"],
         }
         # one demo account per language, to show the language middleware
@@ -124,6 +130,7 @@ class Command(BaseCommand):
             ("student", "24B030001", "School of IT and Engineering", 3),
             ("student2", "24B030002", "Business School", 2),
             ("student3", "24B030003", "School of Applied Mathematics", 1),
+            ("student4", "24B030004", "School of IT and Engineering", 2),
         )
         for key, student_id, faculty, year in profiles:
             StudentProfile.objects.update_or_create(
@@ -302,10 +309,15 @@ class Command(BaseCommand):
         self._register(chess_night, users["student2"])
         self._register(cleanup, users["student"])
         self._register(cleanup, users["student2"])
-        EventWaitlistEntry.objects.update_or_create(
-            event=hackathon,
-            student=users["tutor"],
-            defaults={"position": 1, "deleted_at": None},
+        # Put the full event back as it was: after a live "cancel -> promotion" demo
+        # student4 has a seat and the queue is empty. No signals here, so no emails.
+        EventRegistration.objects.filter(event=hackathon).exclude(
+            student__in=(users["student"], users["student3"])
+        ).soft_delete()
+        EventWaitlistEntry.objects.filter(event=hackathon).delete()
+        # a student, not a tutor: only students can be promoted to a free seat
+        EventWaitlistEntry.objects.create(
+            event=hackathon, student=users["student4"], position=1
         )
 
     @staticmethod

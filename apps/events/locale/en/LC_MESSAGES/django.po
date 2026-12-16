@@ -299,3 +299,24 @@ msgstr "Place in the queue. The lowest position gets a free seat first."
 
 msgid "The event is on again."
 msgstr "The event is on again."
+
+msgid "On this day (YYYY-MM-DD)"
+msgstr "On this day (YYYY-MM-DD)"
+
+msgid "On this day or later (YYYY-MM-DD)"
+msgstr "On this day or later (YYYY-MM-DD)"
+
+msgid "On this day or earlier (YYYY-MM-DD)"
+msgstr "On this day or earlier (YYYY-MM-DD)"
+
+msgid "Organizer ID"
+msgstr "Organizer ID"
+
+msgid "Club ID"
+msgstr "Club ID"
+
+msgid "Event ID"
+msgstr "Event ID"
+
+msgid "true: only events with free seats, false: only full ones"
+msgstr "true: only events with free seats, false: only full ones"

@@ -71,7 +71,9 @@ class Sprint2Tests(TestCase):
     def test_cache_ttl_filters_and_event_mutations(self) -> None:
         self.client.get(self.url + "?category=academic")
         self.assertEqual(self.client.get(self.url + "?category=campus").data["count"], 0)
-        self.assertTrue(0 < cache.ttl(f"events:spots:{self.event.pk}") <= 60)
+        keys = cache.keys("events:list:*")
+        self.assertEqual(len(keys), 2)
+        self.assertTrue(all(0 < cache.ttl(key) <= 60 for key in keys))
         with self.captureOnCommitCallbacks(execute=True):
             self.event.capacity = 2
             self.event.save()

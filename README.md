@@ -202,7 +202,7 @@ Serializers (GET and POST never share one):
 | StudentProfile | `StudentProfileListSerializer` | `StudentProfileDetailSerializer` | `StudentProfileCreateSerializer` | `StudentProfileUpdateSerializer` |
 | Notification | `NotificationSerializer` | `NotificationSerializer` | - (created by `notify()`) | - |
 
-A user's detail nests `student_profile` (`null` when there is none or it was deleted) and has `clubs_count` (approved memberships), `registrations_count` (not cancelled) and `unread_notifications`. On top of the JWT user lookup it takes 2 queries, however many clubs, events and notifications the user has: one for the user with the three counts as subqueries, one `Prefetch` for the profile. Three plain `Count()`s in one query would multiply each other's rows (2 clubs x 2 events x 3 notifications = 12 for every count). Student profiles nest `user` with `select_related`.
+A user's detail nests `student_profile` (`null` when there is none or it was deleted) and has `clubs_count` (approved memberships), `registrations_count` (not cancelled) and `unread_notifications`. On top of the JWT user lookup it takes 2 queries, however many clubs, events and notifications the user has: one for the user with the three counts as subqueries (`count_related`), one `Prefetch` for the profile. Three plain `Count()`s in one query would multiply each other's rows (2 clubs x 2 events x 3 notifications = 12 for every count). Student profiles nest `user` with `select_related`.
 
 Celery tasks (`apps/users/tasks.py`):
 
@@ -220,9 +220,15 @@ The events API is registered at `/api/v1/events/`:
 
 | Resource | Endpoints and actions |
 |---|---|
-| `events/` | CRUD (`SoftDeleteModelViewSet`, organizer = `request.user`); `?date=YYYY-MM-DD&category=<cat>`; `<id>/register/`, `<id>/cancel_registration/`, `<id>/join_waitlist/` (POST); `<id>/participants/` (organizer / admin), `upcoming/`, `my_registrations/`, `organized/` (GET) |
-| `registrations/` | list, retrieve, destroy (= cancel); `<id>/check_in/` (POST, organizer, only after the event started) |
-| `waitlist/` | list own entries, destroy (leave the waitlist) |
+| `events/` | CRUD (`SoftDeleteModelViewSet`, organizer = `request.user`); filters `date`, `date_from`, `date_to`, `category`, `organizer`, `club`, `has_spots`; `<id>/register/`, `<id>/cancel_registration/`, `<id>/join_waitlist/` (POST); `<id>/participants/` (organizer / admin), `upcoming/`, `my_registrations/`, `organized/` (GET) |
+| `registrations/` | list (`?event=`, `?attended=`), retrieve, destroy (= cancel); `<id>/check_in/` (POST, organizer, only after the event started) |
+| `waitlist/` | list own entries (`?event=`), destroy (leave the waitlist) |
+
+Paginated lists also take `?search=`, `?ordering=` (events: `date`, `title`, `capacity`, `registrations_count`, `created_at`), `?created_after=` and `?created_before=`; `upcoming/` and `organized/` take the same filters as the event list (`apps/events/filters.py`).
+
+Serializers: `EventListSerializer` / `EventDetailSerializer` for reading (the detail one also answers create and update), `EventCreateSerializer` and `EventUpdateSerializer` for the bodies. Registrations and waitlist entries are read only, they are created by the actions.
+
+`organizer`, `club`, and the `event` / `student` of a registration are nested objects (`select_related`). `available_spots`, `registrations_count` and, in the detail, `waitlist_count` and `is_registered` are subqueries in the same SELECT (`count_related` in `apps/abstracts/querysets.py`, `Exists`), so a page of 20 events costs the same queries as a page of 1. The list is cached for all users together, that's why `is_registered` is only in the detail.
 
 `register` on a full event answers 400 with `"waitlist_available": true`, so the client can offer `join_waitlist`.
 
@@ -231,7 +237,6 @@ The events API is registered at `/api/v1/events/`:
 | Key / Decorator | TTL / Rate | Why |
 |---|---|---|
 | `events:list:<url>:<params>:lang=<lang>` | 60 s | most-read page, changes rarely; cleared by `invalidate_events()` on any event / registration / waitlist change |
-| `events:spots:<id>` | 60 s | free seats per event; cleared together with the list |
 | `@rate_limit("user", "5/m")` on `register`, `cancel_registration`, `join_waitlist` | 5 req / min | each call locks the event row |
 | `@rate_limit("user", "10/m")` on create / update | 10 req / min | caps event spam per organizer |
 

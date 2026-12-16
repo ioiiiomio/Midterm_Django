@@ -1,6 +1,5 @@
-from typing import Any
-
 from django.db import transaction
+from django.db.models import Model
 from django.db.models.signals import post_delete, post_save, pre_save
 from django.dispatch import receiver
 
@@ -10,7 +9,7 @@ from .models import Event, EventRegistration, EventWaitlistEntry
 
 
 @receiver(pre_save, sender=Event)
-def capture_change(sender: Any, instance: Event, **kwargs: Any) -> None:
+def capture_change(sender: type[Event], instance: Event, **kwargs: object) -> None:
     previous = Event.objects.filter(pk=instance.pk).first() if instance.pk else None
     instance._event_change = {}
     if previous:
@@ -28,7 +27,7 @@ def capture_change(sender: Any, instance: Event, **kwargs: Any) -> None:
 @receiver(post_save, sender=EventRegistration)
 @receiver(post_delete, sender=EventRegistration)
 @receiver(post_save, sender=EventWaitlistEntry)
-def changed(sender: Any, instance: Any, **kwargs: Any) -> None:
+def changed(sender: type[Model], instance: Model, **kwargs: object) -> None:
     transaction.on_commit(invalidate_events)
     if sender is Event and getattr(instance, "_event_change", {}):
         change = {**instance._event_change, "revision": instance.updated_at.isoformat()}

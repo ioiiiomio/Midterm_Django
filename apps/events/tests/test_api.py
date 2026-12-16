@@ -92,4 +92,4 @@ class EventAPITests(TestCase):
             },
         )
         self.assertEqual(response.status_code, 201)
-        self.assertEqual(response.data["organizer"], self.other.pk)
+        self.assertEqual(response.data["organizer"]["id"], self.other.pk)

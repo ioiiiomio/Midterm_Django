@@ -299,3 +299,24 @@ msgstr "Кезектегі орны. Бос орынды ең кіші нөмі�
 
 msgid "The event is on again."
 msgstr "Іс-шара қайтадан өтеді."
+
+msgid "On this day (YYYY-MM-DD)"
+msgstr "Осы күні (ЖЖЖЖ-АА-КК)"
+
+msgid "On this day or later (YYYY-MM-DD)"
+msgstr "Осы күннен бастап (ЖЖЖЖ-АА-КК)"
+
+msgid "On this day or earlier (YYYY-MM-DD)"
+msgstr "Осы күнге дейін (ЖЖЖЖ-АА-КК)"
+
+msgid "Organizer ID"
+msgstr "Ұйымдастырушының ID-і"
+
+msgid "Club ID"
+msgstr "Клубтың ID-і"
+
+msgid "Event ID"
+msgstr "Іс-шараның ID-і"
+
+msgid "true: only events with free seats, false: only full ones"
+msgstr "true: тек бос орны барлар, false: тек толғандар"
