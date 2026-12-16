@@ -12,6 +12,17 @@
 ### Added
 - tutoring: tests for filter behavior, nested response shapes, model metadata, and constant list/detail query budgets
 
+## Unreleased - Final, Sprint 2
+### Changed
+- library serializers (E2-04): `ResourceSerializer` split into `ResourceListSerializer` (short row), `ResourceDetailSerializer` (every field, also the answer to upload and edit), `ResourceCreateSerializer` (multipart upload, file checked by `validators.py`) and `ResourceUpdateSerializer` (file optional, a new file is checked again); `SubjectSerializer` split into list / detail / write. `ResourceViewSet` and `SubjectViewSet` are off `PENDING_SPLIT`
+- library views (E2-04): the hand-written `?q=` / `?subject=` / `?type=` parsing replaced by `ResourceFilterSet`; the bookmark list nests the short resource row
+- library: `PUT` on a resource no longer needs the file again
+
+### Added
+- library filters (E2-04): `ResourceFilterSet` (`q`, `subject`, `type`, `uploader`, `uploaded_from`, `uploaded_to`, plus `created_after` / `created_before`), `BookmarkFilterSet` (`subject`, `type`), `SubjectFilterSet` (`q`); `?ordering=` by `download_count`, `created_at`, `title`; `my-uploads` takes the same filters; a filtered subject list skips the cache
+- library tests: list / detail / write shapes, each filter, bad filter values are a 400, ordering, bookmark and subject filters
+- library translations: filter labels in `en`, `ru`, `kk`
+
 ## Unreleased - Final, Sprint 1
 ### Fixed
 - users: the admin add / edit form kept the email as typed, so `DUP@kbtu.kz` could be saved next to `dup@kbtu.kz` and that user's login was a 500; the form lowercases it now and a unique constraint on `UPPER(email)` refuses the duplicate in the database (E1-01)
