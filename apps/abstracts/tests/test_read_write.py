@@ -85,8 +85,6 @@ PENDING_SPLIT = {
     "UserViewSet",
     "StudentProfileViewSet",
     "EventViewSet",
-    "ResourceViewSet",
-    "SubjectViewSet",
     "TutorProfileViewSet",
     "TutoringSessionViewSet",
     "BookingViewSet",
