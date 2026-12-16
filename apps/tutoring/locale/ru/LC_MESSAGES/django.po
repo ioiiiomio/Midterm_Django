@@ -110,3 +110,132 @@ msgstr "Оставьте отзыв о занятии"
 
 msgid "Hello, %(name)s!\n\nYour tutoring session \"%(title)s\" has ended. Please leave a review."
 msgstr "Здравствуйте, %(name)s!\n\nЗанятие «%(title)s» завершилось. Пожалуйста, оставьте отзыв."
+
+msgid "The unique display name of this subject."
+msgstr "Уникальное отображаемое название предмета."
+
+msgid "A short description of the subject."
+msgstr "Краткое описание предмета."
+
+msgid "The account that owns this tutor profile."
+msgstr "Учетная запись владельца профиля репетитора."
+
+msgid "A short introduction shown in tutor search."
+msgstr "Краткое представление, отображаемое в поиске репетиторов."
+
+msgid "Details about the tutor and their teaching style."
+msgstr "Сведения о репетиторе и его методике преподавания."
+
+msgid "Subjects this tutor can teach."
+msgstr "Предметы, которые может преподавать этот репетитор."
+
+msgid "Hourly tutoring rate in the project's currency."
+msgstr "Почасовая ставка за занятия в валюте проекта."
+
+msgid "Whole years of tutoring or teaching experience."
+msgstr "Опыт репетиторства или преподавания в полных годах."
+
+msgid "Whether students can find and book this tutor."
+msgstr "Могут ли студенты найти этого репетитора и записаться к нему."
+
+msgid "Tutor who hosts this session."
+msgstr "Репетитор, проводящий это занятие."
+
+msgid "Subject covered by the session."
+msgstr "Предмет, который изучается на занятии."
+
+msgid "A concise title for the session."
+msgstr "Краткое название занятия."
+
+msgid "Topics and preparation details for students."
+msgstr "Темы занятия и рекомендации по подготовке для студентов."
+
+msgid "Session start time, including timezone."
+msgstr "Время начала занятия с указанием часового пояса."
+
+msgid "Session end time, later than the start time."
+msgstr "Время окончания занятия, более позднее, чем время начала."
+
+msgid "Room or online meeting location."
+msgstr "Аудитория или место проведения онлайн-встречи."
+
+msgid "Private meeting link shown only to the tutor and confirmed students."
+msgstr "Приватная ссылка, доступная только репетитору и подтвердившим запись студентам."
+
+msgid "Maximum number of confirmed student bookings."
+msgstr "Максимальное количество подтвержденных записей студентов."
+
+msgid "Whether the session has been cancelled."
+msgstr "Отменено ли занятие."
+
+msgid "Internal timestamp used to avoid sending the reminder twice."
+msgstr "Служебное время отправки, предотвращающее повторную отправку напоминания."
+
+msgid "Student who reserved a place."
+msgstr "Студент, забронировавший место."
+
+msgid "Tutoring session being booked."
+msgstr "Занятие, на которое оформляется запись."
+
+msgid "Current state of the booking."
+msgstr "Текущий статус записи."
+
+msgid "Internal timestamp used to avoid duplicate review requests."
+msgstr "Служебное время запроса, предотвращающее повторный запрос отзыва."
+
+msgid "Confirmed, completed booking being reviewed."
+msgstr "Подтвержденная завершенная запись, для которой оставляют отзыв."
+
+msgid "Whole-number rating from 1 to 5."
+msgstr "Целочисленная оценка от 1 до 5."
+
+msgid "Optional feedback for the tutor."
+msgstr "Необязательный отзыв для репетитора."
+
+msgid "tutoring subject"
+msgstr "предмет для занятий"
+
+msgid "tutoring subjects"
+msgstr "предметы для занятий"
+
+msgid "tutor profile"
+msgstr "профиль репетитора"
+
+msgid "tutor profiles"
+msgstr "профили репетиторов"
+
+msgid "tutoring session"
+msgstr "занятие с репетитором"
+
+msgid "tutoring sessions"
+msgstr "занятия с репетитором"
+
+msgid "tutoring booking"
+msgstr "запись на занятие"
+
+msgid "tutoring bookings"
+msgstr "записи на занятия"
+
+msgid "tutoring review"
+msgstr "отзыв о занятии"
+
+msgid "tutoring reviews"
+msgstr "отзывы о занятиях"
+
+msgid "Record dates"
+msgstr "Даты записи"
+
+msgid "Tutoring details"
+msgstr "Данные о занятиях"
+
+msgid "Schedule and access"
+msgstr "Расписание и доступ"
+
+msgid "System fields"
+msgstr "Служебные поля"
+
+msgid "Cancel selected future sessions"
+msgstr "Отменить выбранные будущие занятия"
+
+msgid "Cancelled %(count)d future sessions."
+msgstr "Отменено будущих занятий: %(count)d."

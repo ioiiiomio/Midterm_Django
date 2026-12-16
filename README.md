@@ -231,21 +231,28 @@ The events API is registered at `/api/v1/events/`:
 
 Tests: `python manage.py test apps.events`.
 
-### Tutoring (EPIC 5.2–5.7)
+### Tutoring (Final rubric: E0-11, E1-05, E2-05, E3-09/10, E4-09)
 
 The tutoring API is registered at `/api/v1/tutoring/`:
 
 | Resource | Endpoints and actions |
 |---|---|
-| `tutors/` | CRUD; `?subject=<id>&q=<text>`; `me/` (GET, PATCH); `<id>/reviews/`, `<id>/available_sessions/`, `<id>/stats/` (GET) |
-| `sessions/` | CRUD; `<id>/book/`, `<id>/cancel/` (POST); `<id>/students/`, `my_schedule/` (GET) |
-| `bookings/` | list, retrieve, create; `<id>/cancel/` (POST), `my_bookings/` (GET) |
-| `reviews/` | CRUD; a confirmed completed booking is required; only the author edits within 7 days or deletes |
+| `tutors/` | CRUD; `?subject=<id>&q=<text>&is_available=<bool>&min_rating=<number>`; `me/` (GET, PATCH); `<id>/reviews/`, `<id>/available_sessions/`, `<id>/stats/` (GET) |
+| `sessions/` | CRUD; filters `subject`, `starts_from`, `starts_to`, `has_spots`; `<id>/book/`, `<id>/cancel/` (POST); `<id>/students/`, `my_schedule/` (GET) |
+| `bookings/` | list, retrieve, create; filters `status`, `subject`, `starts_from`, `starts_to`; `<id>/cancel/` (POST), `my_bookings/` (GET) |
+| `reviews/` | CRUD; filters `tutor`, `rating`, `created_from`, `created_to`; a confirmed completed booking is required; only the author edits within 7 days or deletes |
 
 All endpoints require a JWT. Tutors manage only their own profiles and sessions. Students
 see only their own bookings; the session's tutor can see its confirmed bookings through
 `students/`. The directory shows available tutors. Reviews and session information can be
 read by authenticated users. Ownership and task flags are read-only request fields.
+
+Each list, detail, create, and update action has its own serializer. Tutor and session
+lists return nested subjects/tutors with precomputed ratings and seat counts; booking
+lists return the session, tutor, and subject together. QuerySets use annotations,
+`select_related`, and `Prefetch` so nested output does not query once per row.
+The directory filters are declared in `apps/tutoring/filters.py`; search and ordering
+are enabled on the list endpoints.
 
 Booking creation and `sessions/<id>/book/` share a transaction that locks the student and
 session, calls `full_clean()`, and restores an existing cancelled booking instead of creating
@@ -253,8 +260,10 @@ a duplicate. Cancellation is allowed only before the start. Session cancellation
 cancels confirmed bookings. DELETE on profiles, sessions and reviews uses soft deletion.
 The API hides deleted rows and deleted related records; validation ignores deleted bookings.
 
-Sprint 0 task 5.1 is already merged: shared `tutoring.Subject` is used by library, and
-`reminder_sent_at` / `review_requested_at` are nullable fields. No new migration is required.
+`tutoring.Subject` is shared with Library. Migration `0004` documents every tutoring
+model field, adds stable ordering, database constraints, and indexes for tutor availability,
+session schedules, bookings, and ratings. The admin has model fieldsets, read-only booking
+inline on sessions, soft-delete/restore actions, and a future-session cancellation action.
 
 Tutoring validation and permission messages have EN, RU and KK `.po` / `.mo` catalogs.
 Automatic selection of a JWT user's language depends on the team lead's task 0.9.
@@ -273,8 +282,10 @@ locally, emails use the configured console backend.
 
 Tests: `python manage.py test apps.tutoring`. Real concurrency tests run on PostgreSQL;
 SQLite skips them because it does not support `select_for_update`. Run the full suite with
-PostgreSQL and Redis to exercise both concurrency and the shared cache tests.
-Russian defense guide: [docs/tutoring/DEFENSE.md](docs/tutoring/DEFENSE.md).
+PostgreSQL and Redis to exercise concurrency and shared cache/rate-limit tests. Query-budget
+tests compare list and detail endpoints with one and twenty related rows.
+Demo data is created for every tutoring model by `seed_demo`; see the walkthrough in
+[docs/tutoring/DEFENSE.md](docs/tutoring/DEFENSE.md).
 
 All new endpoints are **DRF ViewSets only**, mounted at `/api/v1/<app>/`.
 
