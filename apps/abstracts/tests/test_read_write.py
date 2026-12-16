@@ -80,9 +80,7 @@ class ReadWriteSerializerMixinTests(TestCase):
 # ViewSets that still use one serializer for GET and POST/PUT/PATCH.
 # The test fails both when a new ViewSet shares a serializer and when one in this
 # list has been split but not removed from it.
-PENDING_SPLIT = {
-    "BookingViewSet",
-}
+PENDING_SPLIT: set[str] = set()
 
 READ_FOR_WRITE = {"create": "list", "update": "retrieve", "partial_update": "retrieve"}
 
@@ -131,3 +129,10 @@ class SeparateSerializersTests(TestCase):
             set(),
             "These ViewSets are split now: remove them from PENDING_SPLIT.",
         )
+
+    def test_write_routes_exist_only_where_the_viewset_can_save(self) -> None:
+        """POST / PUT on a ViewSet without perform_create / perform_update is a 500."""
+        for callback in api_viewset_callbacks():
+            for route_action, hook in (("create", "perform_create"), ("update", "perform_update")):
+                if route_action in callback.actions.values():
+                    self.assertTrue(hasattr(callback.cls, hook), f"{callback.cls.__name__}.{hook}")

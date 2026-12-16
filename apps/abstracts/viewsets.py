@@ -1,7 +1,7 @@
 from typing import Any
 
 from django.db.models import Model, QuerySet
-from rest_framework import status
+from rest_framework import mixins, status
 from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.serializers import BaseSerializer
@@ -30,6 +30,9 @@ class ReadWriteSerializerMixin:
       "retrieve" serializer, built from get_queryset() so annotated fields
       (counts, flags) are in the answer too
     - without a "retrieve" entry, create / update answer like a plain ModelViewSet
+
+    This class adds no routes. DRF routers add POST / PUT for any ViewSet that has
+    create() / update(), so those live in the two mixins below.
     """
 
     serializer_classes: dict[str, type[BaseSerializer]] = {}
@@ -55,6 +58,10 @@ class ReadWriteSerializerMixin:
         )
         return Response(serializer.data, status=status_code)
 
+
+class ReadWriteCreateMixin(ReadWriteSerializerMixin, mixins.CreateModelMixin):
+    """POST: validates with the "create" serializer, answers with the "retrieve" one."""
+
     def create(self, request: Request, *args: Any, **kwargs: Any) -> Response:
         if self.get_read_serializer_class() is None:
             return super().create(request, *args, **kwargs)
@@ -62,6 +69,10 @@ class ReadWriteSerializerMixin:
         serializer.is_valid(raise_exception=True)
         self.perform_create(serializer)
         return self.read_response(serializer.instance, status.HTTP_201_CREATED)
+
+
+class ReadWriteUpdateMixin(ReadWriteSerializerMixin, mixins.UpdateModelMixin):
+    """PUT / PATCH: validates with the write serializer, answers with the "retrieve" one."""
 
     def update(self, request: Request, *args: Any, **kwargs: Any) -> Response:
         if self.get_read_serializer_class() is None:
@@ -74,7 +85,7 @@ class ReadWriteSerializerMixin:
         return self.read_response(serializer.instance)
 
 
-class SoftDeleteModelViewSet(ReadWriteSerializerMixin, ModelViewSet):
+class SoftDeleteModelViewSet(ReadWriteCreateMixin, ReadWriteUpdateMixin, ModelViewSet):
     """ModelViewSet for AbstractBaseModel models.
 
     - list / retrieve / update never see soft-deleted rows

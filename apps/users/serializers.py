@@ -1,5 +1,6 @@
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError as DjangoValidationError
+from django.db import transaction
 from django.utils.translation import gettext_lazy as _
 from rest_framework import serializers
 from rest_framework.exceptions import PermissionDenied
@@ -262,6 +263,9 @@ class RegisterSerializer(serializers.ModelSerializer):
 
 class LoginSerializer(TokenObtainPairSerializer):
 
+    # atomic: super() saves last_login; a refused login must not keep it, or
+    # purge_unverified_users would never delete the account
+    @transaction.atomic
     def validate(self, attrs: dict[str, object]) -> dict[str, object]:
         data = super().validate(attrs)
         if not (self.user.is_email_verified or self.user.is_superuser):
