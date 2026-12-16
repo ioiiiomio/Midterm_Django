@@ -1,5 +1,4 @@
 from collections.abc import Callable
-from typing import Any
 
 from django.core.cache import cache
 from django.db.models import F
@@ -18,7 +17,7 @@ def subjects_key() -> str:
     return make_key("library", "subjects")
 
 
-def get_subjects(producer: Callable[[], list[dict[str, Any]]]) -> list[dict[str, Any]]:
+def get_subjects(producer: Callable[[], list[dict[str, object]]]) -> list[dict[str, object]]:
     """Subject list from Redis; on a miss producer() builds it and it is cached for 1 h."""
     return get_or_set(subjects_key(), producer, SUBJECTS_TTL)
 

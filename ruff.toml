@@ -18,4 +18,3 @@ known-first-party = ["apps", "settings"]
 # have scoped Epic 3 cleanup tasks.
 "apps/users/**" = ["ANN401"]
 "apps/events/**" = ["ANN401"]
-"apps/library/**" = ["ANN401"]
