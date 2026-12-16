@@ -1,5 +1,3 @@
-from typing import Any
-
 from django.db import transaction
 from django.db.models import Count, Exists, F, OuterRef, Prefetch, Q, QuerySet
 from django.http import FileResponse, Http404
@@ -90,7 +88,7 @@ class ResourceViewSet(SoftDeleteModelViewSet):
         return qs
 
     @rate_limit("user", "10/m")
-    def create(self, request: Request, *args: Any, **kwargs: Any) -> Response:
+    def create(self, request: Request, *args: object, **kwargs: object) -> Response:
         """Upload a resource. 10 uploads per minute per user (files are up to 10 MB)."""
         return super().create(request, *args, **kwargs)
 
@@ -259,7 +257,7 @@ class SubjectViewSet(SoftDeleteModelViewSet):
             return [IsAuthenticated()]
         return [IsAuthenticated(), IsAdminRole()]
 
-    def list(self, request: Request, *args: Any, **kwargs: Any) -> Response:
+    def list(self, request: Request, *args: object, **kwargs: object) -> Response:
         """Subject list from Redis (1 h). Cleared by a signal whenever a subject changes.
 
         A filtered list (?q=, ?ordering=, ...) skips the cache and asks the database.
